@@ -120,6 +120,10 @@ Not verified: any execution on GitHub (workflows, token, pull request creation, 
 
 ## Known limitations
 
+- Nothing alerts you when research stops: a skipped run (previous pull request still open) is green, GitHub disables schedules after 60 days of inactivity, and the OAuth token expires after about a year.
+- A daily cadence produces more draft text than one person may want to review (the dry run produced about 3,800 words and 17 sources). Scheduled runs wait for the open pull request, so nothing piles up, but consider a weekly cron if review becomes the bottleneck.
+- Candidate ranking finds structural gaps (missing material, uncited sections, stale dates). Finding wrong or weak explanations depends on the agent and the weekly review.
+
 - The GitHub workflows have been linted with `actionlint` but have not been executed on GitHub. The first manual run of each is the real test.
 - The site has no dark/light toggle; it follows the system setting.
 - "Recently updated" uses the `updated` date in frontmatter, not Git history.

@@ -152,7 +152,7 @@ jobs:
           claude_args: |
             --model ${{ vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
             --max-turns ${{ vars.RESEARCH_MAX_TURNS || '120' }}
-            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Edit(/domains/**),Edit(/research/reports/**),Edit(/research/state/**),Bash(npm run validate)"
+            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Edit(/domains/**),Write(/domains/**),Edit(/research/reports/**),Write(/research/reports/**),Bash(npm run validate)"
             --disallowedTools "NotebookEdit,Agent"
 
       - name: Unlock
