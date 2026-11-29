@@ -42,28 +42,33 @@ export function preprocess(body, { domain, references = [], base = '/' }) {
   return outsideCode(body, FENCE, (chunk) => outsideCode(chunk, INLINE, transform));
 }
 
-// Authoritative safety check, run on the HTML the Markdown engine actually produced, so it cannot disagree
-// with the parser the way a source-level check can. Content is partly drafted by automation from web
-// sources; anything outside this small vocabulary fails the build.
-const SAFE_TAGS = new Set(['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'span', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'strong', 'em', 'del', 'blockquote', 'hr', 'br', 'sup', 'sub']);
-const SAFE_HREF = /^(https:\/\/|mailto:|#|\/(?!\/))/;
-
-export function unsafeHtmlReasons(html) {
-  const reasons = [];
-  if (/<!--|<!\[|<\?/.test(html)) reasons.push('comment, CDATA or processing instruction');
-  for (const m of html.matchAll(/<\/?([^\s>\/]*)([^>]*)>/g)) {
-    const tag = m[1].toLowerCase();
-    if (!SAFE_TAGS.has(tag)) { reasons.push(`<${m[1].slice(0, 20)}> is not allowed`); continue; }
-    const attrs = m[2];
-    if (/(^|[\s"'\/])on[a-z]+\s*=/i.test(attrs)) reasons.push(`event handler attribute on <${tag}>`);
-    if (/(^|[\s"'\/])(src|srcset|action|formaction|srcdoc|xlink:href)\s*=/i.test(attrs)) reasons.push(`URL-loading attribute on <${tag}>`);
-    for (const h of attrs.matchAll(/(?:^|[\s"'\/])href\s*=\s*("([^"]*)"|'([^']*)'|[^\s>]*)/gi)) {
-      const value = (h[2] ?? h[3] ?? h[1]).replace(/&#x?[0-9a-f]+;?|&[a-z]+;?/gi, '\u0000').trim();
-      if (!SAFE_HREF.test(value)) reasons.push(`link target not allowed: ${value.slice(0, 40)}`);
-    }
-    for (const st of attrs.matchAll(/(?:^|[\s"'\/])style\s*=\s*("([^"]*)"|'([^']*)')/gi)) {
-      if (/url\s*\(|expression|@import|\\/i.test(st[2] ?? st[3])) reasons.push(`style attribute on <${tag}> loads or escapes`);
-    }
-  }
-  return [...new Set(reasons)];
-}
+// Enforcement, not detection: every rendered document passes through a parser-based allowlist sanitizer
+// (sanitize-html, built on htmlparser2). Content is partly drafted by automation from web sources, so
+// whatever the Markdown engine emits, only this vocabulary reaches the page. Anything else is dropped.
+const SHIKI_VALUE = [/^#[0-9a-fA-F]{3,8}$/, /^[a-z-]+$/];
+export const SANITIZE_OPTIONS = {
+  allowedTags: ['p', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'li', 'a', 'code', 'pre', 'span', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'strong', 'em', 'del', 'blockquote', 'hr', 'br', 'sup', 'sub'],
+  disallowedTagsMode: 'discard',
+  allowedAttributes: {
+    a: ['href', 'title'],
+    h2: ['id'], h3: ['id'], h4: ['id'], h5: ['id'], h6: ['id'],
+    pre: ['class', 'style', 'tabindex', 'data-language'],
+    code: ['class'],
+    span: ['class', 'style'],
+    th: ['style'], td: ['style'],
+    ol: ['start'],
+  },
+  allowedSchemes: ['https', 'mailto'],
+  allowedSchemesAppliedToAttributes: ['href'],
+  allowProtocolRelative: false,
+  allowedStyles: {
+    '*': {
+      '--shiki-light': SHIKI_VALUE, '--shiki-dark': SHIKI_VALUE, '--shiki-light-bg': SHIKI_VALUE, '--shiki-dark-bg': SHIKI_VALUE,
+      '--shiki-light-font-style': SHIKI_VALUE, '--shiki-dark-font-style': SHIKI_VALUE, '--shiki-light-font-weight': SHIKI_VALUE, '--shiki-dark-font-weight': SHIKI_VALUE,
+      '--shiki-light-text-decoration': SHIKI_VALUE, '--shiki-dark-text-decoration': SHIKI_VALUE,
+      'text-align': [/^(left|right|center)$/],
+      'overflow-x': [/^auto$/],
+    },
+  },
+  allowedClasses: { pre: ['astro-code', /^[a-z0-9-]+$/], code: [/^language-[a-z0-9-]+$/], span: ['line'] },
+};

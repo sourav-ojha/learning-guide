@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateTransitions } from '../scripts/lib/validate-core.mjs';
 import { extractCitations, extractInternalLinks, stripCode } from '../scripts/lib/content.mjs';
-import { preprocess, unsafeHtmlReasons } from '../site/src/lib/markdown.mjs';
+import sanitizeHtml from 'sanitize-html';
+import { preprocess, SANITIZE_OPTIONS } from '../site/src/lib/markdown.mjs';
 
 const refs = [{ id: 'a' }, { id: 'b' }];
 const pp = (body) => preprocess(body, { domain: 'net', references: refs, base: '/g/' });
@@ -21,23 +22,28 @@ test('citation rewriting never eats Markdown structure', () => {
   assert.match(pp('| cell [@a] | other |'), /^\| cell\[1\]\(#ref-a "Reference 1"\) \| other \|$/);
 });
 
-test('rendered HTML outside the safe vocabulary is rejected', () => {
-  const bad = (html) => assert.ok(unsafeHtmlReasons(html).length > 0, html);
-  bad('<script>alert(1)</script>');
-  bad('<p><img src="x" onerror="alert(1)"></p>');
-  bad('<p onclick="x()">a</p>');
-  bad('<a href="javascript:alert(1)">x</a>');
-  bad('<a href="JaVaScRiPt:alert(1)">x</a>');
-  bad('<a href="&#106;avascript:alert(1)">x</a>');
-  bad('<a href="data:text/html,x">x</a>');
-  bad('<a href="//evil.example/">x</a>');
-  bad('<a href="http://plain.example/">x</a>');
-  bad('<iframe srcdoc="x"></iframe>');
-  bad('<svg><a xlink:href="javascript:1"></a></svg>');
-  bad('<span style="background:url(https://x)">a</span>');
-  bad('<!-- c --><p>a</p>');
-  bad('<details><summary>x</summary></details>');
-  assert.deepEqual(unsafeHtmlReasons('<h2 id="a">A</h2><p>x <a href="https://e.org/a?b=1&amp;c=2">l</a> <a href="#ref-a" title="Reference 1">1</a> <a href="/g/net/tcp/">t</a></p><pre class="astro-code" style="--shiki-light:#fff;overflow-x:auto" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#000">ls &lt;dir&gt;</span></span></code></pre><table><thead><tr><th style="text-align:left">a</th></tr></thead></table>'), []);
+test('the sanitizer removes everything outside the safe vocabulary', () => {
+  const clean = (html) => sanitizeHtml(html, SANITIZE_OPTIONS);
+  const gone = (html, re = /script|onerror|onclick|javascript|data:|iframe|svg|url\(|evil|<img|<details|<!--/i) => assert.ok(!re.test(clean(html)), `${html} -> ${clean(html)}`);
+  gone('<script>alert(1)</script>');
+  gone('<p><img src="x" onerror="alert(1)"></p>');
+  gone('<p onclick="x()">a</p>');
+  gone('<a href="javascript:alert(1)">x</a>');
+  gone('<a href="JaVaScRiPt:alert(1)">x</a>');
+  gone('<a href="&#106;avascript:alert(1)">x</a>');
+  gone('<a href="java\tscript:alert(1)">x</a>');
+  gone('<a href="data:text/html,x">x</a>');
+  gone('<a href="//evil.example/">x</a>');
+  gone('<a href="http://evil.example/">x</a>');
+  gone('<iframe srcdoc="x"></iframe>');
+  gone('<svg><a xlink:href="javascript:1"></a></svg>');
+  gone('<span style="background:url(https://evil.example/x)">a</span>');
+  gone('<a title="x> <script>alert(1)</script>" href="https://e.org/">x</a>', /<script/i);
+  gone('<!-- c --><details><summary>x</summary></details>');
+  const kept = clean('<h2 id="a">A</h2><p>x <a href="https://e.org/a?b=1&amp;c=2">l</a> <a href="#ref-a" title="Reference 1">1</a> <a href="/g/net/tcp/">t</a></p><pre class="astro-code" style="--shiki-light:#24292e;--shiki-dark:#adbac7;overflow-x:auto" tabindex="0" data-language="sh"><code><span class="line"><span style="--shiki-light:#000">ls &lt;dir&gt;</span></span></code></pre><table><thead><tr><th style="text-align:left">a</th></tr></thead></table>');
+  for (const expected of ['<h2 id="a">', 'href="https://e.org/a?b=1&amp;c=2"', 'href="#ref-a"', 'title="Reference 1"', 'href="/g/net/tcp/"', '--shiki-light:#24292e', '--shiki-dark:#adbac7', 'class="line"', 'ls &lt;dir&gt;', 'text-align:left', 'data-language="sh"']) {
+    assert.ok(kept.includes(expected), `${expected} missing in ${kept}`);
+  }
 });
 
 test('code is never rewritten, including indented and unclosed fences', () => {
