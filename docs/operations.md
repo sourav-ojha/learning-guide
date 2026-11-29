@@ -101,6 +101,23 @@ Subscription caveats, stated plainly:
 - A source that cannot be retrieved is not evidence (`RULES.md` section 3); the run must leave the claim out and record the failure.
 - Topic ids cannot be removed or reused; status cannot be promoted by automation.
 
+## What was verified at initial setup (2026-11-30)
+
+| Check | Result |
+|---|---|
+| `npm run validate` | 0 errors, 0 warnings |
+| `npm test` | 32 tests pass |
+| `npm run build` | 62 pages, Pagefind index built |
+| Site in a browser (built output) | Curriculum filters, topic pages, planned-topic pages, citations to reference anchors, case study, glossary, search results, no horizontal overflow at 375 px |
+| `npm run check-links` | 112 reference URLs resolved |
+| Feed discovery | All 8 registered feeds loaded |
+| `actionlint` | All workflows clean |
+| Research run, locally | The rendered daily prompt was executed by a Claude Code agent in an isolated worktree with the workflow's tool set. It chose `udp`, wrote notes, guide, glossary terms and a report. The patch passed the staged-path allowlist, automation validation, tests and build. The result is on the local branch `research/daily-networking`, unmerged. |
+| Allowlist bypass attempts | Rename, symlink and out-of-scope patches are rejected by `--paths-staged` |
+| Independent fact-check | A separate reviewer re-read all initial documents against their sources: no outright errors, nine overstated or mis-attributed statements, all corrected |
+
+Not verified: any execution on GitHub (workflows, token, pull request creation, Pages deploy).
+
 ## Known limitations
 
 - The GitHub workflows have been linted with `actionlint` but have not been executed on GitHub. The first manual run of each is the real test.
