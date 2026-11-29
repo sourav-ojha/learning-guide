@@ -39,15 +39,26 @@ export function validateDomains(domains, { registry } = {}) {
   };
 
   if (registry) schemaCheck('registry.schema.json', registry, 'domains/registry.yaml');
-  const domainIds = new Set(domains.map((d) => d.id));
+  // Link targets of every domain, so cross-domain links resolve too.
+  const targets = new Map(
+    domains.map((d) => [
+      d.id,
+      {
+        topic: new Set((Array.isArray(d.topics) ? d.topics : []).map((t) => t?.id)),
+        glossary: new Set((Array.isArray(d.glossary?.terms) ? d.glossary.terms : []).map((g) => g?.id)),
+        case: new Set(d.caseStudies.map((c) => c.slug)),
+      },
+    ]),
+  );
 
   for (const d of domains) {
     const base = `domains/${d.id}`;
-    schemaCheck('domain.schema.json', d.meta, `${base}/domain.yaml`);
+    const metaOk = schemaCheck('domain.schema.json', d.meta, `${base}/domain.yaml`);
     const curriculumOk = schemaCheck('curriculum.schema.json', d.curriculum, `${base}/curriculum.yaml`);
-    schemaCheck('glossary.schema.json', d.glossary, `${base}/glossary.yaml`);
+    const glossaryOk = schemaCheck('glossary.schema.json', d.glossary, `${base}/glossary.yaml`);
     if (d.meta?.id !== d.id) err(`${base}/domain.yaml`, `id "${d.meta?.id}" does not match directory "${d.id}"`);
-    if (!curriculumOk) continue;
+    // Later checks assume well-formed shapes; stop at the schema errors for this domain.
+    if (!metaOk || !curriculumOk || !glossaryOk) continue;
 
     const where = `${base}/curriculum.yaml`;
     const tracks = new Set((d.meta?.tracks ?? []).map((t) => t.id));
@@ -136,7 +147,6 @@ export function validateDomains(domains, { registry } = {}) {
       }
       for (const tid of g.topics ?? []) if (!byId.has(tid)) err(gw, `unknown topic "${tid}"`);
     }
-    const caseSlugs = new Set(d.caseStudies.map((c) => c.slug));
 
     const checkBody = (doc, type) => {
       const dw = doc.file;
@@ -178,7 +188,7 @@ export function validateDomains(domains, { registry } = {}) {
         if (refUrls.has(r.url)) err(dw, `duplicate reference url ${r.url}`);
         refIds.add(r.id);
         refUrls.add(r.url);
-        if (r.published && r.accessed && r.published.slice(0, 10) > r.accessed) err(dw, `reference "${r.id}" published after it was accessed`);
+        if (r.published && r.accessed && String(r.published).slice(0, 10) > r.accessed) err(dw, `reference "${r.id}" published after it was accessed`);
       }
       const cited = new Set(extractCitations(doc.body));
       for (const c of cited) if (!refIds.has(c)) err(dw, `citation [@${c}] has no matching reference`);
@@ -186,11 +196,10 @@ export function validateDomains(domains, { registry } = {}) {
       if (cited.size === 0) err(dw, 'document has no citations');
 
       for (const link of extractInternalLinks(doc.body)) {
-        const targetDomain = link.domain ?? d.id;
-        if (!domainIds.has(targetDomain)) { err(dw, `link to unknown domain "${targetDomain}"`); continue; }
-        if (targetDomain !== d.id) continue; // cross-domain ids are checked when that domain is validated as a link target below
-        const ok = link.scheme === 'topic' ? byId.has(link.id) : link.scheme === 'glossary' ? glossaryIds.has(link.id) : caseSlugs.has(link.id);
-        if (!ok) err(dw, `broken internal link ${link.scheme}:${link.id}`);
+        if (link.malformed) { err(dw, `malformed internal link "${link.raw}"; expected <scheme>:[<domain>/]<id>`); continue; }
+        const target = targets.get(link.domain ?? d.id);
+        if (!target) { err(dw, `link to unknown domain "${link.domain}"`); continue; }
+        if (!target[link.scheme].has(link.id)) err(dw, `broken internal link ${link.scheme}:${link.domain ? link.domain + '/' : ''}${link.id}`);
       }
       const words = wordCount(doc.body);
       if (words > WORD_BUDGET[type]) warn(dw, `${words} words exceeds the ${WORD_BUDGET[type]}-word budget for ${type}; tighten or split`);
@@ -235,10 +244,11 @@ export function validateTransitions(domains, previousById, { actor = 'human' } =
   const errors = [];
   for (const d of domains) {
     const prev = previousById.get(d.id);
-    if (!prev?.topics) continue;
+    // An empty or missing previous curriculum means this run establishes the baseline: nothing to compare.
+    if (!Array.isArray(prev?.topics) || prev.topics.length === 0 || !Array.isArray(d.topics)) continue;
     const where = `domains/${d.id}/curriculum.yaml`;
     const now = new Map(d.topics.map((t) => [t.id, t]));
-    const retired = new Set((d.curriculum.retired ?? []).map((r) => r.id));
+    const retired = new Set((d.curriculum?.retired ?? []).map((r) => r.id));
     const prevIds = new Set(prev.topics.map((t) => t.id));
     for (const old of prev.topics) {
       const cur = now.get(old.id);
@@ -246,6 +256,9 @@ export function validateTransitions(domains, previousById, { actor = 'human' } =
         if (!retired.has(old.id)) errors.push(`${where}: topic id "${old.id}" was removed; ids are stable. Add it to "retired" with a reason if removal is intended`);
         else if (actor === 'automation') errors.push(`${where}: automation may not retire topic "${old.id}"`);
         continue;
+      }
+      if (actor === 'automation' && JSON.stringify(old.review ?? null) !== JSON.stringify(cur.review ?? null)) {
+        errors.push(`${where} [${cur.id}]: automation may not add or change a review record`);
       }
       if (old.status === cur.status) continue;
       const from = STATUS.indexOf(old.status);
@@ -260,7 +273,7 @@ export function validateTransitions(domains, previousById, { actor = 'human' } =
     for (const t of d.topics) {
       if (prevIds.has(t.id)) continue;
       if (!t.justification || !t.added) errors.push(`${where} [${t.id}]: new topic needs "added" (date) and "justification" (gap filled, why existing topics do not cover it, why now)`);
-      if (actor === 'automation' && statusRank(t.status) >= statusRank('reviewed')) errors.push(`${where} [${t.id}]: automation may not add a topic as ${t.status}`);
+      if (actor === 'automation' && (statusRank(t.status) >= statusRank('reviewed') || t.review)) errors.push(`${where} [${t.id}]: automation may not add a topic as reviewed or with a review record`);
     }
   }
   return { errors };

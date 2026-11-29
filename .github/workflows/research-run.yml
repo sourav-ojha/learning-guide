@@ -70,7 +70,8 @@ jobs:
             echo "::notice::scheduled research is paused (RESEARCH_ENABLED=false)"; run=false
           fi
           if [[ "$run" == "true" && "$SKIP_IF_OPEN" == "true" ]]; then
-            open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
+            # Only pull requests from this repository count; a fork may use the same branch name.
+            open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json isCrossRepository --jq '[.[] | select(.isCrossRepository | not)] | length')
             if [[ "$open" != "0" ]]; then
               echo "::notice::pull request for $BRANCH is still open; review or close it before the next run"; run=false
             fi
@@ -200,12 +201,15 @@ jobs:
           name: research-patch
           path: ${{ runner.temp }}
 
-      - name: Check patch against the path allowlist, then apply
+      - name: Stage patch, check it against the allowlist, then write it to disk
         run: |
           set -euo pipefail
-          # The check runs from the trusted checkout before any byte of the patch is applied.
-          node scripts/validate.mjs --paths-from-patch "$RUNNER_TEMP/research.patch"
-          git apply --index "$RUNNER_TEMP/research.patch"
+          # The patch is applied to the index only. The check (trusted code, untouched working tree) inspects
+          # the staged result: every path must be allowlisted, added or modified, and a regular 100644 file.
+          # Renames, deletions, symlinks, submodules and executables are rejected. Only then is it checked out.
+          git apply --cached "$RUNNER_TEMP/research.patch"
+          node scripts/validate.mjs --paths-staged
+          git checkout-index --all --force
 
       - name: Validate
         run: |
@@ -215,7 +219,7 @@ jobs:
       - name: Find report
         id: report
         run: |
-          report=$(git diff --cached --name-only --diff-filter=A -- research/reports | sort | tail -n 1)
+          report=$(git diff --cached --name-only --diff-filter=AM -- research/reports | grep -v '/\.gitkeep$' | sort | tail -n 1)
           if [[ -z "$report" ]]; then echo "::error::run produced no research report"; exit 1; fi
           echo "path=$report" >> "$GITHUB_OUTPUT"
 

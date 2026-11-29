@@ -4,6 +4,7 @@
 //   node scripts/research/select-candidates.mjs --domain networking [--limit 8] [--out file.json] [--stale-days 180]
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ROOT, loadAll, loadRegistry, statusRank, wordCount } from '../lib/content.mjs';
 import { validateDomains } from '../lib/validate-core.mjs';
 
@@ -48,8 +49,8 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
         kind: 'develop',
         topic: t.id,
         title: t.title,
-        // Blocked topics stay visible but rank below anything that can be learned in order.
-        score: base + Math.min(unlocks, 15) - (blockedBy.length ? 40 : 0) - position.get(t.id) / 100,
+        // Blocked topics stay visible; the final sort puts them after everything unblocked.
+        score: base + Math.min(unlocks, 15) - position.get(t.id) / 100,
         blockedBy,
         reasons,
         expected: t.expected_material.filter((m) => m === 'notes' || m === 'guide'),
@@ -91,7 +92,8 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
       });
     }
   }
-  candidates.sort((a, b) => b.score - a.score);
+  // Anything that can be worked on now comes before anything waiting on a prerequisite.
+  candidates.sort((a, b) => (a.blockedBy.length > 0) - (b.blockedBy.length > 0) || b.score - a.score);
   for (const c of candidates) c.score = Math.round(c.score * 10) / 10;
   return candidates;
 }
@@ -129,4 +131,4 @@ function main() {
   }
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

@@ -4,7 +4,9 @@
 //   node scripts/validate.mjs --base origin/main   also check topic-id stability and status transitions against a git ref
 //   node scripts/validate.mjs --actor automation   apply the stricter rules for AI-generated changes
 //   node scripts/validate.mjs --paths-only <ref>   fail if the working tree differs from <ref> outside the automation allowlist
-//   node scripts/validate.mjs --paths-from-patch <file>   same check on a patch file, before it is applied
+//   node scripts/validate.mjs --paths-staged       same check on the git index (used by CI after `git apply --cached`,
+//                                                 before anything is written to the working tree); also rejects
+//                                                 deletions, renames, symlinks, submodules and executable files
 import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import { ROOT, loadAll, loadRegistry } from './lib/content.mjs';
@@ -18,7 +20,7 @@ const opt = (name) => {
 const base = opt('--base');
 const actor = opt('--actor') ?? 'human';
 const pathsOnly = opt('--paths-only');
-const patchFile = opt('--paths-from-patch');
+const pathsStaged = args.includes('--paths-staged');
 
 // Paths an automated research run is allowed to change.
 const AUTOMATION_ALLOWED = [/^domains\/[a-z0-9-]+\/(domain\.yaml|curriculum\.yaml|glossary\.yaml)$/, /^domains\/[a-z0-9-]+\/topics\/[a-z0-9-]+\/(notes|guide|deep-dive)\.md$/, /^domains\/[a-z0-9-]+\/case-studies\/[a-z0-9-]+\.md$/, /^research\/reports\/[a-z0-9-]+\.md$/, /^research\/state\/[a-z0-9-]+\.json$/];
@@ -28,13 +30,20 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdi
 let errors = [];
 let warnings = [];
 
-if (pathsOnly || patchFile) {
-  const changed = (
-    patchFile
-      ? // --numstat prints "added<TAB>deleted<TAB>path". The patch is generated with --no-renames, so every touched path is listed.
-        git('apply', '--numstat', patchFile).split('\n').map((l) => l.split('\t')[2])
-      : [...git('diff', '--name-only', '--no-renames', pathsOnly).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')]
-  ).filter(Boolean);
+if (pathsStaged) {
+  // Raw, NUL-separated, renames off: ":<oldmode> <newmode> <oldsha> <newsha> <status>\0<path>\0" per entry,
+  // so a rename shows up as a delete plus an add and no path can hide behind quoting.
+  const fields = git('diff', '--cached', '--raw', '-z', '--no-renames', '--no-abbrev', 'HEAD').split('\0').filter(Boolean);
+  for (let i = 0; i + 1 < fields.length; i += 2) {
+    const [, newMode, , , status] = fields[i].slice(1).split(' ');
+    const file = fields[i + 1];
+    if (!AUTOMATION_ALLOWED.some((re) => re.test(file))) errors.push(`${file}: automation is not allowed to change this path`);
+    if (status !== 'A' && status !== 'M') errors.push(`${file}: automation may only add or modify files (status ${status})`);
+    else if (newMode !== '100644') errors.push(`${file}: file mode ${newMode} is not allowed (regular non-executable files only)`);
+  }
+  console.log(`paths: ${fields.length / 2} staged file(s) checked against the automation allowlist`);
+} else if (pathsOnly) {
+  const changed = [...git('diff', '--name-only', '--no-renames', pathsOnly).split('\n'), ...git('ls-files', '--others', '--exclude-standard').split('\n')].filter(Boolean);
   for (const f of changed) if (!AUTOMATION_ALLOWED.some((re) => re.test(f))) errors.push(`${f}: automation is not allowed to change this path`);
   console.log(`paths: ${changed.length} changed file(s) checked against the automation allowlist`);
 } else {

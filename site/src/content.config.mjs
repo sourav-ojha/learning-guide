@@ -1,6 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { DOMAINS_DIR, loadAll } from '../../scripts/lib/content.mjs';
-import { preprocess } from './lib/markdown.mjs';
+import { preprocess, unsafeHtmlReasons } from './lib/markdown.mjs';
 
 // One collection holds every rendered document. Entry ids:
 //   <domain>/<topic>/<notes|guide|deep-dive>      <domain>/case/<slug>
@@ -19,7 +19,11 @@ const docs = defineCollection({
             }
             const id = doc.type === 'case-study' ? `${d.id}/case/${doc.slug}` : `${d.id}/${doc.topicDir}/${doc.type}`;
             const source = preprocess(doc.body, { domain: d.id, references: doc.data.references ?? [], base: config.base });
-            store.set({ id, data: { ...doc.data, file: doc.file }, body: doc.body, rendered: await renderMarkdown(source) });
+            const rendered = await renderMarkdown(source);
+            const unsafe = unsafeHtmlReasons(rendered.html);
+            // Fail closed: an unsafe document stops the build instead of being published.
+            if (unsafe.length) throw new Error(`${doc.file}: rendered HTML is not allowed (${unsafe.slice(0, 3).join('; ')})`);
+            store.set({ id, data: { ...doc.data, file: doc.file }, body: doc.body, rendered });
           }
         }
       };

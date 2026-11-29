@@ -46,7 +46,11 @@ export const CITED_SECTIONS = {
 export const WORD_BUDGET = { notes: 900, guide: 3000, 'deep-dive': 3500, 'case-study': 1800 };
 
 export function readYaml(file) {
-  return YAML.parse(fs.readFileSync(file, 'utf8'));
+  try {
+    return YAML.parse(fs.readFileSync(file, 'utf8'));
+  } catch (e) {
+    throw new Error(`${path.relative(ROOT, file)}: ${e.message}`);
+  }
 }
 
 export function parseFrontmatter(text) {
@@ -56,8 +60,12 @@ export function parseFrontmatter(text) {
 }
 
 // Strip fenced and inline code so headings, citations and links inside code are ignored.
+// Fences may be indented (inside list items). An unclosed fence runs to the end of the document,
+// as it does in Markdown. Indented (4-space) code blocks are not supported; use fences.
+export const FENCE_RE = /^([ \t]*)(`{3,}|~{3,})[^\n]*\n(?:[\s\S]*?\n)?\1\2[`~]*[ \t]*$|^[ \t]*(?:`{3,}|~{3,})[^\n]*\n[\s\S]*$/gm;
+export const INLINE_CODE_RE = /`[^`\n]*`/g;
 export function stripCode(body) {
-  return body.replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, '').replace(/`[^`\n]*`/g, '');
+  return body.replace(FENCE_RE, '').replace(INLINE_CODE_RE, '');
 }
 
 export function extractSections(body) {
@@ -81,12 +89,14 @@ export function extractCitations(text) {
 }
 
 // Internal links use URL schemes: topic:<id>, glossary:<id>, case:<slug>. Optional "<domain>/" prefix.
+// Every link that uses an internal scheme is returned; one that is not exactly <scheme>:[<domain>/]<id>[#frag]
+// comes back with malformed: true so the validator can reject it instead of letting it ship as a dead href.
+export const INTERNAL_TARGET_RE = /^(topic|glossary|case):(?:([a-z0-9]+(?:-[a-z0-9]+)*)\/)?([a-z0-9]+(?:-[a-z0-9]+)*)(#[A-Za-z0-9_-]*)?$/;
 export function extractInternalLinks(text) {
-  return [...stripCode(text).matchAll(/\]\((topic|glossary|case):([a-z0-9-]+\/)?([a-z0-9-]+)(#[^)\s]*)?\)/g)].map((m) => ({
-    scheme: m[1],
-    domain: m[2] ? m[2].slice(0, -1) : null,
-    id: m[3],
-  }));
+  return [...stripCode(text).matchAll(/\]\(\s*((?:topic|glossary|case):[^)]*)\)/gi)].map((m) => {
+    const t = INTERNAL_TARGET_RE.exec(m[1]);
+    return t ? { scheme: t[1], domain: t[2] ?? null, id: t[3] } : { malformed: true, raw: m[1] };
+  });
 }
 
 export function wordCount(body) {
@@ -99,7 +109,13 @@ export function loadRegistry() {
 
 function readDoc(file) {
   const raw = fs.readFileSync(file, 'utf8');
-  const { data, body } = parseFrontmatter(raw);
+  let parsed;
+  try {
+    parsed = parseFrontmatter(raw);
+  } catch (e) {
+    throw new Error(`${path.relative(ROOT, file)}: ${e.message}`);
+  }
+  const { data, body } = parsed;
   return { file: path.relative(ROOT, file), data, body };
 }
 

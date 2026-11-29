@@ -6,17 +6,19 @@
 // The state file is committed through the research pull request; if that PR is not merged the items are offered again.
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ROOT, readYaml } from '../lib/content.mjs';
 
 const TIMEOUT_MS = 15000;
 const MAX_ITEMS = 40;
 const KEEP_DAYS = 400;
 
+const safeCodePoint = (n) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : '');
 const stripTags = (s) => s.replace(/<[^>]+>/g, ' ');
 const decode = (s) =>
   stripTags(
     stripTags(s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))
-      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))),
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => safeCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n) => safeCodePoint(parseInt(n, 16))),
   ).replace(/&amp;/g, '&');
 // Untrusted text: single line, printable, bounded.
 const clean = (s, max) => decode(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -26,9 +28,11 @@ export function parseFeed(xml) {
   const blocks = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/g) ?? [];
   for (const b of blocks) {
     const tag = (name) => new RegExp(`<${name}[^>]*>([\\s\\S]*?)</${name}>`).exec(b)?.[1];
-    const link = /<link[^>]*href="([^"]+)"[^>]*\/?>/.exec(b)?.[1] ?? tag('link');
+    // Atom entries carry several <link> elements; the post is rel="alternate" (or has no rel), never rel="self".
+    const hrefs = [...b.matchAll(/<link\b([^>]*)\/?>/g)].map((m) => ({ rel: /\brel="([^"]*)"/.exec(m[1])?.[1] ?? 'alternate', href: /\bhref="([^"]+)"/.exec(m[1])?.[1] })).filter((l) => l.href);
+    const link = hrefs.find((l) => l.rel === 'alternate')?.href ?? tag('link');
     const url = clean(link, 500);
-    if (!/^https:\/\/[^\s]+$/.test(url)) continue;
+    if (!/^https:\/\/[^\s]+$/.test(url) || !URL.canParse(url)) continue;
     const dateRaw = tag('pubDate') ?? tag('published') ?? tag('updated') ?? tag('dc:date');
     const date = dateRaw && !Number.isNaN(Date.parse(dateRaw.trim())) ? new Date(dateRaw.trim()).toISOString().slice(0, 10) : null;
     items.push({ title: clean(tag('title'), 200), url, date, summary: clean(tag('description') ?? tag('summary') ?? '', 300) });
@@ -112,4 +116,4 @@ async function main() {
   fs.writeFileSync(stateFile, JSON.stringify({ seen: sorted }, null, 1) + '\n');
 }
 
-if (process.argv[1] && path.resolve(process.argv[1]) === new URL(import.meta.url).pathname) await main();
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();

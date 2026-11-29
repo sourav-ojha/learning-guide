@@ -24,7 +24,8 @@ async function check(url) {
     try {
       const res = await fetch(url, { method, redirect: 'follow', signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; learning-guide-linkcheck/0.1)' } });
       if (res.ok) return { status: res.status, ok: true };
-      if (method === 'GET' || res.status === 404 || res.status === 410) return { status: res.status, ok: false, dead: res.status === 404 || res.status === 410 };
+      // Some servers answer HEAD with 404/405 only; a URL is declared dead on the GET result alone.
+      if (method === 'GET') return { status: res.status, ok: false, dead: res.status === 404 || res.status === 410 };
     } catch (e) {
       if (method === 'GET') return { status: null, ok: false, error: String(e.cause?.code ?? e.name) };
     }

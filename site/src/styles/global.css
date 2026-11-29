@@ -167,10 +167,9 @@ aside .state { color: var(--muted); font-size: 0.78rem; }
 .prose th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); border-bottom-width: 2px; white-space: nowrap; }
 .prose blockquote { border-left: 3px solid var(--border); padding-left: 1rem; color: var(--muted); margin-left: 0; }
 .prose hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
-.cite { font-size: 0.7em; line-height: 0; margin-left: 0.08em; font-variant-numeric: tabular-nums; }
-.cite a { text-decoration: none; padding: 0 0.1em; }
-.cite a:hover { text-decoration: underline; }
-.cite-missing { color: #c0392b; }
+/* Citations are plain links to the reference list, shown as superscript numbers. */
+.prose a[href^="#ref-"] { font-size: 0.7em; vertical-align: super; line-height: 0; text-decoration: none; padding: 0 0.12em; font-variant-numeric: tabular-nums; }
+.prose a[href^="#ref-"]:hover { text-decoration: underline; }
 /* Case studies: the reader's-own-systems section is interpretation, not documented fact. */
 .case-study #applying-it::after { content: "Interpretation, not from the source"; display: inline-block; vertical-align: middle; margin-left: 0.7rem; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.03em; padding: 0.2rem 0.5rem; border-radius: 999px; background: var(--depth-soft); color: var(--depth); }
 
