@@ -322,3 +322,31 @@ terms:
     definition: Sender-side rule that holds back small segments while earlier data is unacknowledged. Combined with delayed ACKs it can stall small request/response exchanges; TCP_NODELAY disables it.
     topics: [tcp, latency-performance]
     source: https://www.rfc-editor.org/rfc/rfc9293
+  - id: pseudo-header
+    term: Pseudo-header
+    definition: The source address, destination address, protocol number and UDP length taken from the IP layer and included in the UDP checksum calculation without being transmitted in the UDP header. It lets the receiver detect a datagram delivered to the wrong host.
+    topics: [udp]
+    source: https://www.rfc-editor.org/rfc/rfc768
+  - id: ephemeral-port
+    term: Ephemeral port
+    aka: [local port range, dynamic port]
+    definition: A local port the kernel assigns automatically when a socket sends or connects without binding one. Linux picks it from net.ipv4.ip_local_port_range, 32768 to 60999 by default.
+    topics: [udp, sockets-ports, nat]
+    source: https://docs.kernel.org/networking/ip-sysctl.html
+  - id: ip-fragmentation
+    term: IP fragmentation
+    aka: [fragment, reassembly]
+    definition: Splitting an IP datagram that exceeds a link's MTU into several packets, reassembled only at the destination host. Only the first fragment carries the transport header, so port-based firewalls, NATs and load balancers often mishandle or drop the rest, and losing one fragment loses the datagram.
+    topics: [udp, icmp-mtu, vpn-tunneling]
+    source: https://www.rfc-editor.org/rfc/rfc8900
+  - id: connected-udp-socket
+    term: Connected UDP socket
+    definition: A UDP socket on which connect() has set a default peer. No packet is exchanged; the call only fixes the destination for send() and filters out datagrams from other senders.
+    topics: [udp, sockets-ports]
+    source: https://www.rfc-editor.org/rfc/rfc8085
+  - id: reflection-amplification
+    term: Reflection and amplification
+    aka: [amplification attack, reflection attack]
+    definition: An attack that sends small requests with a forged source address to a UDP service, which then sends its larger responses to the victim at that address. It works because UDP has no handshake to verify the source.
+    topics: [udp, network-attacks, ddos-mitigation]
+    source: https://www.rfc-editor.org/rfc/rfc8085

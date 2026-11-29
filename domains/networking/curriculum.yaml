@@ -81,7 +81,7 @@ topics:
     tier: foundation
     difficulty: basic
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - State exactly what UDP adds to IP and what it leaves to the application
       - Explain datagram size limits and their interaction with MTU and fragmentation
