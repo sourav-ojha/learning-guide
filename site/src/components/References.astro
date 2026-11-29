@@ -1,0 +1,21 @@
+---
+const { references = [] } = Astro.props;
+const KIND = { spec: 'Specification', 'official-docs': 'Official documentation', engineering: 'Engineering write-up', paper: 'Paper', book: 'Book', other: 'Other' };
+---
+{references.length > 0 && (
+  <section class="references" aria-labelledby="references-h">
+    <h2 id="references-h">References</h2>
+    <ol>
+      {references.map((r) => (
+        <li id={`ref-${r.id}`}>
+          <a href={r.url} rel="noopener noreferrer">{r.title}</a>
+          <span class="meta">
+            {[r.author, r.org, r.published && `published ${r.published}`, r.kind && KIND[r.kind]].filter(Boolean).join(' · ')}
+            {r.section && <><br />Relevant section: {r.section}</>}
+            <br />Verified {String(r.accessed)}
+          </span>
+        </li>
+      ))}
+    </ol>
+  </section>
+)}

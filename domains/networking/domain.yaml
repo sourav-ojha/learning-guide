@@ -1,0 +1,41 @@
+id: networking
+title: Networking
+description: >-
+  How data moves between machines, from a packet leaving a NIC to an HTTPS request crossing
+  load balancers, CDNs and cloud networks, with the emphasis on reasoning about and
+  troubleshooting production systems.
+rationale: >-
+  First domain because every production system the reader operates sits on it, most
+  hard-to-diagnose incidents (timeouts, resets, 502s, DNS failures, TLS errors) are network
+  behaviour seen from the application, and later domains (distributed systems, databases,
+  cloud infrastructure, security) assume it. A full-stack engineer already uses HTTP, DNS, TLS
+  and VPCs daily, so the material can start from observed behaviour and explain the mechanism
+  underneath.
+tracks:
+  - id: foundations
+    title: Foundations
+    description: Layering, addressing and how packets are forwarded between networks.
+  - id: transport
+    title: Transport and connections
+    description: UDP, TCP, QUIC, sockets and the lifecycle of a connection.
+  - id: naming
+    title: Naming
+    description: DNS resolution and operating DNS.
+  - id: application
+    title: Application protocols
+    description: HTTP, TLS and the protocols applications speak directly.
+  - id: traffic
+    title: Traffic management
+    description: Proxies, load balancers, CDNs and global traffic steering.
+  - id: cloud
+    title: Cloud and container networking
+    description: VPCs, cloud connectivity, containers and Kubernetes.
+  - id: operations
+    title: Troubleshooting, performance and reliability
+    description: Diagnosing network problems and designing for latency and failure.
+  - id: security
+    title: Network security
+    description: Segmentation, attacks, tunnels and zero trust.
+  - id: internals
+    title: Internals and internet-scale routing
+    description: Kernel data path, overlays and inter-domain routing.

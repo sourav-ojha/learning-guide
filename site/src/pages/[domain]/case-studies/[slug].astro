@@ -1,0 +1,43 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import References from '../../../components/References.astro';
+import { loadSite, url, LABELS } from '../../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().flatMap((d) => d.caseStudies.map((c) => ({ params: { domain: d.id, slug: c.slug } })));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const study = domain.caseStudies.find((c) => c.slug === Astro.params.slug);
+const entry = await getEntry('docs', `${domain.id}/case/${study.slug}`);
+const { Content, headings } = await render(entry);
+const KIND = { incident: 'Incident', migration: 'Migration', architecture: 'Architecture decision', operations: 'Operations' };
+---
+<Base title={study.title} description={study.summary}>
+  <article data-pagefind-body class="case-study">
+    <header class="topic-head">
+      <p class="eyebrow"><a href={url(`${domain.id}/`)}>{domain.meta.title}</a> / <a href={url(`${domain.id}/case-studies/`)}>Case studies</a></p>
+      <h1>{study.title}</h1>
+      <p class="lede">{study.summary}</p>
+      <p class="small muted">{[KIND[study.kind], study.organization, study.event_date && String(study.event_date)].filter(Boolean).join(' · ')}</p>
+      <span hidden data-pagefind-filter="Type">Case study</span>
+    </header>
+    <div class="layout">
+      <div>
+        <p class="banner" data-pagefind-ignore>Sections up to "Lessons from the source" report what the cited sources state. "Applying it" is interpretation.</p>
+        <div class="prose">
+          <Content />
+        </div>
+        <References references={entry.data.references} />
+        <p class="small muted" data-pagefind-ignore>Updated {String(study.updated)}.</p>
+      </div>
+      <aside data-pagefind-ignore>
+        <div class="sticky">
+          <h2>On this page</h2>
+          <ul>{headings.filter((h) => h.depth === 2).map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+          <h2>Topics</h2>
+          <ul>{study.topics.map((id) => <li><a href={url(`${domain.id}/${id}/`)}>{domain.topic(id)?.title ?? id}</a> <span class="state">{LABELS[domain.topic(id)?.status]}</span></li>)}</ul>
+        </div>
+      </aside>
+    </div>
+  </article>
+</Base>

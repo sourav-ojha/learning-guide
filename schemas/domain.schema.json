@@ -1,0 +1,28 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "domain.schema.json",
+  "title": "Domain definition (domains/<id>/domain.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "description", "tracks"],
+  "properties": {
+    "id": { "$ref": "defs.schema.json#/definitions/id" },
+    "title": { "type": "string", "minLength": 2 },
+    "description": { "type": "string", "minLength": 10 },
+    "rationale": { "type": "string" },
+    "tracks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "description"],
+        "properties": {
+          "id": { "$ref": "defs.schema.json#/definitions/id" },
+          "title": { "type": "string" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

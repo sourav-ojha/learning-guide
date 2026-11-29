@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { loadSite, url } from '../../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().map((d) => ({ params: { domain: d.id } }));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const KIND = { incident: 'Incident', migration: 'Migration', architecture: 'Architecture decision', operations: 'Operations' };
+---
+<Base title={`Case studies · ${domain.meta.title}`}>
+  <p class="eyebrow"><a href={url(`${domain.id}/`)}>{domain.meta.title}</a></p>
+  <h1>Case studies</h1>
+  <p class="lede">Real incidents, migrations and architecture decisions, written from the organisation's own account. Documented facts and interpretation are kept apart.</p>
+  {domain.caseStudies.length === 0
+    ? <p class="notice">No case studies yet. They are added when a strong primary source teaches something the guides do not.</p>
+    : (
+      <ol class="topics">
+        {domain.caseStudies.map((c) => (
+          <li class="topic">
+            <span class="n" aria-hidden="true"></span>
+            <div>
+              <h3><a href={url(`${domain.id}/case-studies/${c.slug}/`)}>{c.title}</a></h3>
+              <p>{c.summary}</p>
+              <p class="material">{[KIND[c.kind], c.organization, c.event_date && String(c.event_date)].filter(Boolean).join(' · ')} · Topics: {c.topics.map((id, i) => <>{i > 0 && ', '}<a href={url(`${domain.id}/${id}/`)} style="margin:0">{domain.topic(id)?.title ?? id}</a></>)}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    )}
+</Base>

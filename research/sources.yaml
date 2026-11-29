@@ -1,0 +1,54 @@
+# Source registry for the research pipeline.
+# `trusted_hosts` ranks where evidence may come from (lower tier = stronger). The research prompt
+# instructs the agent to prefer lower tiers and to justify any source that is not listed.
+# `feeds` are polled by scripts/research/fetch-sources.mjs to discover new engineering write-ups
+# and incident reports. A feed that fails to load is skipped and reported; it never blocks a run.
+tiers:
+  1: Specifications and standards
+  2: Official documentation
+  3: Engineering write-ups and postmortems from operators
+  4: Research papers and technical publications
+domains:
+  networking:
+    trusted_hosts:
+      - { host: www.rfc-editor.org, tier: 1, note: RFCs (canonical) }
+      - { host: datatracker.ietf.org, tier: 1, note: RFC status, errata, drafts (drafts are not standards) }
+      - { host: www.iana.org, tier: 1, note: Protocol registries }
+      - { host: www.w3.org, tier: 1 }
+      - { host: fetch.spec.whatwg.org, tier: 1 }
+      - { host: man7.org, tier: 2, note: Linux man-pages }
+      - { host: docs.kernel.org, tier: 2 }
+      - { host: docs.aws.amazon.com, tier: 2 }
+      - { host: cloud.google.com, tier: 2 }
+      - { host: learn.microsoft.com, tier: 2 }
+      - { host: kubernetes.io, tier: 2 }
+      - { host: nodejs.org, tier: 2 }
+      - { host: nginx.org, tier: 2 }
+      - { host: www.envoyproxy.io, tier: 2 }
+      - { host: www.haproxy.com, tier: 2 }
+      - { host: docs.openssl.org, tier: 2 }
+      - { host: curl.se, tier: 2 }
+      - { host: developer.mozilla.org, tier: 2, note: Secondary to the RFC it describes }
+      - { host: blog.cloudflare.com, tier: 3 }
+      - { host: engineering.fb.com, tier: 3 }
+      - { host: aws.amazon.com, tier: 3, note: Blogs, Builders' Library, post-event summaries }
+      - { host: github.blog, tier: 3 }
+      - { host: netflixtechblog.com, tier: 3 }
+      - { host: fly.io, tier: 3 }
+      - { host: tailscale.com, tier: 3 }
+      - { host: blog.apnic.net, tier: 3 }
+      - { host: sre.google, tier: 3 }
+      - { host: www.usenix.org, tier: 4 }
+      - { host: dl.acm.org, tier: 4 }
+      - { host: research.google, tier: 4 }
+    feeds:
+      - { id: cloudflare, url: "https://blog.cloudflare.com/rss/" }
+      - { id: aws-networking, url: "https://aws.amazon.com/blogs/networking-and-content-delivery/feed/" }
+      - { id: meta-engineering, url: "https://engineering.fb.com/feed/" }
+      - { id: github-engineering, url: "https://github.blog/engineering/feed/" }
+      - { id: fly, url: "https://fly.io/blog/feed.xml" }
+      - { id: tailscale, url: "https://tailscale.com/blog/index.xml" }
+      - { id: apnic, url: "https://blog.apnic.net/feed/" }
+      - { id: rfc-editor, url: "https://www.rfc-editor.org/rfcrss.xml" }
+    # A feed item is kept only if its title or summary matches one of these (case-insensitive, word-prefix).
+    keywords: [network, tcp, udp, quic, dns, http, tls, bgp, routing, route, latency, load balanc, proxy, cdn, anycast, outage, incident, postmortem, post-mortem, ipv6, ipv4, vpc, packet, ddos, firewall, kernel, ebpf, congestion, certificate, mtu, nat, socket, wireguard, vpn, kubernetes, envoy, "connection"]

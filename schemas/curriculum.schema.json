@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "curriculum.schema.json",
+  "title": "Curriculum (domains/<id>/curriculum.yaml). List order is the recommended learning order.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["topics"],
+  "properties": {
+    "retired": {
+      "description": "Topic IDs that were removed on purpose. IDs are never reused.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "reason"],
+        "properties": {
+          "id": { "$ref": "defs.schema.json#/definitions/id" },
+          "reason": { "type": "string" },
+          "replaced_by": { "$ref": "defs.schema.json#/definitions/id" }
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "summary", "track", "tier", "difficulty", "importance", "status", "objectives", "prerequisites", "related", "expected_material"],
+        "properties": {
+          "id": { "$ref": "defs.schema.json#/definitions/id" },
+          "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+          "summary": { "type": "string", "minLength": 20, "maxLength": 300 },
+          "track": { "$ref": "defs.schema.json#/definitions/id" },
+          "tier": { "$ref": "defs.schema.json#/definitions/tier" },
+          "difficulty": { "$ref": "defs.schema.json#/definitions/difficulty" },
+          "importance": { "$ref": "defs.schema.json#/definitions/importance" },
+          "status": { "$ref": "defs.schema.json#/definitions/status" },
+          "objectives": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "minLength": 10 } },
+          "prerequisites": { "type": "array", "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/id" } },
+          "related": { "type": "array", "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/id" } },
+          "expected_material": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/material" } },
+          "defer": { "description": "What can safely be skipped on a first pass.", "type": "string" },
+          "added": { "$ref": "defs.schema.json#/definitions/date" },
+          "justification": { "description": "Required for topics added after the baseline: gap filled, why now.", "type": "string" },
+          "review": {
+            "description": "Human review record. Required for status reviewed/published.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["by", "date"],
+            "properties": {
+              "by": { "type": "string" },
+              "date": { "$ref": "defs.schema.json#/definitions/date" },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadSite, url, LABELS } from '../lib/model.mjs';
+const domains = loadSite();
+const recent = domains.flatMap((d) => d.recent.map((r) => ({ ...r, domain: d.meta.title }))).sort((a, b) => b.date.localeCompare(a.date));
+---
+<Base title="Recently added or updated">
+  <h1>Recently added or updated</h1>
+  <p class="lede">By the date of the last substantive change to each document.</p>
+  {recent.length === 0
+    ? <p class="notice">No learning material yet.</p>
+    : (
+      <ul class="plain recent">
+        {recent.map((r) => <li><time datetime={r.date}>{r.date}</time><a href={url(r.href)}>{r.title}</a><span class="kind">{LABELS[r.kind]} · {r.domain}</span></li>)}
+      </ul>
+    )}
+</Base>

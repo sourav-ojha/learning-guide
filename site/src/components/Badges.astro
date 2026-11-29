@@ -1,0 +1,13 @@
+---
+import { LABELS, TIER_LABELS, DIFFICULTY } from '../lib/model.mjs';
+const { topic, tier = false } = Astro.props;
+const level = DIFFICULTY.indexOf(topic.difficulty) + 1;
+---
+<ul class="badges" aria-label="Classification">
+  <li class="badge" data-status={topic.status} title="Maturity of the learning material">Material <b>{LABELS[topic.status]}</b></li>
+  <li class="badge" data-importance={topic.importance} title="How often this matters in practice">Importance <b>{LABELS[topic.importance]}</b></li>
+  <li class="badge" title="Difficulty given the prerequisites">
+    <span class="pips" aria-hidden="true">{'●'.repeat(level)}{'○'.repeat(4 - level)}</span><b>{LABELS[topic.difficulty]}</b>
+  </li>
+  {tier && <li class="badge">{TIER_LABELS[topic.tier]}</li>}
+</ul>

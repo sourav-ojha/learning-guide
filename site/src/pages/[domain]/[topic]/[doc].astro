@@ -1,0 +1,26 @@
+---
+import { getEntry, render } from 'astro:content';
+import TopicShell from '../../../components/TopicShell.astro';
+import References from '../../../components/References.astro';
+import { loadSite, docLabel } from '../../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().flatMap((d) =>
+    d.topics.flatMap((t) => t.available.filter((type) => type !== 'notes').map((type) => ({ params: { domain: d.id, topic: t.id, doc: type } }))),
+  );
+}
+const { domain: domainId, topic: topicId, doc } = Astro.params;
+const domain = loadSite().find((d) => d.id === domainId);
+const topic = domain.topic(topicId);
+const entry = await getEntry('docs', `${domainId}/${topicId}/${doc}`);
+const { Content, headings } = await render(entry);
+---
+<TopicShell domain={domain} topic={topic} active={doc} headings={headings}>
+  {doc === 'deep-dive' && <p class="banner depth" data-pagefind-ignore>Optional depth. The learning guide covers what most work needs; read this when you need the internals.</p>}
+  {topic.status === 'draft' && <p class="banner" data-pagefind-ignore>Draft: written from the cited sources, not yet reviewed by a human. Verify a detail against its reference before relying on it.</p>}
+  <span hidden data-pagefind-filter="Type">{docLabel[doc]}</span>
+  <div class="prose">
+    <Content />
+  </div>
+  <References references={entry.data.references} />
+  <p class="small muted" data-pagefind-ignore>{docLabel[doc]} updated {String(entry.data.updated)}.</p>
+</TopicShell>

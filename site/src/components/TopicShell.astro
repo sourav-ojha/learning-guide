@@ -1,0 +1,91 @@
+---
+// Shared frame for every page of a topic: header, classification, document tabs, sidebar, pager.
+import Base from '../layouts/Base.astro';
+import Badges from './Badges.astro';
+import { url, LABELS, docLabel } from '../lib/model.mjs';
+const { domain, topic, active, headings = [] } = Astro.props;
+const docHref = (type) => url(`${domain.id}/${topic.id}/${type === 'notes' ? '' : type + '/'}`);
+const tabs = ['notes', 'guide', 'deep-dive'].filter((t) => topic.expected_material.includes(t) || topic.available.includes(t));
+const prev = domain.topics[topic.index - 1];
+const next = domain.topics[topic.index + 1];
+const link = (id) => domain.topic(id);
+const toc = headings.filter((h) => h.depth === 2);
+---
+<Base title={`${topic.title}${active !== 'notes' ? ` · ${docLabel[active]}` : ''}`} description={topic.summary}>
+  <article data-pagefind-body>
+    <header class="topic-head">
+      <p class="eyebrow">
+        <a href={url(`${domain.id}/`)}>{domain.meta.title}</a> / {topic.trackTitle} / Topic {topic.position} of {domain.topics.length}
+      </p>
+      <h1 data-pagefind-meta="title">{topic.title}</h1>
+      <p class="lede">{topic.summary}</p>
+      <Badges topic={topic} tier />
+      <span hidden data-pagefind-filter="Material">{LABELS[topic.status]}</span>
+      <span hidden data-pagefind-filter="Importance">{LABELS[topic.importance]}</span>
+      <span hidden data-pagefind-filter="Difficulty">{LABELS[topic.difficulty]}</span>
+      <ul class="tabs" data-pagefind-ignore>
+        {tabs.map((t) => (
+          <li class={t === 'deep-dive' ? 'depth' : undefined}>
+            {topic.available.includes(t)
+              ? <a href={docHref(t)} aria-current={t === active ? 'page' : undefined}>{t === 'notes' ? 'Overview and quick notes' : docLabel[t]}</a>
+              : t === 'notes'
+                ? <a href={docHref(t)} aria-current={active === 'notes' ? 'page' : undefined}>Overview</a>
+                : <span title="Expected, not written yet">{docLabel[t]} · not written yet</span>}
+          </li>
+        ))}
+      </ul>
+    </header>
+    <div class="layout">
+      <div>
+        <slot />
+        <nav class="pager" aria-label="Learning order" data-pagefind-ignore>
+          {prev && <a class="prev" href={url(`${domain.id}/${prev.id}/`)}><small>← Previous in learning order</small>{prev.title}</a>}
+          {next && <a class="next" href={url(`${domain.id}/${next.id}/`)}><small>Next in learning order →</small>{next.title}</a>}
+        </nav>
+      </div>
+      <aside data-pagefind-ignore>
+        <div class="sticky">
+          {toc.length > 0 && (
+            <>
+              <h2>On this page</h2>
+              <ul>
+                {toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+                <li><a href="#references-h">References</a></li>
+              </ul>
+            </>
+          )}
+          {topic.prerequisites.length > 0 && (
+            <>
+              <h2>Prerequisites</h2>
+              <ul>{topic.prerequisites.map((id) => <li><a href={url(`${domain.id}/${id}/`)}>{link(id).title}</a> <span class="state">{LABELS[link(id).status]}</span></li>)}</ul>
+            </>
+          )}
+          {topic.related.length > 0 && (
+            <>
+              <h2>Related</h2>
+              <ul>{topic.related.map((id) => <li><a href={url(`${domain.id}/${id}/`)}>{link(id).title}</a> <span class="state">{LABELS[link(id).status]}</span></li>)}</ul>
+            </>
+          )}
+          {topic.requiredBy.length > 0 && (
+            <>
+              <h2>Unlocks</h2>
+              <ul>{topic.requiredBy.map((id) => <li><a href={url(`${domain.id}/${id}/`)}>{link(id).title}</a></li>)}</ul>
+            </>
+          )}
+          {topic.caseStudies.length > 0 && (
+            <>
+              <h2>Case studies</h2>
+              <ul>{topic.caseStudies.map((c) => <li><a href={url(`${domain.id}/case-studies/${c.slug}/`)}>{c.title}</a></li>)}</ul>
+            </>
+          )}
+          {topic.glossary.length > 0 && (
+            <>
+              <h2>Glossary</h2>
+              <ul>{topic.glossary.map((g) => <li><a href={url(`${domain.id}/glossary/#${g.id}`)}>{g.term}</a></li>)}</ul>
+            </>
+          )}
+        </div>
+      </aside>
+    </div>
+  </article>
+</Base>

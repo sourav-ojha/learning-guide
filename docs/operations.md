@@ -1,0 +1,109 @@
+# Operating the system
+
+## Local development
+
+Requires Node.js 22.23+ (CI uses 24).
+
+```bash
+npm install
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Site at http://localhost:4321 with live reload of content. Search is unavailable in dev. |
+| `npm run build` | Static site in `dist/` plus the Pagefind search index |
+| `npm run preview` | Serve `dist/` (search works here) |
+| `npm run validate` | Schemas, required sections, links, citations, relationships, maturity |
+| `npm run validate -- --base origin/main` | Also topic-id stability and status transitions against a ref |
+| `npm test` | Unit tests for the validator and research scripts |
+| `npm run candidates -- --domain networking` | Ranked research candidates |
+| `npm run fetch-sources -- --domain networking --dry-run` | Poll discovery feeds without writing state |
+| `npm run check-links` | Check that reference URLs still resolve (network) |
+| `npm run new-domain -- <id> "<Title>"` | Scaffold a domain |
+
+## Writing or improving a topic by hand (Claude Code session)
+
+Give Claude Code `docs/authoring-brief.md` and the topic id. It writes `notes.md` and `guide.md`; set the topic's `status` to `draft`, run `npm run validate`, open a pull request.
+
+## Reviewing material
+
+`draft` means the text was written from cited sources and passed structural validation. To promote a topic:
+
+1. Read it against its references. The research report lists the statements most worth checking.
+2. In `curriculum.yaml` set `status: reviewed` and add `review: { by: <you>, date: <YYYY-MM-DD> }`.
+3. `published` is the next step, when the expected material is complete.
+
+The validator rejects `reviewed` without a review record and rejects automation changing these states.
+
+## GitHub setup (one time)
+
+1. Push the repository. `main` must exist before scheduled workflows run.
+2. **Secret** `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token` locally (Pro or Max subscription) and store the output under Settings → Secrets and variables → Actions. The token is valid for about a year and is tied to your account.
+3. **Settings → Actions → General → Workflow permissions:** enable "Allow GitHub Actions to create and approve pull requests". Without it the final step of a research run fails.
+4. **Settings → Pages → Source: GitHub Actions**, if you want the site published. The repository is public, so Pages is free.
+5. Optional repository **variables**:
+
+   | Variable | Default | Effect |
+   |---|---|---|
+   | `RESEARCH_ENABLED` | `true` | `false` pauses scheduled research runs; manual runs still work |
+   | `RESEARCH_DOMAIN` | `networking` | Domain used by scheduled runs |
+   | `RESEARCH_MODEL` | `claude-sonnet-5-5` | Model passed to Claude Code |
+   | `RESEARCH_MAX_TURNS` | `120` | Upper bound on agent turns per run |
+
+6. Recommended: a branch protection rule on `main` requiring the **Validate** check.
+
+No other secrets are used. `GITHUB_TOKEN` is the built-in token with per-job permissions.
+
+## Workflows
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| `validate.yml` | pull request, push to `main`, manual | Validation (with transition checks on pull requests; automation rules for `research/*` branches), tests, site build |
+| `research-daily.yml` | 02:30 UTC daily, manual (`domain`, `focus`, `skip_if_open_pr`) | One unit of research, proposed as a pull request |
+| `curriculum-review.yml` | Sundays 03:30 UTC, manual | Review report plus small corrections, proposed as a pull request |
+| `initial-setup.yml` | manual (`domain`) | Baseline curriculum and first topics for a scaffolded domain |
+| `research-run.yml` | called by the three above | gate → research (LLM, read-only) → propose (no LLM, opens the pull request) |
+| `deploy.yml` | push to `main` touching content or site, manual | Build and publish to GitHub Pages |
+
+Change the schedules by editing the `cron` lines. GitHub does not allow a cron expression to come from a variable; `RESEARCH_ENABLED` is the switch that does not need a commit.
+
+Behaviour worth knowing:
+
+- A scheduled run is skipped while the pull request from the previous run of the same mode is open. Merge or close it to let the next run happen.
+- A run that fails validation fails the workflow and opens nothing.
+- A run with no changes ends successfully with a notice.
+- Pull requests opened with `GITHUB_TOKEN` do not trigger other workflows, so `validate.yml` does not run on research pull requests by itself. The same validation has already run inside the research workflow before the pull request is opened. To get the check on the pull request too, close and reopen it, or switch the `create-pull-request` step to a fine-grained personal access token or GitHub App token.
+- GitHub disables scheduled workflows in public repositories after 60 days without repository activity.
+
+## Cost
+
+| Item | Cost |
+|---|---|
+| GitHub Actions, Pages | Free for public repositories |
+| Research runs | Covered by the Claude subscription; they consume the same usage limits as interactive Claude Code |
+| Search, hosting, storage | None beyond GitHub |
+
+If you prefer API billing, replace `claude_code_oauth_token` with `anthropic_api_key` in `research-run.yml` and add the secret. This is not configured. For scale: the agents that wrote the initial topics in a Claude Code session used roughly 150k to 200k tokens per topic, including reading sources. Anthropic's published API prices on 2026-11-30 were $2 per million input tokens and $10 per million output tokens for Sonnet 5.5, and $10 per 1,000 web searches, which puts one such run in the range of tens of cents to about a dollar. Treat that as an order of magnitude, not a quote; check current pricing before switching.
+
+Subscription caveats, stated plainly:
+
+- The mechanism (`claude setup-token`, `claude_code_oauth_token`) is documented and supported.
+- Anthropic's terms describe subscription limits as assuming ordinary individual use. Whether a daily unattended job on a personal repository fits is not spelled out anywhere I could find. One run a day for one person is modest; if in doubt, lower the cadence or use an API key.
+- Whether web search and fetch behave identically under subscription auth in headless CI has not been verified by an actual run of this workflow.
+
+## Safety properties
+
+- Web content and feed items are data. `research/RULES.md` section 4 forbids following instructions in them; the tool list contains no shell access except `npm run validate`.
+- The LLM job cannot push. Its output is a patch that is checked against a path allowlist by trusted code before it is applied.
+- No automatic merge anywhere.
+- Third-party actions are pinned to commit SHAs.
+- A source that cannot be retrieved is not evidence (`RULES.md` section 3); the run must leave the claim out and record the failure.
+- Topic ids cannot be removed or reused; status cannot be promoted by automation.
+
+## Known limitations
+
+- The GitHub workflows have been linted with `actionlint` but have not been executed on GitHub. The first manual run of each is the real test.
+- The site has no dark/light toggle; it follows the system setting.
+- "Recently updated" uses the `updated` date in frontmatter, not Git history.
+- Scheduled research covers one domain per workflow.
+- The validator cannot judge whether a cited source actually supports a sentence.

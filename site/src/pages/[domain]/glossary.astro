@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSite, url } from '../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().map((d) => ({ params: { domain: d.id } }));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const letters = [...new Set(domain.glossary.map((g) => g.term[0].toUpperCase()))];
+const first = new Map();
+for (const g of domain.glossary) if (!first.has(g.term[0].toUpperCase())) first.set(g.term[0].toUpperCase(), g.id);
+---
+<Base title={`Glossary · ${domain.meta.title}`}>
+  <p class="eyebrow"><a href={url(`${domain.id}/`)}>{domain.meta.title}</a></p>
+  <h1>Glossary</h1>
+  <p class="lede">Terms that are worth knowing but do not need a topic of their own.</p>
+  {domain.glossary.length === 0
+    ? <p class="notice">No glossary terms yet.</p>
+    : (
+      <>
+        <nav class="letters" aria-label="Jump to letter">{letters.map((l) => <a href={`#${first.get(l)}`}>{l}</a>)}</nav>
+        <dl class="glossary" data-pagefind-body>
+          {domain.glossary.map((g) => (
+            <>
+              <dt id={g.id}>{g.term}{g.aka?.length > 0 && <span class="aka"> · also: {g.aka.join(', ')}</span>}</dt>
+              <dd>
+                {g.definition}
+                <span class="links">
+                  {(g.topics ?? []).map((id, i) => <>{i > 0 && ' · '}<a href={url(`${domain.id}/${id}/`)}>{domain.topic(id)?.title ?? id}</a></>)}
+                  {g.source && <>{(g.topics ?? []).length > 0 && ' · '}<a href={g.source} rel="noopener noreferrer">source</a></>}
+                </span>
+              </dd>
+            </>
+          ))}
+        </dl>
+      </>
+    )}
+</Base>

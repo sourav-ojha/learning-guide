@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badges from '../../components/Badges.astro';
+import { loadSite, url, LABELS, TIER_LABELS, TIERS, DIFFICULTY, IMPORTANCE, STATUS, docLabel } from '../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().map((d) => ({ params: { domain: d.id } }));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const TIER_NOTE = {
+  foundation: 'What everything else assumes. Learn these in order.',
+  practice: 'What you configure, operate and debug in day-to-day engineering.',
+  advanced: 'Needed for design decisions at scale and for hard incidents.',
+  specialized: 'Deep or niche. Learn when the work calls for it.',
+};
+const groups = TIERS.map((tier) => ({ tier, topics: domain.topics.filter((t) => t.tier === tier) })).filter((g) => g.topics.length);
+const used = (values, key) => values.filter((v) => domain.topics.some((t) => t[key] === v));
+const filters = [
+  { key: 'importance', label: 'Importance', values: used(IMPORTANCE, 'importance') },
+  { key: 'difficulty', label: 'Difficulty', values: used(DIFFICULTY, 'difficulty') },
+  { key: 'status', label: 'Material', values: used(STATUS, 'status') },
+  { key: 'track', label: 'Track', values: domain.meta.tracks.map((t) => t.id), labels: Object.fromEntries(domain.meta.tracks.map((t) => [t.id, t.title])) },
+];
+---
+<Base title={domain.meta.title} description={domain.meta.description}>
+  <p class="eyebrow">Curriculum</p>
+  <h1>{domain.meta.title}</h1>
+  <p class="lede">{domain.meta.description}</p>
+  <p class="small muted">
+    {domain.topics.length} topics in learning order · {domain.developedCount} with learning material ·
+    <a href={url(`${domain.id}/case-studies/`)}>{domain.caseStudies.length} case {domain.caseStudies.length === 1 ? 'study' : 'studies'}</a> ·
+    <a href={url(`${domain.id}/glossary/`)}>{domain.glossary.length} glossary terms</a>
+  </p>
+
+  <form class="filters" id="filters" aria-label="Filter topics">
+    {filters.map((f) => (
+      <fieldset>
+        <legend>{f.label}</legend>
+        {f.values.map((v) => (
+          <label class="chip"><input type="checkbox" name={f.key} value={v} /><span>{f.labels?.[v] ?? LABELS[v]}</span></label>
+        ))}
+      </fieldset>
+    ))}
+    <div class="filter-status"><span id="filter-count" aria-live="polite">{domain.topics.length} topics</span><button type="reset" id="filter-reset" hidden>Clear filters</button></div>
+  </form>
+
+  {groups.map((g) => (
+    <section class="tier" data-tier>
+      <h2>{TIER_LABELS[g.tier]}</h2>
+      <p class="muted small">{TIER_NOTE[g.tier]}</p>
+      <ol class="topics">
+        {g.topics.map((t) => (
+          <li class:list={['topic', { 'is-planned': !t.developed }]} data-importance={t.importance} data-difficulty={t.difficulty} data-status={t.status} data-track={t.track}>
+            <span class="n" aria-hidden="true">{String(t.position).padStart(2, '0')}</span>
+            <div>
+              <h3><a href={url(`${domain.id}/${t.id}/`)}>{t.title}</a></h3>
+              <p>{t.summary}</p>
+              <Badges topic={t} />
+              <p class="material">
+                {t.developed
+                  ? t.available.map((type) => <a href={url(`${domain.id}/${t.id}/${type === 'notes' ? '' : type + '/'}`)}>{docLabel[type]}</a>)
+                  : <>No material yet{t.prerequisites.length > 0 && <> · needs {t.prerequisites.map((p) => domain.topic(p).title).join(', ')}</>}</>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+  <p id="no-match" class="notice" hidden>No topics match these filters.</p>
+</Base>
+
+<script is:inline>
+  // Progressive enhancement: without JavaScript every topic is listed.
+  (() => {
+    const form = document.getElementById('filters');
+    const topics = [...document.querySelectorAll('.topic')];
+    const count = document.getElementById('filter-count');
+    const reset = document.getElementById('filter-reset');
+    const keys = ['importance', 'difficulty', 'status', 'track'];
+    const params = new URLSearchParams(location.search);
+    for (const key of keys) {
+      const wanted = (params.get(key) || '').split(',');
+      for (const box of form.querySelectorAll(`input[name="${key}"]`)) box.checked = wanted.includes(box.value);
+    }
+    function apply(push) {
+      const active = {};
+      for (const key of keys) active[key] = [...form.querySelectorAll(`input[name="${key}"]:checked`)].map((b) => b.value);
+      let shown = 0;
+      for (const li of topics) {
+        // OR within a group, AND across groups.
+        const ok = keys.every((key) => active[key].length === 0 || active[key].includes(li.dataset[key]));
+        li.hidden = !ok;
+        if (ok) shown++;
+      }
+      for (const section of document.querySelectorAll('[data-tier]')) section.hidden = !section.querySelector('.topic:not([hidden])');
+      const filtered = keys.some((key) => active[key].length);
+      count.textContent = filtered ? `${shown} of ${topics.length} topics` : `${topics.length} topics`;
+      reset.hidden = !filtered;
+      document.getElementById('no-match').hidden = shown > 0;
+      if (push) {
+        const next = new URLSearchParams();
+        for (const key of keys) if (active[key].length) next.set(key, active[key].join(','));
+        const query = next.toString();
+        history.replaceState(null, '', query ? `?${query}` : location.pathname);
+      }
+    }
+    form.addEventListener('change', () => apply(true));
+    form.addEventListener('reset', () => setTimeout(() => apply(true)));
+    apply(false);
+  })();
+</script>

@@ -1,0 +1,42 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/model.mjs';
+---
+<Base title="Search">
+  <h1>Search</h1>
+  <p class="lede">Full-text search over topics, guides, deep dives, case studies and the glossary. Planned topics are included so the roadmap stays discoverable.</p>
+  <div class="search" id="search" data-base={url('pagefind/')}></div>
+  <p id="search-fallback" class="notice" hidden>The search index is built by <code>npm run build</code> and is not available in <code>npm run dev</code>. Use <code>npm run build && npm run preview</code>.</p>
+  <noscript><p class="notice">Search needs JavaScript. The <a href={url()}>curriculum</a> lists every topic.</p></noscript>
+</Base>
+
+<script is:inline>
+  (async () => {
+    const el = document.getElementById('search');
+    const base = el.dataset.base;
+    try {
+      const head = await fetch(base + 'pagefind-ui.js', { method: 'HEAD' });
+      if (!head.ok) throw new Error('no index');
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = base + 'pagefind-ui.css';
+      document.head.append(css);
+      await new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = base + 'pagefind-ui.js';
+        s.onload = resolve;
+        s.onerror = reject;
+        document.head.append(s);
+      });
+      new PagefindUI({ element: '#search', showSubResults: true, showImages: false, autofocus: true, resetStyles: false });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) {
+        const input = el.querySelector('input');
+        input.value = q;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    } catch {
+      document.getElementById('search-fallback').hidden = false;
+    }
+  })();
+</script>

@@ -1,0 +1,804 @@
+# Networking curriculum. List order is the recommended learning order.
+# Field reference: docs/content-spec.md, schemas/curriculum.schema.json.
+# status describes the learning material on disk, not this entry.
+topics:
+  # ---------------------------------------------------------------- foundation
+  - id: packet-journey
+    title: Layered models and the journey of a packet
+    summary: How the TCP/IP layers divide responsibility, how encapsulation works, and what happens hop by hop when a client talks to a server.
+    track: foundations
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    status: draft
+    objectives:
+      - Map the TCP/IP layers to the OSI numbering engineers use in practice (L2, L3, L4, L7)
+      - Explain encapsulation and which header each device on the path reads or rewrites
+      - Trace a request from DNS lookup to the first response byte and name the protocol at each step
+      - Use the layer model to localise a failure
+    prerequisites: []
+    related: [ip-addressing, tcp, dns, troubleshooting-method]
+    expected_material: [notes, guide]
+    defer: The OSI session and presentation layers as separate concepts; they do not map to anything you operate.
+
+  - id: ip-addressing
+    title: IP addressing and subnetting
+    summary: IPv4 addresses, CIDR prefixes, subnet arithmetic, private and special-purpose ranges, and how a host decides whether a destination is local.
+    track: foundations
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    status: draft
+    objectives:
+      - Read CIDR notation and compute network, broadcast and usable host range without a calculator
+      - Recognise private, loopback, link-local and other special-purpose ranges
+      - Explain how a host uses its prefix to choose between direct delivery and the default gateway
+      - Plan non-overlapping address space for environments, VPCs and subnets
+    prerequisites: [packet-journey]
+    related: [ip-routing, nat, vpc-fundamentals, ipv6]
+    expected_material: [notes, guide]
+    defer: Classful addressing history and VLSM exam-style drills.
+
+  - id: ethernet-arp
+    title: Ethernet, ARP and switching
+    summary: How frames are delivered on a local network, MAC addresses, ARP resolution, switch forwarding tables and VLANs.
+    track: foundations
+    tier: foundation
+    difficulty: basic
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain how ARP maps an IP next hop to a MAC address and when it fails
+      - Describe how a switch learns and forwards frames and what a broadcast domain is
+      - Explain what a VLAN changes and why cloud networks do not behave like a shared L2 segment
+    prerequisites: [ip-addressing]
+    related: [ip-routing, vpc-fundamentals, overlay-networks]
+    expected_material: [notes, guide]
+    defer: Spanning tree, link aggregation and other data-centre switching protocols.
+
+  - id: ip-routing
+    title: IP routing and forwarding
+    summary: Route tables, longest-prefix match, default gateways, TTL and how packets cross between networks.
+    track: foundations
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Read a route table and predict the next hop for a destination using longest-prefix match
+      - Distinguish forwarding (data plane) from routing protocols (control plane)
+      - Explain asymmetric routing and why stateful devices break on it
+      - Diagnose a missing or wrong route with ip route, traceroute and cloud route tables
+    prerequisites: [ip-addressing]
+    related: [ethernet-arp, nat, vpc-fundamentals, bgp]
+    expected_material: [notes, guide]
+    defer: Interior routing protocols (OSPF, IS-IS) unless you operate physical networks.
+
+  - id: udp
+    title: UDP
+    summary: The minimal datagram transport, what it does not provide, and why DNS, QUIC, media and telemetry are built on it.
+    track: transport
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    status: planned
+    objectives:
+      - State exactly what UDP adds to IP and what it leaves to the application
+      - Explain datagram size limits and their interaction with MTU and fragmentation
+      - Recognise how UDP behaves through NAT, firewalls and load balancers
+    prerequisites: [packet-journey]
+    related: [tcp, dns, quic, icmp-mtu]
+    expected_material: [notes, guide]
+
+  - id: tcp
+    title: TCP
+    summary: Connection establishment and teardown, reliable ordered delivery, flow control, and the TCP behaviour that surfaces as resets, timeouts and stalls in applications.
+    track: transport
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: draft
+    objectives:
+      - Explain the three-way handshake, the four-segment close and the states you see in ss or netstat
+      - Describe sequence numbers, acknowledgements, retransmission and flow control with the receive window
+      - Interpret RST, connection refused, connection timed out and connection reset by peer
+      - Explain why TIME-WAIT, half-open connections, keepalives and Nagle's algorithm matter in production
+    prerequisites: [packet-journey, ip-addressing]
+    related: [udp, sockets-ports, connection-management, tcp-congestion-control, tls]
+    expected_material: [notes, guide, deep-dive]
+    defer: Congestion control algorithms; they have their own topic.
+
+  - id: sockets-ports
+    title: Ports, sockets and the connection tuple
+    summary: How the OS identifies connections, listening versus connected sockets, ephemeral ports, backlogs and file descriptor limits.
+    track: transport
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Explain the 5-tuple and why one server port can hold many thousands of connections
+      - Describe listen, accept, the SYN and accept queues, and what happens when they overflow
+      - Diagnose ephemeral port exhaustion and file descriptor limits
+      - Explain bind addresses (0.0.0.0, 127.0.0.1, ::) and SO_REUSEADDR and SO_REUSEPORT
+    prerequisites: [tcp, udp]
+    related: [connection-management, nat, load-balancing, linux-network-stack]
+    expected_material: [notes, guide]
+
+  - id: dns
+    title: DNS resolution
+    summary: How names are resolved through stub, recursive and authoritative servers, record types, caching and TTLs, and how DNS failures appear in applications.
+    track: naming
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: draft
+    objectives:
+      - Trace a lookup from the stub resolver through a recursive resolver to the root, TLD and authoritative servers
+      - Use the common record types correctly (A, AAAA, CNAME, NS, MX, TXT, SOA) and know the CNAME restrictions
+      - Reason about TTLs, negative caching and how long a change takes to be seen
+      - Debug resolution with dig and separate resolver, authoritative and client-cache problems
+    prerequisites: [packet-journey, udp]
+    related: [dns-operations, cdn, anycast-global-traffic, http]
+    expected_material: [notes, guide, case-study]
+    defer: DNSSEC validation internals and zone transfer mechanics.
+
+  - id: http
+    title: HTTP semantics
+    summary: The version-independent model of HTTP - methods, status codes, headers, content negotiation, and the semantics that proxies, caches and clients rely on.
+    track: application
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: draft
+    objectives:
+      - Distinguish HTTP semantics from the wire formats of HTTP/1.1, HTTP/2 and HTTP/3
+      - Apply safe, idempotent and cacheable method properties to API and retry design
+      - Choose status codes by what clients and intermediaries do with them
+      - Explain the headers that control routing, connection reuse, content and conditional requests
+    prerequisites: [tcp, dns]
+    related: [http-versions, http-caching, tls, proxies, timeouts-retries]
+    expected_material: [notes, guide]
+    defer: Rarely used methods and status codes, and content negotiation beyond Accept and Accept-Encoding.
+
+  - id: tls
+    title: TLS
+    summary: What TLS guarantees, how the TLS 1.3 handshake establishes keys and authenticates the server, and how certificate and handshake failures are diagnosed.
+    track: application
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    status: draft
+    objectives:
+      - State the security properties TLS provides and what it does not hide
+      - Walk through the TLS 1.3 handshake and its cost in round trips, including resumption and 0-RTT
+      - Explain certificate chain validation, SNI and ALPN
+      - Diagnose handshake failures with openssl s_client and curl
+    prerequisites: [tcp, http]
+    related: [certificates-pki, mtls, http-versions, quic]
+    expected_material: [notes, guide, deep-dive]
+    defer: Cipher suite cryptography and TLS 1.2 handshake variants.
+
+  # ------------------------------------------------------- practical engineering
+  - id: nat
+    title: NAT
+    summary: Address and port translation, connection tracking, why NAT breaks inbound connectivity, and how NAT gateways limit and time out connections.
+    track: foundations
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain source NAT with port translation and the state a NAT device keeps
+      - Predict idle-timeout and port-exhaustion failures at NAT gateways
+      - Explain why peers behind NAT cannot accept connections and how traversal works at a high level
+    prerequisites: [ip-routing, sockets-ports]
+    related: [vpc-fundamentals, connection-management, ipv6]
+    expected_material: [notes, guide, case-study]
+    defer: STUN, TURN and ICE details unless you build peer-to-peer or WebRTC systems.
+
+  - id: icmp-mtu
+    title: ICMP, MTU and fragmentation
+    summary: What ICMP is for, how ping and traceroute use it, MTU and MSS, path MTU discovery, and the black-hole failures caused by filtered ICMP.
+    track: foundations
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain what ping and traceroute measure and how to read misleading output
+      - Relate MTU, MSS and encapsulation overhead for tunnels and VPNs
+      - Recognise a path MTU black hole from its symptoms and confirm it
+    prerequisites: [ip-routing, tcp]
+    related: [troubleshooting-method, vpn-tunneling, overlay-networks]
+    expected_material: [notes, guide]
+
+  - id: troubleshooting-method
+    title: Network troubleshooting method and tools
+    summary: A layered procedure for localising network faults and the core tools - ping, traceroute and mtr, dig, curl, ss, nc and openssl.
+    track: operations
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Turn a vague symptom into a testable hypothesis about one layer or hop
+      - Choose the right tool for name resolution, reachability, port, TLS and HTTP checks
+      - Read curl timing output and error messages to tell DNS, connect, TLS and server time apart
+      - Distinguish refused, timed out, reset and silently dropped
+    prerequisites: [tcp, dns, http, tls]
+    related: [packet-analysis, icmp-mtu, latency-performance]
+    expected_material: [notes, guide, case-study]
+
+  - id: connection-management
+    title: Connection management, pooling and keep-alive
+    summary: Connection reuse, pools, HTTP keep-alive and TCP keepalive, idle timeouts across load balancers and NAT, and the failures caused by mismatched lifetimes.
+    track: transport
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain what a new connection costs and how pooling amortises it
+      - Distinguish HTTP keep-alive from TCP keepalive and configure each on purpose
+      - Align idle timeouts between clients, proxies, load balancers and NAT to avoid resets on reused connections
+      - Size connection pools against database and upstream limits
+    prerequisites: [sockets-ports, http]
+    related: [timeouts-retries, load-balancing, nat, cloud-load-balancers]
+    expected_material: [notes, guide, case-study]
+
+  - id: timeouts-retries
+    title: Timeouts, retries and backoff
+    summary: Choosing connect and request timeouts, safe retries, exponential backoff with jitter, retry budgets and how retries amplify overload.
+    track: operations
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Set connect, read and total deadlines deliberately and propagate them across calls
+      - Decide what is safe to retry using idempotency
+      - Apply backoff with jitter and explain retry amplification across layers
+    prerequisites: [connection-management, http]
+    related: [load-balancing, latency-performance]
+    expected_material: [notes, guide, case-study]
+
+  - id: http-versions
+    title: HTTP/1.1, HTTP/2 and HTTP/3 on the wire
+    summary: How each HTTP version maps requests onto connections - pipelining and head-of-line blocking, HTTP/2 streams and flow control, and HTTP/3 over QUIC.
+    track: application
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain connection use and head-of-line blocking in each version
+      - Describe HTTP/2 multiplexing, HPACK and stream flow control and their operational consequences
+      - Explain how a client and server negotiate a version (ALPN, Alt-Svc)
+      - Decide which versions to enable at the edge and toward origins
+    prerequisites: [http, tls]
+    related: [quic, realtime-protocols, load-balancing, latency-performance]
+    expected_material: [notes, guide]
+
+  - id: http-caching
+    title: HTTP caching
+    summary: Cache-Control, freshness and validation, shared versus private caches, cache keys and Vary, and safe cache invalidation patterns.
+    track: application
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Predict whether and for how long a response is cached from its headers
+      - Use validators (ETag, Last-Modified) and conditional requests
+      - Design cache keys and Vary without leaking private responses
+    prerequisites: [http]
+    related: [cdn, proxies]
+    expected_material: [notes, guide]
+
+  - id: certificates-pki
+    title: Certificates and PKI
+    summary: X.509 certificates, chains and trust stores, issuance with ACME, expiry and revocation, and operating certificates without outages.
+    track: application
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Read a certificate and its chain and explain how a client validates it
+      - Explain domain validation and automated issuance with ACME
+      - Describe how revocation works in practice and its limits
+      - Prevent expiry and chain misconfiguration outages
+    prerequisites: [tls]
+    related: [mtls, dns-operations]
+    expected_material: [notes, guide, case-study]
+
+  - id: proxies
+    title: Forward and reverse proxies
+    summary: What proxies terminate and forward, L4 versus L7 proxying, forwarding headers, the PROXY protocol and how proxies change connection and failure behaviour.
+    track: traffic
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Distinguish forward, reverse and transparent proxies and L4 from L7 operation
+      - Explain how client identity is preserved (X-Forwarded-For, Forwarded, PROXY protocol) and when it can be trusted
+      - Attribute 502, 503 and 504 responses to the right hop
+    prerequisites: [http, tls, connection-management]
+    related: [load-balancing, cdn, service-mesh-gateways]
+    expected_material: [notes, guide]
+
+  - id: load-balancing
+    title: Load balancing
+    summary: L4 and L7 load balancing, balancing algorithms, health checks, connection draining, session affinity and the failure modes of each.
+    track: traffic
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Choose between L4 and L7 balancing for a workload
+      - Compare round robin, least connections, consistent hashing and power of two choices
+      - Design health checks and draining that do not cause or hide outages
+      - Explain why long-lived connections and HTTP/2 defeat connection-level balancing
+    prerequisites: [proxies]
+    related: [cloud-load-balancers, anycast-global-traffic, timeouts-retries, kubernetes-networking]
+    expected_material: [notes, guide, deep-dive, case-study]
+
+  - id: vpc-fundamentals
+    title: VPC fundamentals
+    summary: Virtual private clouds on AWS as the reference - subnets, route tables, internet and NAT gateways, and how public and private subnets actually differ.
+    track: cloud
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    status: planned
+    objectives:
+      - Explain what makes a subnet public or private in terms of routes and addresses
+      - Trace outbound and inbound paths through internet gateways and NAT gateways
+      - Plan VPC and subnet CIDRs across availability zones and accounts
+      - Debug reachability with route tables, flow logs and reachability tooling
+    prerequisites: [ip-routing, nat]
+    related: [cloud-firewalls, cloud-connectivity, cloud-load-balancers]
+    expected_material: [notes, guide]
+
+  - id: cloud-firewalls
+    title: Security groups and network ACLs
+    summary: Stateful security groups versus stateless network ACLs, rule evaluation, and designing least-privilege network access in a VPC.
+    track: cloud
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain stateful versus stateless filtering and where each applies
+      - Predict whether a flow is allowed from the security groups and NACLs on its path
+      - Structure rules by referencing security groups instead of CIDRs
+    prerequisites: [vpc-fundamentals]
+    related: [firewalls-segmentation, zero-trust]
+    expected_material: [notes, guide]
+
+  - id: cloud-load-balancers
+    title: Cloud load balancers in practice
+    summary: How managed L4 and L7 load balancers behave - AWS ALB and NLB as the reference - including idle timeouts, cross-zone balancing, target health and source address preservation.
+    track: cloud
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Choose between an application and a network load balancer for a workload
+      - Explain idle timeouts, deregistration delay and health check behaviour and tune them
+      - Read load balancer metrics and access logs to attribute errors to client, balancer or target
+    prerequisites: [load-balancing, vpc-fundamentals]
+    related: [connection-management, kubernetes-networking]
+    expected_material: [notes, guide]
+
+  - id: cdn
+    title: CDNs and edge delivery
+    summary: How CDNs route users to edge locations, cache and shield origins, terminate TLS, and what changes when an edge sits in front of an application.
+    track: traffic
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain how requests reach a nearby edge (DNS steering and anycast)
+      - Design cache behaviour, origin shielding and purging for static and dynamic content
+      - Reason about failure modes introduced by an edge layer
+    prerequisites: [http-caching, dns, proxies]
+    related: [anycast-global-traffic, ddos-mitigation, tls]
+    expected_material: [notes, guide, case-study]
+
+  - id: realtime-protocols
+    title: WebSockets, SSE and gRPC streaming
+    summary: Long-lived and streaming application protocols, how they upgrade or multiplex over HTTP, and what they demand from proxies, load balancers and timeouts.
+    track: application
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Compare WebSocket, server-sent events and gRPC streaming by transport, direction and framing
+      - Explain the WebSocket upgrade and how gRPC maps onto HTTP/2
+      - Operate long-lived connections through proxies - idle timeouts, heartbeats, draining and rebalancing
+    prerequisites: [http-versions, proxies]
+    related: [connection-management, load-balancing]
+    expected_material: [notes, guide]
+
+  - id: latency-performance
+    title: Network latency and performance
+    summary: Where network time goes - propagation, round trips, handshakes, queueing and loss - and how to measure and reduce it.
+    track: operations
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Decompose request latency into DNS, connect, TLS, server and transfer time
+      - Estimate round-trip costs of protocol choices and distance
+      - Explain bandwidth versus latency, bufferbloat and the effect of packet loss on throughput
+      - Use percentiles correctly when measuring network latency
+    prerequisites: [http-versions, troubleshooting-method]
+    related: [tcp-congestion-control, cdn, timeouts-retries]
+    expected_material: [notes, guide]
+
+  - id: dhcp
+    title: DHCP and host network configuration
+    summary: How a host obtains its address, gateway and resolvers, and how that differs in cloud instances and containers.
+    track: foundations
+    tier: practice
+    difficulty: basic
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Describe the DHCP exchange and lease lifecycle
+      - Identify where a host's address, routes and resolver configuration come from on Linux
+      - Explain how cloud platforms assign addresses and metadata to instances
+    prerequisites: [ethernet-arp, ip-routing]
+    related: [dns, vpc-fundamentals]
+    expected_material: [notes]
+
+  - id: ipv6
+    title: IPv6
+    summary: IPv6 addressing, neighbor discovery and address configuration, dual-stack operation, Happy Eyeballs, and the practical differences from IPv4.
+    track: foundations
+    tier: practice
+    difficulty: intermediate
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Read and classify IPv6 addresses and prefixes
+      - Explain SLAAC and neighbor discovery and why ICMPv6 must not be blocked
+      - Operate dual-stack services and explain client address selection with Happy Eyeballs
+    prerequisites: [ip-addressing, ip-routing, icmp-mtu]
+    related: [nat, dns, vpc-fundamentals]
+    expected_material: [notes, guide]
+
+  - id: firewalls-segmentation
+    title: Firewalls and network segmentation
+    summary: Stateless and stateful packet filtering, connection tracking, default-deny design, and segmenting networks to limit blast radius.
+    track: security
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    status: planned
+    objectives:
+      - Explain how stateful firewalls track connections and what that costs
+      - Design default-deny ingress and egress policy
+      - Distinguish network-level segmentation from identity-based access control
+    prerequisites: [tcp, ip-routing]
+    related: [cloud-firewalls, zero-trust, linux-network-stack]
+    expected_material: [notes, guide]
+
+  - id: network-attacks
+    title: Common network attacks and defences
+    summary: Spoofing, on-path interception, DNS hijacking and cache poisoning, SYN floods and amplification - how each works and what actually mitigates it.
+    track: security
+    tier: practice
+    difficulty: intermediate
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain the mechanism each common attack class exploits
+      - Match each attack to the control that mitigates it (TLS, DNSSEC, SYN cookies, ingress filtering)
+      - Assess which attacks are relevant to a typical cloud-hosted application
+    prerequisites: [tcp, dns, tls]
+    related: [ddos-mitigation, firewalls-segmentation, bgp]
+    expected_material: [notes, guide, case-study]
+
+  # ------------------------------------------------------------------ advanced
+  - id: packet-analysis
+    title: Packet capture and analysis
+    summary: Capturing with tcpdump, reading TCP conversations in Wireshark, and using captures to settle what application logs cannot.
+    track: operations
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Write capture filters and capture safely on production hosts
+      - Read handshakes, retransmissions, resets and zero windows in a trace
+      - Decide where to capture to prove which side of a hop is at fault
+      - Decrypt or work around TLS when analysing application traffic
+    prerequisites: [troubleshooting-method, tcp]
+    related: [tcp-congestion-control, linux-network-stack]
+    expected_material: [notes, guide]
+
+  - id: tcp-congestion-control
+    title: TCP congestion control
+    summary: Slow start, congestion avoidance and loss recovery, the CUBIC and BBR approaches, and how congestion control determines throughput and tail latency.
+    track: transport
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain the congestion window, slow start and fast retransmit and recovery
+      - Contrast loss-based (CUBIC) and model-based (BBR) algorithms
+      - Relate initial window, loss and round-trip time to transfer time
+    prerequisites: [tcp, latency-performance]
+    related: [quic, packet-analysis]
+    expected_material: [notes, guide, deep-dive]
+
+  - id: quic
+    title: QUIC
+    summary: A UDP-based secure transport with streams, integrated TLS 1.3, connection migration and user-space congestion control, and what deploying it involves.
+    track: transport
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain which TCP and TLS limitations QUIC addresses and how
+      - Describe QUIC streams, connection IDs and the combined handshake
+      - Assess the operational impact - UDP reachability, load balancing and observability
+    prerequisites: [udp, tls, http-versions]
+    related: [tcp-congestion-control, load-balancing]
+    expected_material: [notes, guide]
+
+  - id: dns-operations
+    title: Operating DNS
+    summary: Running zones in production - delegation, authoritative redundancy, traffic-steering records, DNSSEC, and the failure modes of DNS as a dependency.
+    track: naming
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Design delegation and authoritative redundancy for a domain
+      - Use weighted, latency and failover records and understand their limits
+      - Explain what DNSSEC protects and its operational risks
+      - Plan DNS changes and migrations around TTLs
+    prerequisites: [dns]
+    related: [anycast-global-traffic, certificates-pki, network-attacks]
+    expected_material: [notes, guide, case-study]
+
+  - id: mtls
+    title: Mutual TLS and service identity
+    summary: Client certificate authentication, workload identity, certificate rotation, and where mTLS fits between services.
+    track: security
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain how the handshake changes with client authentication
+      - Design issuance and rotation of workload certificates
+      - Decide where to terminate and where to pass through mTLS
+    prerequisites: [certificates-pki, proxies]
+    related: [zero-trust, service-mesh-gateways]
+    expected_material: [notes, guide]
+
+  - id: cloud-connectivity
+    title: Connecting cloud networks
+    summary: VPC peering, transit gateways, private endpoints, site-to-site VPN and dedicated connections, and choosing among them.
+    track: cloud
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Compare peering, transit hubs and private endpoints by routing model, cost and limits
+      - Explain how private service endpoints avoid internet paths
+      - Design connectivity for multi-account and hybrid environments with non-overlapping addresses
+    prerequisites: [vpc-fundamentals, cloud-firewalls]
+    related: [vpn-tunneling, bgp, dns-operations]
+    expected_material: [notes, guide]
+
+  - id: container-networking
+    title: Container networking
+    summary: Network namespaces, veth pairs, bridges and iptables NAT - how containers get connectivity on a single host.
+    track: cloud
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain how network namespaces isolate a container's stack
+      - Trace a packet from a container through veth, bridge and NAT to the network
+      - Explain port publishing and the default Docker network modes
+    prerequisites: [nat, ethernet-arp, sockets-ports]
+    related: [kubernetes-networking, linux-network-stack, overlay-networks]
+    expected_material: [notes, guide]
+
+  - id: kubernetes-networking
+    title: Kubernetes networking
+    summary: The pod network model, CNI plugins, Services and kube-proxy, cluster DNS, Ingress and Gateway API, and network policy.
+    track: cloud
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - State the Kubernetes network model requirements and how CNI plugins meet them
+      - Explain how a Service virtual IP reaches a pod and where it can fail
+      - Explain cluster DNS behaviour, including search domains and ndots
+      - Choose between Service types, Ingress and Gateway API for exposure
+    prerequisites: [container-networking, load-balancing, dns]
+    related: [service-mesh-gateways, cloud-load-balancers, overlay-networks]
+    expected_material: [notes, guide, case-study]
+
+  - id: service-mesh-gateways
+    title: API gateways and service meshes
+    summary: What L7 gateways and sidecar or ambient meshes add - routing, retries, mTLS and telemetry - and what they cost in latency, complexity and failure modes.
+    track: traffic
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Distinguish the roles of an API gateway, an ingress proxy and a service mesh
+      - Explain the data plane and control plane split
+      - Judge whether a mesh is justified for a given system
+    prerequisites: [load-balancing, mtls, timeouts-retries]
+    related: [kubernetes-networking, zero-trust]
+    expected_material: [notes, guide]
+
+  - id: bgp
+    title: BGP and internet routing
+    summary: Autonomous systems, how routes are announced and selected between networks, and how leaks, hijacks and withdrawals cause internet-scale outages.
+    track: internals
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain autonomous systems, peering and transit
+      - Describe how BGP selects and propagates routes at a conceptual level
+      - Explain route leaks, hijacks and withdrawals and the role of RPKI
+      - Read a public incident report that involves BGP
+    prerequisites: [ip-routing]
+    related: [anycast-global-traffic, cloud-connectivity, network-attacks]
+    expected_material: [notes, guide, case-study]
+    defer: BGP attribute tuning and router configuration unless you run a network.
+
+  - id: anycast-global-traffic
+    title: Anycast and global traffic management
+    summary: Serving one address from many locations, DNS-based versus anycast steering, and designing multi-region failover.
+    track: traffic
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain how anycast routes users to a nearby site and how it fails over
+      - Compare DNS-based steering with anycast for latency, failover speed and control
+      - Design multi-region ingress and its health signalling
+    prerequisites: [bgp, dns-operations, load-balancing]
+    related: [cdn, ddos-mitigation]
+    expected_material: [notes, guide, case-study]
+
+  - id: ddos-mitigation
+    title: DDoS attacks and mitigation
+    summary: Volumetric, protocol and application-layer attacks, and how absorption, filtering, rate limiting and architecture mitigate them.
+    track: security
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Classify attacks by the resource they exhaust
+      - Explain reflection and amplification
+      - Design layered mitigation using an edge network, rate limits and origin protection
+    prerequisites: [network-attacks, cdn]
+    related: [anycast-global-traffic, load-balancing]
+    expected_material: [notes, guide, case-study]
+
+  - id: vpn-tunneling
+    title: VPNs and tunnelling
+    summary: Encapsulation and encrypted tunnels - IPsec and WireGuard - site-to-site versus client VPNs, and the MTU and routing issues tunnels introduce.
+    track: security
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Explain tunnelling as encapsulation and what it does to MTU
+      - Compare IPsec and WireGuard at an operational level
+      - Reason about split tunnelling and overlapping address ranges
+    prerequisites: [icmp-mtu, ip-routing, tls]
+    related: [cloud-connectivity, overlay-networks, zero-trust]
+    expected_material: [notes, guide]
+
+  - id: zero-trust
+    title: Zero trust networking
+    summary: Replacing network location with authenticated identity and policy for access decisions, and what that means for internal services.
+    track: security
+    tier: advanced
+    difficulty: advanced
+    importance: good-to-know
+    status: planned
+    objectives:
+      - State the zero trust principles and what they replace
+      - Describe identity-aware proxies and per-request authorisation
+      - Plan an incremental move from perimeter-based access
+    prerequisites: [mtls, firewalls-segmentation]
+    related: [service-mesh-gateways, vpn-tunneling]
+    expected_material: [notes, guide, case-study]
+
+  - id: network-observability
+    title: Network observability
+    summary: Flow logs, connection and retransmission metrics, synthetic probes and tracing - what to collect to see network problems before users do.
+    track: operations
+    tier: advanced
+    difficulty: intermediate
+    importance: good-to-know
+    status: planned
+    objectives:
+      - Choose network signals worth collecting at host, load balancer and VPC level
+      - Use flow logs to answer reachability and traffic questions
+      - Design probes that separate network faults from application faults
+    prerequisites: [troubleshooting-method, vpc-fundamentals, cloud-load-balancers]
+    related: [latency-performance, packet-analysis, ebpf-xdp]
+    expected_material: [notes, guide]
+
+  # --------------------------------------------------------------- specialized
+  - id: linux-network-stack
+    title: The Linux network stack
+    summary: The path of a packet through the kernel - NIC queues, netfilter hooks, conntrack, routing, socket buffers - and the tunables that matter.
+    track: internals
+    tier: specialized
+    difficulty: expert
+    importance: specialized
+    status: planned
+    objectives:
+      - Trace receive and transmit paths through the kernel at a block-diagram level
+      - Explain netfilter hooks, conntrack and where iptables and nftables rules apply
+      - Identify the buffers, queues and sysctls that limit connections and throughput
+    prerequisites: [sockets-ports, firewalls-segmentation, packet-analysis]
+    related: [container-networking, ebpf-xdp, tcp-congestion-control]
+    expected_material: [notes, guide, deep-dive]
+
+  - id: overlay-networks
+    title: Overlay networks
+    summary: VXLAN, Geneve and other encapsulations that build virtual networks on top of IP, as used by cloud VPCs and container platforms.
+    track: internals
+    tier: specialized
+    difficulty: expert
+    importance: rare
+    status: planned
+    objectives:
+      - Explain why overlays exist and how encapsulation carries tenant traffic
+      - Describe VXLAN at the level of headers, VNIs and tunnel endpoints
+      - Reason about overlay MTU, performance and troubleshooting
+    prerequisites: [ethernet-arp, icmp-mtu, container-networking]
+    related: [kubernetes-networking, vpn-tunneling, vpc-fundamentals]
+    expected_material: [notes, guide]
+
+  - id: ebpf-xdp
+    title: eBPF and XDP for networking
+    summary: Programmable packet processing in the kernel, how it powers modern load balancers, CNIs and observability tools, and when it is relevant to you.
+    track: internals
+    tier: specialized
+    difficulty: expert
+    importance: specialized
+    status: planned
+    objectives:
+      - Explain what eBPF programs are and where they attach in the network path
+      - Describe how XDP and tc programs enable load balancing and filtering
+      - Use eBPF-based tools for network observation
+    prerequisites: [linux-network-stack, kubernetes-networking]
+    related: [network-observability, ddos-mitigation]
+    expected_material: [notes, guide]

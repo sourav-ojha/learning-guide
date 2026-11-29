@@ -1,0 +1,217 @@
+# Reusable research pipeline. Called by research-daily, curriculum-review and initial-setup.
+#
+# Security model:
+#   research job  - runs the LLM with web access. Read-only repository token, no ability to push.
+#                   Its only output is a patch artifact.
+#   propose job   - no LLM. Checks the patch against a path allowlist BEFORE applying it, validates
+#                   the result, and opens or updates one pull request. Nothing is merged automatically.
+name: Research run
+
+on:
+  workflow_call:
+    inputs:
+      mode:
+        description: daily | weekly | init
+        required: true
+        type: string
+      domain:
+        required: true
+        type: string
+      focus:
+        required: false
+        type: string
+        default: none
+      skip_if_open_pr:
+        description: Do not run when the pull request of a previous run is still open
+        required: false
+        type: boolean
+        default: true
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+
+permissions: {}
+
+env:
+  BRANCH: research/${{ inputs.mode }}-${{ inputs.domain }}
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.decide.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: domains/registry.yaml
+          sparse-checkout-cone-mode: false
+      - id: decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.mode }}
+          DOMAIN: ${{ inputs.domain }}
+          SKIP_IF_OPEN: ${{ inputs.skip_if_open_pr }}
+          ENABLED: ${{ vars.RESEARCH_ENABLED }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [[ ! "$MODE" =~ ^(daily|weekly|init)$ ]]; then echo "::error::invalid mode"; exit 1; fi
+          if [[ ! "$DOMAIN" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || ! grep -Eq "^\s*- id: ${DOMAIN}\s*$" domains/registry.yaml; then
+            echo "::error::domain '$DOMAIN' is not registered in domains/registry.yaml"; exit 1
+          fi
+          # Repository variable RESEARCH_ENABLED=false pauses scheduled runs without editing workflows.
+          if [[ "$EVENT" == "schedule" && "${ENABLED:-true}" == "false" ]]; then
+            echo "::notice::scheduled research is paused (RESEARCH_ENABLED=false)"; run=false
+          fi
+          if [[ "$run" == "true" && "$SKIP_IF_OPEN" == "true" ]]; then
+            open=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open --json number --jq 'length')
+            if [[ "$open" != "0" ]]; then
+              echo "::notice::pull request for $BRANCH is still open; review or close it before the next run"; run=false
+            fi
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+  research:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      - name: Select research candidates
+        env:
+          DOMAIN: ${{ inputs.domain }}
+        run: node scripts/research/select-candidates.mjs --domain "$DOMAIN" --limit 10 --out research/out/candidates.json
+
+      - name: Discover new sources
+        if: inputs.mode == 'daily'
+        continue-on-error: true
+        env:
+          DOMAIN: ${{ inputs.domain }}
+        run: node scripts/research/fetch-sources.mjs --domain "$DOMAIN" --out research/out/new-items.json
+
+      - name: Check reference URLs
+        if: inputs.mode == 'weekly'
+        continue-on-error: true
+        run: node scripts/check-references.mjs --out research/out/references.json
+
+      - name: Render prompt
+        id: prompt
+        env:
+          MODE: ${{ inputs.mode }}
+          DOMAIN: ${{ inputs.domain }}
+          FOCUS: ${{ inputs.focus }}
+        run: |
+          set -euo pipefail
+          # The focus string is operator input; keep it to a harmless character set.
+          focus=$(printf '%s' "${FOCUS:-none}" | tr -cd 'A-Za-z0-9 ,._/-' | cut -c1-120)
+          date=$(date -u +%F)
+          {
+            echo 'text<<PROMPT_EOF_7f3a'
+            sed -e "s|{{DOMAIN}}|$DOMAIN|g" -e "s|{{DATE}}|$date|g" -e "s|{{FOCUS}}|${focus:-none}|g" "research/prompts/$MODE.md"
+            echo 'PROMPT_EOF_7f3a'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Research with Claude Code
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.prompt.outputs.text }}
+          claude_args: |
+            --model ${{ vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
+            --max-turns ${{ vars.RESEARCH_MAX_TURNS || '120' }}
+            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(npm run validate)"
+            --disallowedTools "NotebookEdit,Agent"
+
+      - name: Validate result
+        run: |
+          node scripts/validate.mjs --paths-only HEAD
+          node scripts/validate.mjs --base HEAD --actor automation
+          npm test
+
+      - name: Build patch
+        id: patch
+        run: |
+          set -euo pipefail
+          git add -A -- domains research/reports research/state
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::research produced no changes"
+          else
+            git diff --cached --binary --no-renames > "$RUNNER_TEMP/research.patch"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat
+          fi
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.patch.outputs.changed == 'true'
+        with:
+          name: research-patch
+          path: ${{ runner.temp }}/research.patch
+          retention-days: 7
+
+  propose:
+    needs: research
+    if: needs.research.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: research-patch
+          path: ${{ runner.temp }}
+
+      - name: Check patch against the path allowlist, then apply
+        run: |
+          set -euo pipefail
+          # The check runs from the trusted checkout before any byte of the patch is applied.
+          node scripts/validate.mjs --paths-from-patch "$RUNNER_TEMP/research.patch"
+          git apply --index "$RUNNER_TEMP/research.patch"
+
+      - name: Validate
+        run: |
+          node scripts/validate.mjs --base HEAD --actor automation
+          npm test
+
+      - name: Find report
+        id: report
+        run: |
+          report=$(git diff --cached --name-only --diff-filter=A -- research/reports | sort | tail -n 1)
+          if [[ -z "$report" ]]; then echo "::error::run produced no research report"; exit 1; fi
+          echo "path=$report" >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+        with:
+          branch: ${{ env.BRANCH }}
+          delete-branch: true
+          commit-message: "research(${{ inputs.domain }}): ${{ inputs.mode }} run"
+          title: "Research (${{ inputs.mode }}): ${{ inputs.domain }}"
+          body-path: ${{ steps.report.outputs.path }}
+          labels: research
+          draft: false

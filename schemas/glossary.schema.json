@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "glossary.schema.json",
+  "title": "Glossary (domains/<id>/glossary.yaml)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["terms"],
+  "properties": {
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "term", "definition"],
+        "properties": {
+          "id": { "$ref": "defs.schema.json#/definitions/id" },
+          "term": { "type": "string" },
+          "aka": { "type": "array", "items": { "type": "string" } },
+          "definition": { "type": "string", "minLength": 15, "maxLength": 400 },
+          "topics": { "type": "array", "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/id" } },
+          "source": { "type": "string", "pattern": "^https://" }
+        }
+      }
+    }
+  }
+}

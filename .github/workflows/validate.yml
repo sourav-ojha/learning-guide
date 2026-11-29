@@ -1,0 +1,45 @@
+# Content validation and site build for every pull request and push to main.
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Validate content
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          if [[ -n "${BASE_REF:-}" ]]; then
+            # Branches created by the research workflows get the stricter automation rules.
+            actor=human
+            if [[ "$HEAD_REF" == research/* ]]; then actor=automation; fi
+            node scripts/validate.mjs --base "origin/$BASE_REF" --actor "$actor"
+          else
+            node scripts/validate.mjs
+          fi
+      - run: npm test
+      - run: npm run build

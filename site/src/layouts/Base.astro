@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import { loadSite, url } from '../lib/model.mjs';
+const { title, description, section = '' } = Astro.props;
+const domains = loadSite();
+const path = Astro.url.pathname;
+const current = (href) => (path.startsWith(href) ? 'page' : undefined);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title ? `${title} · Learning Guide` : 'Engineering Learning Guide'}</title>
+    {description && <meta name="description" content={description} />}
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+  </head>
+  <body data-section={section}>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={url()}>Engineering Learning Guide</a>
+        <nav class="site-nav" aria-label="Primary">
+          {domains.map((d) => <a href={url(`${d.id}/`)} aria-current={current(url(`${d.id}/`)) && !path.includes('/glossary/') && !path.includes('/case-studies/') ? 'page' : undefined}>{d.meta.title}</a>)}
+          {domains.length === 1 && (
+            <>
+              <a href={url(`${domains[0].id}/case-studies/`)} aria-current={current(url(`${domains[0].id}/case-studies/`))}>Case studies</a>
+              <a href={url(`${domains[0].id}/glossary/`)} aria-current={current(url(`${domains[0].id}/glossary/`))}>Glossary</a>
+            </>
+          )}
+          <a href={url('recent/')} aria-current={current(url('recent/'))}>Recent</a>
+          <a href={url('search/')} aria-current={current(url('search/'))}>Search</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        Rendered from the repository. Material marked <em>Draft</em> has not been checked by a human against its sources.
+      </div>
+    </footer>
+  </body>
+</html>

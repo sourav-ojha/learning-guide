@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+research/out/
+.remember/
+.DS_Store
+*.log

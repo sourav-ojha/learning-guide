@@ -1,0 +1,5 @@
+# Domains known to the system. Add a domain by creating domains/<id>/ and listing it here.
+# See docs/adding-a-domain.md.
+domains:
+  - id: networking
+    research: true

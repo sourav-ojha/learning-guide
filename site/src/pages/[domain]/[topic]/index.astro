@@ -1,0 +1,58 @@
+---
+import { getEntry, render } from 'astro:content';
+import TopicShell from '../../../components/TopicShell.astro';
+import References from '../../../components/References.astro';
+import { loadSite, url, LABELS, docLabel } from '../../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().flatMap((d) => d.topics.map((t) => ({ params: { domain: d.id, topic: t.id } })));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const topic = domain.topic(Astro.params.topic);
+const entry = topic.available.includes('notes') ? await getEntry('docs', `${domain.id}/${topic.id}/notes`) : null;
+const rendered = entry ? await render(entry) : null;
+const Content = rendered?.Content;
+const missingPrereqs = topic.prerequisites.map((p) => domain.topic(p)).filter((p) => !p.developed);
+const waiting = topic.expected_material.filter((m) => (m === 'case-study' ? topic.caseStudies.length === 0 : !topic.available.includes(m)));
+---
+<TopicShell domain={domain} topic={topic} active="notes" headings={rendered?.headings ?? []}>
+  <section class="overview" aria-label="Topic overview">
+    <h2>After this topic you can</h2>
+    <ul>{topic.objectives.map((o) => <li>{o}</li>)}</ul>
+    {topic.defer && (
+      <>
+        <h2>Safe to defer</h2>
+        <p>{topic.defer}</p>
+      </>
+    )}
+  </section>
+
+  {!topic.developed && (
+    <section class="notice">
+      <h2>{topic.status === 'researching' ? 'Research in progress' : 'Planned, not written yet'}</h2>
+      <p>This topic is part of the roadmap. There is no learning material for it yet, so nothing here should be read as coverage of the subject.</p>
+      <p class="small muted">Expected material: {topic.expected_material.map((m) => LABELS[m]).join(', ')}.</p>
+      {missingPrereqs.length > 0 && (
+        <p class="small">Prerequisites that are also unwritten: {missingPrereqs.map((p, i) => <>{i > 0 && ', '}<a href={url(`${domain.id}/${p.id}/`)}>{p.title}</a></>)}.</p>
+      )}
+    </section>
+  )}
+
+  {topic.developed && topic.status === 'draft' && (
+    <p class="banner" data-pagefind-ignore>Draft: written from the cited sources, not yet reviewed by a human. Verify a detail against its reference before relying on it.</p>
+  )}
+  {Content && (
+    <>
+      <div class="prose">
+        <Content />
+      </div>
+      <References references={entry.data.references} />
+      <p class="small muted" data-pagefind-ignore>Quick notes updated {String(entry.data.updated)}.{topic.available.includes('guide') && <> Continue with the <a href={url(`${domain.id}/${topic.id}/guide/`)}>learning guide</a>.</>}</p>
+    </>
+  )}
+  {topic.developed && !Content && (
+    <p class="notice">Quick notes are not written yet. {topic.available.filter((t) => t !== 'notes').map((t) => <a href={url(`${domain.id}/${topic.id}/${t}/`)}>{docLabel[t]}</a>)}</p>
+  )}
+  {topic.developed && waiting.length > 0 && (
+    <p class="small muted" data-pagefind-ignore>Still to come for this topic: {waiting.map((m) => LABELS[m].toLowerCase()).join(', ')}.</p>
+  )}
+</TopicShell>

@@ -1,0 +1,47 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadSite, url, LABELS } from '../lib/model.mjs';
+const domains = loadSite();
+const recent = domains.flatMap((d) => d.recent).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+---
+<Base description="A personal, research-driven engineering curriculum.">
+  <h1>Engineering Learning Guide</h1>
+  <p class="lede">A curriculum, not a bookmark list. Each domain is a roadmap in learning order; material is written progressively from primary sources and every claim links to its reference.</p>
+
+  <h2>Domains</h2>
+  <div class="grid">
+    {domains.map((d) => {
+      const next = d.topics.find((t) => !t.developed && t.prerequisites.every((p) => d.topic(p).developed));
+      return (
+        <section class="card">
+          <h3><a href={url(`${d.id}/`)}>{d.meta.title}</a></h3>
+          <p class="small muted">{d.meta.description}</p>
+          <div class="progress" role="img" aria-label={`${d.developedCount} of ${d.topics.length} topics have learning material`}>
+            <span style={`width:${d.topics.length ? Math.round((d.developedCount / d.topics.length) * 100) : 0}%`}></span>
+          </div>
+          <p class="small muted">{d.developedCount} of {d.topics.length} topics have material · {d.caseStudies.length} case {d.caseStudies.length === 1 ? 'study' : 'studies'} · {d.glossary.length} glossary terms</p>
+          {next && <p class="small">Next planned in order: <a href={url(`${d.id}/${next.id}/`)}>{next.title}</a></p>}
+        </section>
+      );
+    })}
+  </div>
+
+  <h2>Recently added or updated</h2>
+  {recent.length === 0
+    ? <p class="muted">No learning material yet.</p>
+    : (
+      <ul class="plain recent">
+        {recent.map((r) => <li><time datetime={r.date}>{r.date}</time><a href={url(r.href)}>{r.title}</a><span class="kind">{LABELS[r.kind]}</span></li>)}
+      </ul>
+    )}
+  <p class="small"><a href={url('recent/')}>All updates</a></p>
+
+  <h2>How to read it</h2>
+  <div class="prose">
+    <ul>
+      <li><strong>Quick notes</strong> are for a first pass and for revision. <strong>Learning guides</strong> explain mechanisms, failure modes and troubleshooting. <strong>Deep dives</strong> are optional depth.</li>
+      <li><strong>Importance</strong>, <strong>difficulty</strong> and <strong>material maturity</strong> are independent. A planned topic is part of the roadmap but has nothing to read yet.</li>
+      <li><strong>Draft</strong> means written from cited sources but not yet reviewed by a human. Check the reference before relying on a detail.</li>
+    </ul>
+  </div>
+</Base>

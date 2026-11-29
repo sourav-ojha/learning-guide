@@ -1,0 +1,38 @@
+# Weekly curriculum review: coverage gaps, outdated or incorrect content, relationships,
+# prioritisation, learning order and dead references. Produces a report and small corrections.
+name: Weekly curriculum review
+
+on:
+  schedule:
+    # Sundays 03:30 UTC.
+    - cron: "30 3 * * 0"
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: Domain id from domains/registry.yaml
+        default: networking
+        required: true
+      focus:
+        description: Optional hint for the review
+        default: none
+        required: false
+
+permissions: {}
+
+concurrency:
+  group: research-weekly
+  cancel-in-progress: false
+
+jobs:
+  run:
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/research-run.yml
+    with:
+      mode: weekly
+      domain: ${{ inputs.domain || vars.RESEARCH_DOMAIN || 'networking' }}
+      focus: ${{ inputs.focus || 'none' }}
+      skip_if_open_pr: ${{ github.event_name == 'schedule' }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
