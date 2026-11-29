@@ -5,7 +5,7 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import {
   ROOT, REQUIRED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
-  extractSections, extractCitations, extractInternalLinks, wordCount, statusRank,
+  extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
 } from './content.mjs';
 
 const SCHEMA_DIR = path.join(ROOT, 'schemas');
@@ -159,6 +159,16 @@ export function validateDomains(domains, { registry } = {}) {
         }
       }
       if (/^#\s/m.test(doc.body.replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, ''))) err(dw, 'do not use an H1 in the body; the title comes from frontmatter');
+
+      // Bodies are rendered to HTML as written, so raw HTML and script-capable link targets are rejected.
+      // Angle brackets belong in code spans or fences; autolinks (<https://...>) are allowed.
+      const prose = stripCode(doc.body);
+      const tags = prose.match(/<\/?[a-zA-Z!?][^>\n]*>/g)?.filter((t) => !/^<https:\/\/[^\s>]+>$/.test(t)) ?? [];
+      if (tags.length) err(dw, `raw HTML is not allowed in document bodies (${[...new Set(tags)].slice(0, 3).join(' ')}); put literal angle brackets in code`);
+      for (const m of prose.matchAll(/\]\(\s*<?([a-zA-Z][a-zA-Z0-9+.-]*):/g)) {
+        if (!['https', 'topic', 'glossary', 'case', 'mailto'].includes(m[1].toLowerCase())) err(dw, `link scheme "${m[1]}:" is not allowed`);
+      }
+      if (/^\s*\[[^\]]+\]:\s*\S/m.test(prose)) err(dw, 'reference-style link definitions are not allowed; use inline links');
 
       const refs = doc.data.references ?? [];
       const refIds = new Set();

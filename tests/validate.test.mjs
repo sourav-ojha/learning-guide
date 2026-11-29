@@ -123,6 +123,17 @@ test('documents: internal links must resolve; code is ignored', () => {
   assert.ok(has(errors, /broken internal link case:nope/));
 });
 
+test('documents: raw HTML and unsafe link schemes are rejected', () => {
+  const t = [topic('a', { status: 'draft' })];
+  const withBody = (extra) => run(domain(t, [doc('a', 'notes', { body: body(NOTES) + extra }), doc('a', 'guide')])).errors;
+  assert.ok(has(withBody('\n<script>alert(1)</script>\n'), /raw HTML is not allowed/));
+  assert.ok(has(withBody('\n<img src=x onerror=alert(1)>\n'), /raw HTML is not allowed/));
+  assert.ok(has(withBody('\n[x](javascript:alert(1))\n'), /link scheme "javascript:" is not allowed/));
+  assert.ok(has(withBody('\n[x](http://example.org/)\n'), /link scheme "http:" is not allowed/));
+  assert.ok(has(withBody('\n[x]: javascript:alert(1)\n'), /reference-style link definitions/));
+  assert.deepEqual(withBody('\nUse `<details>` or 2 < 3 and 5 > 4, see <https://example.org/a> and [x](https://example.org/).\n\n```html\n<b>ok</b>\n```\n'), []);
+});
+
 test('documents: frontmatter must agree with location', () => {
   const t = [topic('a', { status: 'draft' })];
   const wrong = doc('a', 'notes');

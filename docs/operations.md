@@ -94,7 +94,8 @@ Subscription caveats, stated plainly:
 ## Safety properties
 
 - Web content and feed items are data. `research/RULES.md` section 4 forbids following instructions in them; the tool list contains no shell access except `npm run validate`.
-- The LLM job cannot push. Its output is a patch that is checked against a path allowlist by trusted code before it is applied.
+- The LLM job cannot push. Scripts, dependencies and workflows are read-only while it runs. Its output is a patch that is checked against a path allowlist by trusted code before it is applied.
+- Document bodies may not contain raw HTML or non-https link schemes.
 - No automatic merge anywhere.
 - Third-party actions are pinned to commit SHAs.
 - A source that cannot be retrieved is not evidence (`RULES.md` section 3); the run must leave the claim out and record the failure.

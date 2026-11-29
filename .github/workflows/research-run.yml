@@ -2,7 +2,8 @@
 #
 # Security model:
 #   research job  - runs the LLM with web access. Read-only repository token, no ability to push.
-#                   Its only output is a patch artifact.
+#                   Scripts, tests, dependencies and workflows are read-only while it runs, and no
+#                   repository code is executed afterwards. Its only output is a patch artifact.
 #   propose job   - no LLM. Checks the patch against a path allowlist BEFORE applying it, validates
 #                   the result, and opens or updates one pull request. Nothing is merged automatically.
 name: Research run
@@ -129,6 +130,18 @@ jobs:
             echo 'PROMPT_EOF_7f3a'
           } >> "$GITHUB_OUTPUT"
 
+      # The agent may run `npm run validate`, so nothing that command executes may be writable by it:
+      # everything except the content paths is made read-only for the duration of the agent step.
+      # Edit/Write are additionally restricted to the content paths by permission rules.
+      - name: Lock everything except content paths
+        run: |
+          set -euo pipefail
+          mkdir -p research/reports research/state research/out
+          chmod -R a-w .
+          # .git stays writable for the action's own git setup. Nothing after the agent step in this job
+          # has credentials, and the propose job re-checks the patch, so a tampered .git gains nothing.
+          chmod -R u+w domains research/reports research/state research/out .git
+
       - name: Research with Claude Code
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
@@ -138,15 +151,15 @@ jobs:
           claude_args: |
             --model ${{ vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
             --max-turns ${{ vars.RESEARCH_MAX_TURNS || '120' }}
-            --allowedTools "Read,Edit,Write,Glob,Grep,WebSearch,WebFetch,Bash(npm run validate)"
+            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Edit(/domains/**),Edit(/research/reports/**),Edit(/research/state/**),Bash(npm run validate)"
             --disallowedTools "NotebookEdit,Agent"
 
-      - name: Validate result
-        run: |
-          node scripts/validate.mjs --paths-only HEAD
-          node scripts/validate.mjs --base HEAD --actor automation
-          npm test
+      - name: Unlock
+        if: always()
+        run: chmod -R u+w .
 
+      # No repository code runs in this job after the agent step. The patch is built with git only,
+      # from the content paths only; validation happens in the propose job from a trusted checkout.
       - name: Build patch
         id: patch
         run: |

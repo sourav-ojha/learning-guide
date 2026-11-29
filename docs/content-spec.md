@@ -141,3 +141,7 @@ Outside `## Applying it`, any inference that goes beyond the source is written a
 ### Glossary (`glossary.yaml`)
 
 One or two sentences per term, under 400 characters. For terminology that is useful but does not deserve a topic. Link the topics where the term matters with `topics: [...]`. A term that needs more than two sentences is a topic section, not a glossary entry.
+
+## Not allowed in bodies
+
+Raw HTML (write literal angle brackets inside code spans or fences), link targets other than `https:`, `mailto:` and the internal schemes, and reference-style link definitions. Documents are rendered to HTML as written, and some are drafted by automation from web sources, so the validator rejects anything that could carry script.
