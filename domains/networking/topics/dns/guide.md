@@ -234,7 +234,7 @@ In Node, `dns.lookup()` is what the networking APIs call; it honours `/etc/hosts
 
 ### Transport: UDP, 512 bytes, EDNS and TCP
 
-Classic DNS limits a UDP message to 512 bytes. A response that does not fit is truncated and the TC bit is set [@rfc1035]; the client must discard it and ask again over TCP [@rfc2181][@rfc7766]. TCP uses port 53 and prefixes each message with a two-byte length [@rfc1035].
+Classic DNS limits a UDP message to 512 bytes. A response that does not fit is truncated and the TC bit is set [@rfc1035]; the client should discard it and retry over TCP [@rfc2181][@rfc7766]. TCP uses port 53 and prefixes each message with a two-byte length [@rfc1035].
 
 EDNS(0) removes the need for most of those retries. The querier adds an OPT pseudo-record to the additional section that advertises the largest UDP payload it can accept [@rfc6891]. RFC 6891 suggests 4096 bytes as a starting value but warns that large values guarantee IP fragmentation, and names 1280 to 1410 bytes as a reasonable choice over Ethernet [@rfc6891]. In the outputs below, 1.1.1.1 advertises 1232.
 

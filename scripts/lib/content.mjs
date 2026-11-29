@@ -43,7 +43,7 @@ export const CITED_SECTIONS = {
   'deep-dive': [],
   'case-study': ['What happened', 'Root cause', 'Decision rationale', 'Resolution'],
 };
-export const WORD_BUDGET = { notes: 900, guide: 3000, 'deep-dive': 3500, 'case-study': 1800 };
+export const WORD_BUDGET = { notes: 900, guide: 3200, 'deep-dive': 3500, 'case-study': 1800 };
 
 export function readYaml(file) {
   try {

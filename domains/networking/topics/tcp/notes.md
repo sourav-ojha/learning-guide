@@ -148,7 +148,7 @@ RST seen by Linux applications [@linux-tcp-input]:
 - A SACK option holds at most 4 blocks, 3 when timestamps are in use [@rfc2018].
 - Delayed ACK must be under 500 ms [@rfc9293]. Linux: 40 ms minimum, 200 ms maximum [@linux-tcp-h].
 - Keepalive per RFC: default off, idle interval default no less than 2 hours [@rfc9293]. Linux: 7200 s idle, 75 s interval, 9 probes [@linux-tcp7]. Node `setKeepAlive(true, ms)`: 10 probes, 1 s apart [@node-net].
-- Linux `tcp_syn_retries` 6: connect gives up after roughly 127 s [@linux-tcp7].
+- Linux `tcp_syn_retries` 6: connect gives up after roughly 127 s per the man page [@linux-tcp7], 131 s per current kernel docs [@linux-ip-sysctl].
 - Linux `tcp_retries2` 15: an established connection with unacknowledged data is abandoned after at least 924.6 s [@linux-ip-sysctl].
 - Node's HTTP server disables Nagle by default since v18; plain `net` sockets keep it on unless `noDelay` is set [@node-http] [@node-net].
 

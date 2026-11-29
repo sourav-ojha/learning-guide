@@ -185,7 +185,7 @@ When following a redirect automatically, a client should regenerate the fields i
 - 504: the gateway did not get a response in time from the server it needed [@rfc9110].
 - 503: the responding server itself cannot handle the request right now [@rfc9110].
 
-One implementation: an AWS Application Load Balancer returns 502 when the target resets or closes the connection while a request is outstanding or sends a malformed response, 503 when the target group has no registered targets, and 504 when it cannot connect to the target or the target does not respond before the idle timeout [@aws-alb-troubleshooting]. A well-formed 500 from your application is forwarded as a 500.
+One implementation: an AWS Application Load Balancer returns 502 when the target refuses or resets the connection (including during connection setup), closes it while a request is outstanding, or sends a malformed response; 503 when the target group has no registered targets; and 504 when connecting to the target times out or the target does not respond before the idle timeout [@aws-alb-troubleshooting]. A well-formed 500 from your application is forwarded as a 500.
 
 **Error bodies.** RFC 9457 defines `application/problem+json` with members `type`, `title`, `status`, `detail` and `instance`. The `status` member is advisory and must match the real status code, because generic software only looks at the latter [@rfc9457].
 

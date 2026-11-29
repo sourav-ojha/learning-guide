@@ -244,8 +244,15 @@ export function validateTransitions(domains, previousById, { actor = 'human' } =
   const errors = [];
   for (const d of domains) {
     const prev = previousById.get(d.id);
+    const baseline = !Array.isArray(prev?.topics) || prev.topics.length === 0;
+    if (baseline && actor === 'automation' && Array.isArray(d.topics)) {
+      // A baseline needs no per-topic justification, but automation still may not grant review states.
+      for (const t of d.topics) {
+        if (statusRank(t?.status) >= statusRank('reviewed') || t?.review) errors.push(`domains/${d.id}/curriculum.yaml [${t?.id}]: automation may not add a topic as reviewed or with a review record`);
+      }
+    }
     // An empty or missing previous curriculum means this run establishes the baseline: nothing to compare.
-    if (!Array.isArray(prev?.topics) || prev.topics.length === 0 || !Array.isArray(d.topics)) continue;
+    if (baseline || !Array.isArray(d.topics)) continue;
     const where = `domains/${d.id}/curriculum.yaml`;
     const now = new Map(d.topics.map((t) => [t.id, t]));
     const retired = new Set((d.curriculum?.retired ?? []).map((r) => r.id));

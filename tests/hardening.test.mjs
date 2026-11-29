@@ -75,6 +75,10 @@ const dom = (topics) => ({ id: 't', curriculum: { topics }, topics });
 test('an empty previous curriculum is a baseline: topics need no justification', () => {
   const prev = new Map([['t', { topics: [] }]]);
   assert.deepEqual(validateTransitions([dom([t('a', { status: 'planned' })])], prev, { actor: 'automation' }).errors, []);
+  for (const previous of [prev, new Map()]) {
+    assert.ok(validateTransitions([dom([t('a', { status: 'published' })])], previous, { actor: 'automation' }).errors.some((e) => /may not add a topic as reviewed/.test(e)));
+    assert.ok(validateTransitions([dom([t('a', { review: { by: 'bot', date: '2026-01-01' } })])], previous, { actor: 'automation' }).errors.some((e) => /review record/.test(e)));
+  }
 });
 
 test('automation may not add or change review records', () => {

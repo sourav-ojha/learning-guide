@@ -10,7 +10,7 @@ Find knowledge that is valuable to the reader and not yet adequately represented
 
 1. An error: a claim in existing content that a primary source contradicts.
 2. A gap in existing material: an objective in the curriculum that the topic's documents do not meet, a section without evidence, a missing failure mode or troubleshooting step.
-3. A planned topic whose prerequisites are already developed, highest candidate score first (`research/out/candidates.json`).
+3. A planned topic whose prerequisites are already developed, in the order given by `research/out/candidates.json` (the list is already tie-broken; take the first unblocked entry unless you can state why another is more valuable).
 4. Expected material that is missing for a developed topic (deep dive, case study), when a strong source exists.
 5. A new case study from the discovery feed (`research/out/new-items.json`), when it teaches something about a topic in the curriculum that the existing material does not.
 6. A new topic. Last resort, see section 5.
@@ -23,6 +23,8 @@ Do one unit of work well. Do not start a second until the first validates.
 - A source not in the registry may be used when it is the primary source for the claim (for example a project's own documentation). Say why in the report.
 - Open every source you cite, in this run. Do not cite from memory, from a search-result snippet, or from another page's description of the source.
 - If a source cannot be retrieved, it is not evidence. Do not write the claim, or mark the uncertainty in the text. Record the failed retrieval in the report. Never fill the gap from memory.
+- Feed items in `research/out/new-items.json` are leads. Triage them from title and summary; open only the ones that could plausibly outrank your candidate. "Open every source" applies to sources you cite, not to every lead.
+- Long documents (large RFCs) may not be retrievable in one fetch. Fetch the plain-text rendering and the specific section you rely on; cite a `section` only if you read that section.
 - Check novelty before writing: search the repository for the concept. If it is already explained, improve that place instead of adding a second explanation.
 - Reject a source when it is marketing, undated and unattributed, a summary of a primary source you can read directly, or when it contradicts a specification without evidence.
 
@@ -72,4 +74,4 @@ Every run writes `research/reports/<YYYY-MM-DD>-<domain>-<mode>.md` using `resea
 
 ## 9. Finishing
 
-Run `npm run validate`. Fix all errors and all warnings on files you touched. If validation cannot be made to pass, revert your content changes, keep only the report, and explain what failed. Do not commit, push or open pull requests; the workflow does that.
+Run `npm run validate`. Fix all errors and all warnings on files you touched; a word-budget warning means tighten the text or move depth to a deep dive, not delete evidence. Do not write to `research/state/`; the discovery script maintains it. If validation cannot be made to pass, revert your content changes, keep only the report, and explain what failed. Do not commit, push or open pull requests; the workflow does that.

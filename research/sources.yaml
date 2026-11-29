@@ -29,6 +29,13 @@ domains:
       - { host: docs.openssl.org, tier: 2 }
       - { host: curl.se, tier: 2 }
       - { host: developer.mozilla.org, tier: 2, note: Secondary to the RFC it describes }
+      - { host: www.tcpdump.org, tier: 2, note: tcpdump and pcap man pages }
+      - { host: bind9.readthedocs.io, tier: 2, note: dig and BIND manuals }
+      - { host: www.freedesktop.org, tier: 2, note: systemd man pages }
+      - { host: docs.docker.com, tier: 2 }
+      - { host: git.kernel.org, tier: 2, note: Linux source (canonical) }
+      - { host: raw.githubusercontent.com, tier: 2, note: "Source files of the project being described only (e.g. torvalds/linux at a tag); may rate-limit" }
+      - { host: chromium.googlesource.com, tier: 2, note: Chromium source and design docs }
       - { host: blog.cloudflare.com, tier: 3 }
       - { host: engineering.fb.com, tier: 3 }
       - { host: aws.amazon.com, tier: 3, note: Blogs, Builders' Library, post-event summaries }

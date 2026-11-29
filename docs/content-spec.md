@@ -15,8 +15,9 @@ A full-stack engineer with about five years of production experience (Node.js, R
 5. **Density.** No introductions that restate the title, no "in today's world", no summary that repeats the body. A sentence that could be deleted without losing information is deleted. Prefer a concrete example, command, table or small ASCII diagram to a paragraph of description.
 6. **Practical framing.** For each mechanism: how it works, why it exists, where you meet it, how it fails, how you would notice, what decision it influences.
 7. **80/20.** Lead with what is needed to reason about production behaviour. Mark what can be deferred. Depth that most readers will not need belongs in a deep dive, not in the guide.
-8. **Defaults drift.** When stating an implementation default (a kernel sysctl, a browser limit, a cloud quota), name the implementation and cite it. Do not present one implementation's default as the protocol's behaviour.
-9. **Non-destructive edits.** When improving an existing document, change what needs changing. Do not rewrite sections whose content is already correct, and never change topic ids, reference ids that are still cited, or file names.
+8. **Command output is real or labelled.** Output you captured in this piece of work may be shown as real. Output you could not capture (no shell, wrong operating system) must be labelled illustrative, show only the shape the tool's documentation supports, and use obviously example values. Never present invented output as a capture.
+9. **Defaults drift.** When stating an implementation default (a kernel sysctl, a browser limit, a cloud quota), name the implementation and cite it. Do not present one implementation's default as the protocol's behaviour.
+10. **Non-destructive edits.** When improving an existing document, change what needs changing. Do not rewrite sections whose content is already correct, and never change topic ids, reference ids that are still cited, or file names.
 
 ## Layout
 
@@ -108,7 +109,7 @@ For rapid understanding and later revision. Bullets and tables, not prose.
 | `## Practical implications` | What this changes about how you build, configure or debug |
 | `## Terminology` | Term and one-line definition; link glossary entries where they exist |
 
-### Learning guide (`guide.md`), budget 3000 words
+### Learning guide (`guide.md`), budget 3200 words
 
 | Section | Content |
 |---|---|

@@ -549,7 +549,7 @@ Other shapes:
    - `Verification:` and `Verify return code`: map the string with the table above.
    - Name: rerun with `-verify_hostname <name>`.
 4. **Wrong certificate?** Compare `-servername <name>` with `-noservername`. A different certificate without SNI means the failing client sends no SNI or another name.
-5. **Works in curl, fails in Node, or the reverse?** Different trust stores. Use the failing client's: `-CAfile` for s_client, `--cacert` for curl [@curl-manpage], `NODE_EXTRA_CA_CERTS` for Node. Some clients tolerate a missing intermediate: in a local test, macOS system curl 8.7.1 (SecureTransport) fetched such a host without error while Node 26 and OpenSSL 3.6 rejected it. Fix the server chain regardless.
+5. **Works in curl, fails in Node, or the reverse?** Different trust stores. Use the failing client's: `-CAfile` for s_client, `--cacert` for curl [@curl-manpage], `NODE_EXTRA_CA_CERTS` for Node. Some clients tolerate a missing intermediate: in a local test, macOS system curl 8.7.1 (which uses Apple's trust evaluation) fetched such a host without error while Node 26 and OpenSSL 3.6 rejected it. Fix the server chain regardless.
 6. **Intermittent?** Backends or edge nodes with different certificates. Hit each address with `curl --resolve`.
 7. **Only slow?** Compare `time_appconnect - time_connect` with the round-trip time, then test resumption with `-sess_out`/`-sess_in`.
 8. **Clock.** Check the client's time before concluding a certificate is expired or not yet valid.

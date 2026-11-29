@@ -70,7 +70,7 @@ terms:
   - id: hop-by-hop-header
     term: Hop-by-hop header
     aka: [connection-specific field]
-    definition: A field that applies to a single connection rather than the whole request chain, such as Connection, Keep-Alive, TE, Transfer-Encoding and Upgrade. Intermediaries must remove fields named in Connection before forwarding; HTTP/2 and HTTP/3 forbid them.
+    definition: A field that applies to a single connection rather than the whole request chain, such as Connection, Keep-Alive, TE, Transfer-Encoding and Upgrade. Intermediaries must remove fields named in Connection before forwarding; HTTP/2 and HTTP/3 forbid them, except TE with the value trailers.
     topics: [http, proxies, http-versions]
     source: https://www.rfc-editor.org/rfc/rfc9110
   - id: idempotent-method
@@ -299,7 +299,7 @@ terms:
     source: https://www.rfc-editor.org/rfc/rfc9293
   - id: half-open-connection
     term: Half-open connection
-    definition: A TCP connection where one end has lost or discarded its state (crash, reboot, expired NAT mapping) while the other still believes it is established. It is discovered only when the surviving end sends and gets a RST or no answer.
+    definition: A TCP connection where one end has lost or discarded its state (crash, reboot) while the other still believes it is established; an expired NAT or load balancer mapping produces the same symptom. It is discovered only when the surviving end sends and gets a RST or no answer.
     topics: [tcp, connection-management, nat]
     source: https://www.rfc-editor.org/rfc/rfc9293
   - id: half-closed-connection

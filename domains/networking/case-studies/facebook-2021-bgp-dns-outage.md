@@ -49,7 +49,7 @@ The smaller facilities also answer DNS queries. Meta's authoritative name server
 
 **Meta's account** (no times given):
 
-1. During a routine maintenance job, a command was issued to assess the availability of global backbone capacity. It unintentionally took down all backbone connections, disconnecting Meta's data centers from each other and from the internet [@meta-details].
+1. During a routine maintenance job, a command was issued to assess the availability of global backbone capacity. It unintentionally took down all backbone connections, effectively disconnecting Meta's data centers globally [@meta-details].
 2. Meta's tooling audits such commands to prevent this kind of mistake, but a bug in the audit tool stopped it from blocking the command [@meta-details].
 3. The DNS locations, unable to reach the data centers, withdrew their BGP advertisements. The DNS servers were still running but could no longer be reached from the internet [@meta-details].
 4. Engineers could not reach the data centers through the normal network or the out-of-band network, and internal tools were broken by the loss of DNS. People were sent on site [@meta-details].
@@ -75,7 +75,7 @@ From the first withdrawals to DNS working again is a little under six hours on C
 
 ### A health check that removed the DNS servers
 
-Meta's DNS servers are built to withdraw their BGP advertisements when they cannot reach the data centers, on the reasoning that this indicates an unhealthy network connection at that location [@meta-details]. In normal operation that takes one broken site out of rotation so that resolvers reach a healthy one. With the whole backbone down, every DNS location made the same judgement at once and all of them withdrew [@meta-details].
+Meta's DNS servers are built to withdraw their BGP advertisements when they cannot reach the data centers, on the reasoning that this indicates an unhealthy network connection at that location [@meta-details]. Presumably (the post does not spell it out) this exists so that one broken site drops out of rotation and resolvers reach a healthy one. With the whole backbone down, every DNS location made the same judgement at once and all of them withdrew [@meta-details].
 
 This is [BGP](topic:bgp) doing what it was told. Once the announcements were gone, other networks had no route to the name servers' addresses. Cloudflare saw the prefixes `185.89.218.0/23` and `129.134.30.0/23` disappear from routing tables, and notes that other Facebook address space was still routed but was of little use without names [@cloudflare-view].
 

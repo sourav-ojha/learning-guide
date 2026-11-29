@@ -193,7 +193,7 @@ What each device does to a packet passing through:
 
 ## Practical implications
 
-- Read `curl` failures as layer labels: exit 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 is TLS [@curl-manpage].
+- Read `curl` failures as layer labels: exit 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 (handshake) or 60 (certificate verification) is TLS [@curl-manpage].
 - `curl -w` timers (`time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer`) are cumulative; subtract neighbours to cost each stage [@curl-manpage].
 - A filter matches only what its layer sees: port rules work at L4; host or path rules need a TLS-terminating device.
 - The DNS query is itself a packet, so a routing or firewall fault can present as a DNS failure.

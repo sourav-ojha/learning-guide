@@ -50,7 +50,8 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
         topic: t.id,
         title: t.title,
         // Blocked topics stay visible; the final sort puts them after everything unblocked.
-        score: base + Math.min(unlocks, 15) - position.get(t.id) / 100,
+        // Unlock count is the tie-break between equally important topics, then curriculum order.
+        score: base + Math.min(unlocks, 40) * 0.5 - position.get(t.id) / 100,
         blockedBy,
         reasons,
         expected: t.expected_material.filter((m) => m === 'notes' || m === 'guide'),

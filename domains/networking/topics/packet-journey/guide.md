@@ -410,7 +410,7 @@ Two cautions. A reset or refusal can come from a middlebox instead of the destin
 
 A procedure for "my client cannot reach the service".
 
-1. **Run `curl -v --connect-timeout 5 https://host/`** and note the last stage that completed. `--connect-timeout` bounds the connection phase so a silent drop fails fast [@curl-manpage]. The exit code alone often answers the question: 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 is TLS [@curl-manpage].
+1. **Run `curl -v --connect-timeout 5 https://host/`** and note the last stage that completed. `--connect-timeout` bounds the connection phase so a silent drop fails fast [@curl-manpage]. The exit code alone often answers the question: 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 (handshake) or 60 (certificate verification) is TLS [@curl-manpage].
 2. **Failed before "Trying ..."**: it is DNS. Query the name with `dig`. If the resolver itself is unreachable, treat that as a path problem to the resolver's IP and continue at step 4.
 3. **"Trying ..." then nothing**: SYNs are not being answered. Go to step 4. **Immediate refusal**: the path works; check the listener, its port and its bind address on the target.
 4. **Check the host's own view.** `ip route get <ip>` for the chosen next hop and source address [@man-ip-route]; `ip neigh show <next-hop>` for L2 resolution [@man-ip-neighbour]. A wrong source address or missing route here is a local problem.
