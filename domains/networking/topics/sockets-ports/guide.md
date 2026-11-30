@@ -1,0 +1,203 @@
+---
+domain: networking
+topic: sockets-ports
+type: guide
+title: Ports, sockets and the connection tuple
+updated: 2026-11-30
+references:
+  - id: rfc6056
+    title: "RFC 6056: Recommendations for Transport-Protocol Port Randomization"
+    url: https://www.rfc-editor.org/rfc/rfc6056
+    org: IETF
+    published: 2011-01
+    accessed: 2026-11-30
+    section: "1 Introduction; 2.1 Traditional Port Selection; 2.2 Ephemeral Port Number Range; 2.3 Port Number Collisions; 3.2 Ephemeral Port Number Range"
+    kind: spec
+  - id: linux-ip7
+    title: "ip(7) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man7/ip.7.html
+    org: Linux man-pages
+    accessed: 2026-11-30
+    section: "Address format; Special and reserved addresses; Notes on privileged ports"
+    kind: official-docs
+  - id: linux-socket7
+    title: "socket(7) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man7/socket.7.html
+    org: Linux man-pages
+    accessed: 2026-11-30
+    section: "SO_REUSEADDR; SO_REUSEPORT"
+    kind: official-docs
+  - id: linux-bind2
+    title: "bind(2) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man2/bind.2.html
+    org: Linux man-pages
+    accessed: 2026-11-30
+    section: "Description; Errors"
+    kind: official-docs
+  - id: linux-accept2
+    title: "accept(2) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man2/accept.2.html
+    org: Linux man-pages
+    accessed: 2026-11-30
+    section: "Return value; Errors; accept4()"
+    kind: official-docs
+  - id: linux-getrlimit2
+    title: "getrlimit(2) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
+    org: Linux man-pages
+    accessed: 2026-11-30
+    section: "RLIMIT_NOFILE; prlimit"
+    kind: official-docs
+  - id: linux-ip-sysctl
+    title: "IP Sysctl - The Linux Kernel documentation"
+    url: https://docs.kernel.org/networking/ip-sysctl.html
+    org: Linux kernel
+    accessed: 2026-11-30
+    section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
+    kind: official-docs
+  - id: node-net
+    title: "Node.js v22 documentation: Net"
+    url: https://nodejs.org/docs/latest-v22.x/api/net.html
+    org: OpenJS Foundation
+    accessed: 2026-11-30
+    section: "server.listen(); socket.connect()"
+    kind: official-docs
+---
+
+## Why it matters
+
+Two production incidents trace back here. A client service that opens a new connection per request starts failing with `EADDRNOTAVAIL` or `EADDRINUSE` at a few hundred requests per second. A server that is idle on CPU stops accepting with `EMFILE` because it ran out of descriptors. Both are limits on the **connection tuple** and on **file descriptors**, not on bandwidth. Queue overflow on the listener is covered in the [TCP deep dive](topic:tcp); this guide covers identity, binding, ports and descriptors.
+
+## How it works
+
+### The tuple is the identity
+
+A transport instance is identified by protocol, source address, source port, destination address and destination port: a 5-tuple [@rfc6056]. The kernel demultiplexes each arriving segment by that tuple. This is why one server port holds thousands of connections: each client brings a different source address or port.
+
+```
+client A 10.0.0.5:51000 ----\
+client A 10.0.0.5:51001 -----+--> server 10.0.1.9:443   (3 tuples)
+client B 10.0.0.6:51000 ----/
+```
+
+Listening and connected sockets are separate. `accept()` returns a new descriptor for the connected socket; the listener is unaffected and keeps accepting [@linux-accept2]. Hence a service holding 10 000 clients has 10 001 descriptors on one port.
+
+### Binding: which address and port you receive on
+
+`bind()` attaches a local address and port. Only one IP socket may be bound to a given local (address, port) pair; a second `bind` fails with `EADDRINUSE` [@linux-ip7] [@linux-bind2]. The address matters:
+
+| Bind address | Reachable from | Typical use |
+|---|---|---|
+| `127.0.0.1` / `::1` | the same host only | sidecars, dev servers, admin ports |
+| a specific interface address | clients that can route to that address | multi-homed hosts |
+| `0.0.0.0` / `::` (wildcard) | every local interface | most services; required in containers behind a port mapping |
+
+`INADDR_ANY` binds to all local interfaces [@linux-ip7]. In Node, omitting `host` listens on `::` when IPv6 is available and `0.0.0.0` otherwise [@node-net]. A frequent bug: a dev server bound to loopback inside a container is unreachable through a published port, because traffic arrives on the container's other interface. Conversely a database left on the wildcard is exposed to every network the host is on.
+
+If you bind to port 0 the kernel picks an ephemeral port; Node exposes it as `server.address().port` after `listening` [@node-net] [@linux-bind2]. Binding a port below 1024 needs `CAP_NET_BIND_SERVICE`, and Linux lets you move that boundary per network namespace with `ip_unprivileged_port_start` (default 1024) [@linux-ip7] [@linux-ip-sysctl].
+
+### Ephemeral ports on the client
+
+A client that calls `connect()` without binding gets a random free local port and the wildcard address [@linux-ip7]. On Linux the pool is `net.ipv4.ip_local_port_range`, default 32768–60999 [@linux-ip-sysctl]. The kernel documentation recommends the two ends have different parity; it also requires the range's start to be at or above `ip_unprivileged_port_start`, and `ip_local_reserved_ports` removes ports from automatic assignment, which is how you keep a service's fixed port from being handed out to a client socket [@linux-ip-sysctl].
+
+Port selection must produce a **unique 5-tuple** [@rfc6056]. So the pool is not 28 232 ports per host; it is 28 232 per (source IP, destination IP, destination port). Connections to different destinations can reuse the same local port.
+
+RFC 6056 explains why assignment is randomised: an off-path attacker must guess the client's port, so predictable sequential ports make blind attacks easier. The RFC calls this obfuscation, not cryptographic protection [@rfc6056]. That is also why you should not "fix" exhaustion by pinning source ports.
+
+### Descriptors
+
+Every socket is a file descriptor. `RLIMIT_NOFILE` caps the descriptor numbers a process can have; exceeding it makes the call fail with `EMFILE`. The soft limit is what the kernel enforces and a process may raise it up to the hard limit; raising the hard limit needs `CAP_SYS_RESOURCE`, and children inherit limits across `fork` and `execve` [@linux-getrlimit2]. For `accept()`, `EMFILE` means the per-process limit was reached; `ENFILE` means the system-wide limit [@linux-accept2]. The man page does not say what happens to the pending connection; test it rather than assume, and expect errors in the application log.
+
+Limits are set by whoever started the process: a systemd unit, a container runtime or a shell `ulimit`. Check the running process, not your shell.
+
+### Sharing a port: `SO_REUSEADDR` and `SO_REUSEPORT`
+
+- **`SO_REUSEADDR`** relaxes `bind` validation. For IPv4 a bind succeeds unless an active listening socket holds the address, and a wildcard listener on a port blocks every other address on that port. On Linux both the old and new socket must set it [@linux-socket7]. Its practical job is restarting a server while old connections linger in TIME-WAIT; the TCP guide explains why TIME-WAIT exists. Node sets it for you (see the [TCP guide](topic:tcp)).
+- **`SO_REUSEPORT`** (Linux 3.9) lets several sockets bind the same address and port; the kernel spreads incoming connections (TCP) or datagrams (UDP) across them. It must be set on every socket including the first, before `bind`, and all must have the same effective UID, which prevents port hijacking [@linux-socket7]. Node 22.12 added `reusePort` for TCP servers [@node-net]. Use it for one listener per worker thread or process; it is not a way to run two different services on one port.
+
+## Practical examples
+
+Everything below was captured on a Linux CI host (kernel defaults, iproute2 6.19, Node 24).
+
+Kernel settings and limits:
+
+```
+$ sysctl net.ipv4.ip_local_port_range net.ipv4.ip_unprivileged_port_start net.core.somaxconn
+net.ipv4.ip_local_port_range = 32768	60999
+net.ipv4.ip_unprivileged_port_start = 1024
+net.core.somaxconn = 4096
+$ ulimit -Sn; ulimit -Hn
+65536
+65536
+```
+
+One listening port, three client connections. Server and clients share a process here; the client ports (right column) differ, the server port is the same:
+
+```
+$ ss -tn state established '( sport = :38507 )'
+Recv-Q Send-Q Local Address:Port  Peer Address:Port
+0      0          127.0.0.1:38507    127.0.0.1:55010
+0      0          127.0.0.1:38507    127.0.0.1:55014
+0      0          127.0.0.1:38507    127.0.0.1:55024
+$ ss -ltn 'sport = :38507'
+State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
+LISTEN 2      511        127.0.0.1:38507      0.0.0.0:*
+```
+
+Note the listener: `Send-Q` 511 is the backlog Node passed to `listen`. `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. That is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept. It is the same mechanism a busy event loop produces in production.
+
+A second bind to the same address, and `reusePort` set only on the second socket:
+
+```
+EADDRINUSE listen EADDRINUSE: address already in use 127.0.0.1:38507
+s3 EADDRINUSE
+```
+
+The second line shows the `socket(7)` rule: `SO_REUSEPORT` must be set on the first socket too, so the late joiner is refused [@linux-socket7].
+
+**Worked capacity calculation.** Suppose a service makes calls to one upstream (one IP, port 443) from one source IP. Usable ports: 60999 − 32768 + 1 = 28 232. If each closed connection occupies its tuple for T seconds in TIME-WAIT (see the [TCP guide](topic:tcp) for the value on your kernel), the sustainable rate of *new* connections to that upstream is about 28 232 / T per second. With T = 60 that is roughly 470/s, with every port consumed. Both numbers are arithmetic from the stated assumption, not a measurement. Keep-alive pooling removes the problem; widening the range multiplies it only by a small factor.
+
+## Failure modes
+
+| Symptom | Cause | Confirm |
+|---|---|---|
+| `EADDRINUSE` on start | Another socket (often the previous process) holds the address:port; or a wildcard listener holds the port | `ss -ltnp 'sport = :PORT'` |
+| `EADDRINUSE` or `EADDRNOTAVAIL` on `connect`, high request rate to one upstream | Ephemeral ports for that destination are used by live and TIME-WAIT connections. Bind to port 0 also fails with `EADDRINUSE` when the range is full [@linux-bind2] | `ss -tan dst UPSTREAM` counts by state; compare with range size |
+| `EACCES` on `bind` | Port below `ip_unprivileged_port_start` without capability [@linux-bind2] [@linux-ip-sysctl] | Port number, process capabilities |
+| `EADDRNOTAVAIL` on `bind` | Address is not on a local interface [@linux-bind2] | `ip addr` |
+| `EMFILE` on accept or connect | Process at `RLIMIT_NOFILE` [@linux-accept2] | entries in `/proc/PID/fd` vs `/proc/PID/limits` |
+| Works on host, unreachable from outside | Bound to loopback | `ss -ltn` Local Address column |
+| Random service port collides with a client | Fixed service port inside the ephemeral range | Add to `ip_local_reserved_ports` [@linux-ip-sysctl] |
+
+## Trade-offs
+
+| Decision | Option | Cost |
+|---|---|---|
+| Outbound connection churn | Pool and keep alive | Needs idle-timeout handling along the path; see [connection management](topic:connection-management) |
+| | Widen port range | A constant factor; must stay above privileged ports and avoid listening ports [@linux-ip-sysctl] |
+| | Add source or destination addresses | Multiplies capacity; operationally heavier |
+| | `tcp_tw_reuse` or abortive close | Safety trade-offs, see the [TCP deep dive](topic:tcp) before touching |
+| Bind address | Wildcard | Exposed on every interface |
+| | Specific address | Breaks if the address moves or in containers |
+| Multi-core accept | One listener shared | Contention on one queue |
+| | `SO_REUSEPORT` per worker | Kernel distributes; an overloaded worker still holds its share, and the workers need identical config |
+| Descriptor limit | High soft limit | Leaks hide longer; set it with monitoring of open fds |
+
+## Troubleshooting
+
+1. **Read the errno.** `EADDRINUSE`, `EADDRNOTAVAIL`, `EACCES` and `EMFILE` each point to a different layer (table above). Node surfaces them as `err.code`.
+2. **Server won't start:** `ss -ltnp 'sport = :PORT'` shows who holds it. If it is nothing and the port is in TIME-WAIT, check whether the runtime sets `SO_REUSEADDR`.
+3. **Client errors under load:** count sockets to the suspected destination: `ss -tan dst IP:PORT | awk 'NR>1{c[$1]++} END{for(s in c) print s, c[s]}'`. A count near range size with many TIME-WAIT confirms exhaustion. Check `sysctl net.ipv4.ip_local_port_range`.
+4. **Descriptor suspicion:** count the entries in `/proc/PID/fd` and compare with the "Max open files" line in `/proc/PID/limits`. Fix the limit where the process is launched. `prlimit` inspects or changes a running process [@linux-getrlimit2].
+5. **Accept not keeping up:** `ss -ltn` `Recv-Q` on the listener persistently above 0, then follow the accept-queue procedure in the [TCP deep dive](topic:tcp).
+6. **Unreachable service:** check the Local Address of the listener first, then firewalls and security groups.
+
+## Related topics
+
+- [TCP](topic:tcp): TIME-WAIT, handshake and the listen queues behind `Recv-Q`.
+- [UDP](topic:udp): connected UDP sockets, and ephemeral ports for datagrams.
+- [Connection management](topic:connection-management): pooling and keep-alive, the fix for most exhaustion.
+- [NAT](topic:nat): NAT performs the same tuple bookkeeping on the path, with its own port limits.
+- [Load balancing](topic:load-balancing): spreading tuples across backends.
+
+Defer: BPF socket selection with `SO_REUSEPORT`, accept-queue tuning internals, and per-namespace sysctl details.

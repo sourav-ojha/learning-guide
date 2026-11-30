@@ -2,75 +2,56 @@
 
 ## Summary
 
-Developed the planned topic `udp` (quick notes and learning guide) and moved it from `planned` to `draft`. It was the joint top candidate (score 85), is unblocked, is a direct or transitive prerequisite of 37 topics, and is already linked as a prerequisite by the existing `dns` draft. Five glossary terms the new material introduces were added.
+Developed the top unblocked candidate, `sockets-ports` (essential, foundation, prerequisite of 22 topics), to `draft`: notes and guide covering the 5-tuple, bind addresses, ephemeral ports and their per-destination limit, descriptor limits, and `SO_REUSEADDR`/`SO_REUSEPORT`. Queue-overflow detail already lives in the TCP deep dive and is linked, not repeated. No feed item outranked it; none was an error report in developed content.
 
 ## Decision
 
 | Candidate | Kind | Decision | Reason |
 |---|---|---|---|
-| udp | develop | done | Score 85, no blockers; prerequisite of 37 topics including the already-drafted `dns`; unblocks `sockets-ports` |
-| ip-routing | develop | deferred | Same score (85) and listed first by the selector, but prerequisite of 19 topics against 37. Next run |
-| troubleshooting-method | develop | deferred | Lower score (69.9) |
-| New feed items (40) | case-study / improve | rejected for this run | None reports an error in existing content and none is an incident report about a developed topic. Closest: APNIC "The DOs and don'ts of post-quantum DNSSEC" and "DNS topics at IETF 127" (DNSSEC and UDP-to-TCP shift), which belong to the planned `dns-operations` topic; Cloudflare "Probing DNS at Cloudflare" is test tooling, not an incident. Judged from title and summary only; none was opened |
+| sockets-ports | develop | done | Highest score; blocks many topics; TCP and UDP guides already link to it |
+| ip-routing | develop | deferred | Next in order |
+| New feed items (AWS tunnel endpoints, Route 53 throttling, DNSSEC, Cloudflare eMudhra keys) | case-study | deferred | None teaches something missing from a developed topic more than the unwritten foundation topic |
 
 ## Changes
 
-- `domains/networking/topics/udp/guide.md` (new, about 2,900 words). Objective 1 (what UDP adds to IP): "The header", "What the checksum does and does not protect", "Messages, not a stream", "The only feedback: ICMP", "No congestion control, and no return-address check". Objective 2 (size limits, MTU, fragmentation): "How big a datagram can be", size arithmetic example. Objective 3 (NAT, firewalls, load balancers): "Middleboxes invent connections", idle-timeout table, failure modes and troubleshooting steps 5 to 7.
-- `domains/networking/topics/udp/notes.md` (new, under 900 words). Same scope, compressed.
-- `domains/networking/curriculum.yaml`: `udp` status `planned` -> `draft`. No other field touched.
-- `domains/networking/glossary.yaml`: added `pseudo-header`, `ephemeral-port`, `ip-fragmentation`, `connected-udp-socket`, `reflection-amplification`.
-- `research/reports/2026-11-30-networking-daily.md`: this report.
+- `domains/networking/topics/sockets-ports/notes.md`, `guide.md`: new; address objectives 1, 3 and 4 fully. Objective 2 (SYN and accept queues) is covered by a pointer plus an observed `ss` listener, with the mechanism left to the TCP deep dive.
+- `domains/networking/glossary.yaml`: added `file-descriptor-limit`. The existing notes already reference `ephemeral-port` and `connected-udp-socket`.
+- `domains/networking/curriculum.yaml`: `sockets-ports` status `planned` -> `draft`.
+
+Captured locally (Linux CI host, iproute2 6.19, Node 24): sysctl values, `ulimit`, `ss` output with three connections to one port, `EADDRINUSE` on a second bind and with `reusePort` on only the second socket. I also tried to demonstrate `EMFILE` with a lowered `ulimit -Sn`; it did not reproduce (the clients all connected), so the guide makes no claim from it. Probably Node raised its own soft limit, but I did not verify that.
 
 ## Sources used
 
 | Source | Tier | Opened | Supports |
 |---|---|---|---|
-| RFC 768: User Datagram Protocol, https://www.rfc-editor.org/rfc/rfc768 | 1 | yes | Header fields, length minimum 8, checksum coverage and pseudo-header, zero checksum, optional source port, protocol 17, "delivery and duplicate protection are not guaranteed" |
-| RFC 1122, https://www.rfc-editor.org/rfc/rfc1122 (section 4.1) | 1 | yes | UDP adds only checksum and ports; ICMP Port Unreachable for no listener; ICMP errors passed to the application; checksum default on, invalid checksum silently discarded; reply from the request's destination address |
-| RFC 8085: UDP Usage Guidelines, https://www.rfc-editor.org/rfc/rfc8085 | 1 | yes (two reads, offsets 0 and 100000) | 8-byte header; message size guidance and 576/1280 defaults; duplicates, reordering, 2-minute delay; 1 s initial timeout and 1 datagram per 3 s; middlebox state timeouts; keepalive not under 15 s; connect is local; ICMP filtered and to be validated; spoofed sources and amplification; DTLS/IPsec |
-| RFC 791: Internet Protocol, https://www.rfc-editor.org/rfc/rfc791 | 1 | yes | 576-byte minimum, total length 65,535, 20-byte minimum header, DF bit, reassembly at destination, reassembly timer discards |
-| RFC 8200: IPv6, https://www.rfc-editor.org/rfc/rfc8200 | 1 | yes | 1280 minimum MTU, source-only fragmentation, 60 s reassembly, mandatory UDP checksum and zero-checksum discard, 40-byte header (stated as 20 longer than IPv4's 20 in section 8.3) |
-| RFC 8900: IP Fragmentation Considered Fragile, https://www.rfc-editor.org/rfc/rfc8900 | 1 | yes | Later fragments lack ports; stateless firewall, ECMP and load balancer behaviour; reassembly as attack surface; do not rely on fragmentation |
-| RFC 4787: NAT Behavioral Requirements for Unicast UDP, https://www.rfc-editor.org/rfc/rfc4787 | 1 | yes | REQ-5 (2 minutes minimum, 5 minutes recommended default), REQ-6 (outbound refresh mandatory, inbound optional) |
-| RFC 9000: QUIC, https://www.rfc-editor.org/rfc/rfc9000 (sections 1 and 14) | 1 | yes (three reads) | QUIC packets carried in UDP datagrams; 1,200-byte path requirement; no IP fragmentation |
-| udp(7), https://man7.org/linux/man-pages/man7/udp.7.html | 2 | yes | One packet per receive, MSG_TRUNC, connect sets default destination, automatic port binding, ECONNREFUSED and "errors even when not connected" |
-| socket(7), https://man7.org/linux/man-pages/man7/socket.7.html | 2 | yes | SO_RCVBUF doubling, rmem_default, rmem_max, SO_RXQ_OVFL |
-| IP Sysctl, https://docs.kernel.org/networking/ip-sysctl.html | 2 | yes | ip_local_port_range default 32768 to 60999; Destination Unreachable in the default icmp_ratemask |
-| ss(8), https://man7.org/linux/man-pages/man8/ss.8.html | 2 | yes | -u, -a, -n, -p, -m and the skmem fields |
-| Node.js v22 dgram, https://nodejs.org/docs/latest-v22.x/api/dgram.html | 2 | yes | connect() semantics, send callback, 65,507-byte figure, silent drop note, recvBufferSize |
-| AWS NLB guide, https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html | 2 | yes | UDP flow state, 120 s fixed idle timeout, new target after timeout |
-| AWS EC2 security group connection tracking, https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html | 2 | yes | UDP 30 s and UDP stream 180 s timeouts, untracked connections |
-| tcpdump(1), https://www.tcpdump.org/manpages/tcpdump.1.html | not in registry | yes | -n, -v, fragments after the first carry no higher-level header. Used because it is the tool's own manual; already cited by the `tcp` guide |
-| pcap-filter(7), https://www.tcpdump.org/manpages/pcap-filter.7.html | not in registry | yes | `port` matches only first or unfragmented IPv4 packets; `icmp[icmptype]` and `icmp-unreach`. Same justification |
+| RFC 6056, https://www.rfc-editor.org/rfc/rfc6056 | 1 | yes | 5-tuple, unique tuple requirement, randomisation rationale |
+| ip(7) man page | 2 | yes | wildcard bind, one socket per pair, unbound connect, privileged ports |
+| socket(7) man page | 2 | yes | SO_REUSEADDR, SO_REUSEPORT rules |
+| bind(2) man page | 2 | yes | errors, port 0 and EADDRINUSE |
+| accept(2) man page | 2 | yes | new fd, EMFILE/ENFILE |
+| getrlimit(2) man page | 2 | yes | RLIMIT_NOFILE, soft/hard, inheritance, prlimit |
+| Linux ip-sysctl | 2 | yes (first 100000 of 130062 characters) | port range, reserved ports, unprivileged start, somaxconn |
+| Node.js v22 net docs | 2 | yes (all but the last 821 characters) | default host, backlog 511, reusePort, port 0 |
+
+All fetches went through a summarising fetch tool, so quoted wording and section names should be checked against the pages.
 
 ## Rejected or inaccessible sources
 
-- https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/udp.c and `.../net/ipv4/proc.c`: HTTP 429, not retrieved. Intended to verify (a) the names of the Linux UDP counters (`RcvbufErrors`, `NoPorts`) and (b) whether ICMP errors reach unconnected sockets. Neither claim was written as fact; see below.
-- https://docs.kernel.org/networking/snmp_counter.html: opened, contains no UDP counters. Not cited.
-- https://man7.org/linux/man-pages/man7/ip.7.html: opened; the current page no longer describes `IP_MTU_DISCOVER`, `IP_RECVERR` or the fragment sysctls (moved to other pages). Not cited.
-- https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html: opened, says nothing about UDP timeouts. Not cited.
-- RFC 9000 sections 8, 9 and 10.1.2 were not in the portions retrieved, so the anti-amplification limit, connection migration and the keep-alive guidance are not stated.
-- No retrieved page contained text addressed to an agent.
+None rejected. `IP_BIND_ADDRESS_NO_PORT` is not documented in the ip(7) page I fetched and only mentioned in ip-sysctl, so it is left out.
 
 ## Contradictions and uncertainty
 
-- No claim in existing content was contradicted.
-- udp(7) states that fatal errors are passed to the user "even when the socket is not connected". It is widely reported that Linux delivers ICMP port unreachable to unconnected sockets only with `IP_RECVERR`. The kernel source could not be fetched, so the guide quotes the man page and flags the reported behaviour as unconfirmed in the sentence itself.
-- udp(7) says Linux UDP does path MTU discovery by default and returns `EMSGSIZE` for oversize writes. The exact behaviour depends on the `IP_MTU_DISCOVER` mode, which I could not read from a primary page this run. Left out of the guide entirely; `icmp-mtu` should cover it.
-- Linux UDP SNMP counter names are left out; the guide uses the documented `ss -m` drop field and `SO_RXQ_OVFL` instead.
-- The command outputs in "Practical examples" (`tcpdump`, `ss`) are illustrative of the format and say so in the text. They were not captured: this run had no shell access beyond setup and validation. The numbers inside them (ports, lengths, `d1873`, `rb212992`) are placeholders, not measurements. A reviewer should replace them with captured output or remove them.
-- "A 4,000-byte datagram on a 1500-byte IPv4 path becomes three packets" is my arithmetic (4,008 bytes of IP payload at 1,480 per fragment), not a quoted figure.
-- The notes' "UDP is faster than TCP" misconception is reasoning, not a sourced claim.
+- No contradictions with existing content found.
+- RFC 6056 says the IANA dynamic range is 49152-65535 but recommends using the whole range 1024-65535; notes mention only the first.
+- Not claimed because unverified: Linux's TIME-WAIT length (taken from the existing TCP guide; the capacity calculation states it as an assumption), what happens to a pending connection on `EMFILE`, and the container loopback example (background, uncited).
 
 ## Curriculum proposals
 
-None. Observation only: `udp` lists `icmp-mtu` as related, and the guide pushes path MTU discovery there; `icmp-mtu` is blocked on `ip-routing`, which raises the value of doing `ip-routing` next.
-
-Glossary terms added (all sourced): `pseudo-header`, `ephemeral-port`, `ip-fragmentation`, `connected-udp-socket`, `reflection-amplification`.
+None.
 
 ## For the reviewer
 
-1. AWS timeouts: security group UDP 30 s / UDP stream 180 s, and NLB UDP 120 s "cannot be changed" with re-routing to a new target. These are vendor defaults that drift.
-2. RFC 4787 REQ-5: mapping timer must not expire in under 2 minutes, default of 5 minutes or more recommended; and RFC 8085 section 3.5: keepalives no more often than every 15 seconds.
-3. The ICMP paragraph: udp(7)'s statement about unconnected sockets versus actual Linux behaviour (flagged as unconfirmed in the text).
-4. The size table: 548 and 1,232 as "safe when the path is unknown" derive from RFC 8085 section 3.2 (576 and 1280 minus headers); check the wording against that section, and the illustrative command output noted above.
+- The `SO_REUSEADDR` description against socket(7), in particular that on Linux both sockets need it.
+- The inference attached to `Recv-Q 2` on the captured listener (event loop blocked by the synchronous `ss` call).
+- The capacity arithmetic (28 232 ports; ~470/s at an assumed 60 s).
+- That the existing TCP guide's claim that Node sets `SO_REUSEADDR` still stands; I relied on it and did not recheck.
