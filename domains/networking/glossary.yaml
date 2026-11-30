@@ -350,3 +350,9 @@ terms:
     definition: An attack that sends small requests with a forged source address to a UDP service, which then sends its larger responses to the victim at that address. It works because UDP has no handshake to verify the source.
     topics: [udp, network-attacks, ddos-mitigation]
     source: https://www.rfc-editor.org/rfc/rfc8085
+  - id: file-descriptor-limit
+    term: File descriptor limit
+    aka: [RLIMIT_NOFILE, ulimit -n]
+    definition: Per-process cap on open descriptors, and every socket is one. Exceeding the soft limit makes calls such as accept() and connect() fail with EMFILE; the soft limit can be raised up to the hard limit.
+    topics: [sockets-ports]
+    source: https://man7.org/linux/man-pages/man2/getrlimit.2.html

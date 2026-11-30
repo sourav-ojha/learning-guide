@@ -115,7 +115,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Explain the 5-tuple and why one server port can hold many thousands of connections
       - Describe listen, accept, the SYN and accept queues, and what happens when they overflow
