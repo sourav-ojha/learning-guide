@@ -6,6 +6,9 @@ on:
   schedule:
     # 02:30 UTC daily. Edit to change cadence; set repository variable RESEARCH_ENABLED=false to pause.
     - cron: "30 2 * * *"
+    # Backstop: GitHub may delay or drop scheduled runs. If the 02:30 run happened, its pull request is
+    # still open and the gate skips this one; if it did not, this one does the work.
+    - cron: "30 8 * * *"
   workflow_dispatch:
     inputs:
       domain:
