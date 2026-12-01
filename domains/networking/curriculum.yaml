@@ -63,7 +63,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Read a route table and predict the next hop for a destination using longest-prefix match
       - Distinguish forwarding (data plane) from routing protocols (control plane)
