@@ -90,7 +90,7 @@ references:
     author: S. Deering
     published: 1989-08
     accessed: 2026-12-03
-    section: "4. Sending Multicast IP Datagrams"
+    section: "6. Sending Multicast IP Datagrams"
     kind: spec
   - id: rfc5771
     title: "RFC 5771: IANA Guidelines for IPv4 Multicast Address Assignments"
@@ -191,7 +191,7 @@ Only the octet the prefix boundary falls inside matters. Its block size is 256 m
 
 ### Containment and overlap
 
-Aligned blocks are either disjoint or nested (a consequence of alignment). To test, round both addresses down at the shorter prefix length: `172.17.0.0/16` sits inside `172.16.0.0/12` because at /12 (block size 16) 17 rounds to 16.
+To test whether one prefix contains another, round both addresses down at the shorter prefix length: `172.17.0.0/16` sits inside `172.16.0.0/12` because at /12 (block size 16) 17 rounds to 16.
 
 When several prefixes contain a destination, forwarding uses the longest [@rfc4632]; that is why `0.0.0.0/0` works as a default. A more specific prefix inside a range you thought was yours quietly takes that slice of traffic. Mechanics: [IP routing](topic:ip-routing).
 
@@ -290,7 +290,7 @@ A mask that is too long (/25 on a /24 network) makes the host send traffic for t
 When a host cannot reach an address and you suspect addressing rather than a firewall:
 
 1. **Read the host's address and prefix** (`ip -br addr`) and compare the computed network with the subnet it should be in. A `169.254.x.x` address means it was never configured.
-2. **Ask the kernel** (`ip route get <destination>`). No `via` means it believes the destination is on-link; `via X` means gateway X [@man-ip-route]. Check against the real topology.
+2. **Ask the kernel** (`ip route get <destination>`). In practice, no `via` in the output means the kernel treats the destination as on-link and `via X` means gateway X (practical experience; the man page documents the command, not this reading). Check against the real topology.
 3. **Check which interface won.** `docker0`, a `br-…` bridge or a VPN interface means a more specific local prefix has captured the destination; `ip route` lists candidates.
 4. **Classify the destination.** `127.x` and `169.254.x` never leave the host or link; a private one needs a private path end to end, and the reply must route back.
 5. **In a VPC,** confirm every CIDR associated with each VPC, then see [VPC fundamentals](topic:vpc-fundamentals).

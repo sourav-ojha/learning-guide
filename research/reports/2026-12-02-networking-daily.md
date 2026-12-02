@@ -16,7 +16,7 @@ Improved `ip-addressing`: added the missing `## The 80/20` section to the guide 
 
 - `domains/networking/topics/ip-addressing/guide.md`: new `## The 80/20` after "Why it matters" (five points and a `Defer:` line, each restating an existing cited claim). Cut: three of five worked calculations, the "Seeing the on-link decision" illustrative block, most of the address-plan tier table (kept organisation, VPC and AZ levels plus one tier example), the ranges table's redundant range column and merged RFC 1918 rows, and repetition in Trade-offs, Troubleshooting, Related topics and the on-link section. All failure-mode rows and all references are kept. `updated` set to 2026-12-02.
 - `domains/networking/topics/ip-addressing/notes.md`: tightened (removed the worked example, the overlap-test bullet, loopback and reserved fact rows, the debugging bullet and some terminology rows). `updated` set to 2026-12-02.
-- The Python one-liner output in the guide was re-run in this session and matches.
+- The Python check block was removed from the guide in the review follow-up (the worked examples are plain text).
 
 ## Sources used
 
@@ -50,5 +50,6 @@ Checked against the primary text (raw RFC text; the AWS page through a fetch too
 - RFC 1122 3.3.1.1 confirms the on-link rule (masked destination equals masked source: direct; otherwise a gateway). It says nothing on a too-long mask or when a Redirect is sent (3.2.2.2 says only gateways send them); "usually invisible" is now labelled practical experience.
 - AWS: "Some AWS services use the 172.17.0.0/16 CIDR range... To avoid conflicts, don't use this range"; the text now gives the reason (Cloud9, SageMaker AI).
 - RFC 1918 section 5 does recommend choosing randomly from the private pool; that claim stands.
+- The RFC 1112 `section` field first said "4" (written from memory); it is section 6, "Sending Multicast IP Datagrams", and was corrected after the second review. The report is named for the run date (2026-12-02); the follow-up was done on 2026-12-03.
 - Not re-checked: RFC 6890, RFC 791, RFC 3021, RFC 3927, RFC 6598, `man-ip-route`, the Docker page. Their `accessed` dates are unchanged.
 - Word budgets: the validator reports no budget warning for either document.
