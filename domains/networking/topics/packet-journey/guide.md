@@ -3,7 +3,7 @@ domain: networking
 topic: packet-journey
 type: guide
 title: Layered models and the journey of a packet
-updated: 2026-11-30
+updated: 2026-12-02
 references:
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
@@ -187,105 +187,79 @@ references:
 
 ## Why it matters
 
-A request that "just hangs" has failed at one specific step: a name that did not resolve, a SYN nobody answered, a TLS handshake that was rejected, or a proxy that could not reach its upstream. The layer model is the index that tells you which step, and therefore which team, config file or security group to look at. It also explains what each box on the path is able to see and change: why a security group can filter on port but not on URL path, why your service logs the load balancer's address instead of the client's, and why a 502 means the network between client and proxy is fine.
+A request that "just hangs" failed at one specific step: a name that did not resolve, a SYN nobody answered, a rejected TLS handshake, a proxy that could not reach its upstream. The layer model tells you which step, and so which config file or security group to look at. It also explains why a security group can filter on port but not URL path, why your service logs the load balancer's address, and why a 502 means client-to-proxy is fine. Below: one `curl https://example.com/` to its first response byte.
 
-What follows traces one `curl https://example.com/` to its first response byte, at overview depth.
+## The 80/20
+
+- A request is a fixed sequence: DNS, route decision, ARP, TCP, TLS, HTTP. Each stage depends on all earlier ones, so the last stage that worked names the layer to debug.
+- Each layer wraps the one above in its own header. The frame's MAC addresses change at every router; IP addresses survive until a NAT or proxy; TCP and TLS sessions end at the first device that terminates them.
+- Devices read to a fixed depth: a switch the MAC, a router the IP, NAT and L4 balancers the IP and ports, an L7 proxy the whole request. A filter can only match what its layer sees.
+- Behind an L7 proxy the backend sees the proxy's connection, not the client's.
+- Failure signatures separate the layers: a refusal (RST) means the host answered; a timeout means silence; a 502 or 504 means the client-to-proxy path worked.
+- `curl -v` plus `curl -w` timers locate the failing stage in one command.
+
+Defer: header byte layouts, OSI layers 5 and 6, and the per-device internals (they have their own topics).
 
 ## How it works
 
 ### The layers and the numbers engineers say
 
-The Internet protocol suite defines four layers: link, internet, transport and application [@rfc1122]. Day-to-day speech uses the numbers of the seven-layer OSI model instead, whose bottom four layers are physical, data link, network and transport [@ms-osi]. AWS, for example, describes an Application Load Balancer as working at "the seventh layer" and a Network Load Balancer at the fourth [@aws-alb] [@aws-nlb].
+The Internet suite has four layers: link, internet, transport, application [@rfc1122]. Speech uses OSI numbers instead; OSI's bottom four are physical, data link, network, transport [@ms-osi]. AWS describes an Application Load Balancer as working at "the seventh layer" and a Network Load Balancer at the fourth [@aws-alb] [@aws-nlb].
 
-| Number | OSI name | TCP/IP layer | Unit | Addressed by | You meet it as |
-|---|---|---|---|---|---|
-| L1 | Physical | (below link) | bits | n/a | cable, radio, "link down" |
-| L2 | Data link | Link | frame | MAC address | Ethernet, ARP, switches |
-| L3 | Network | Internet | packet (IP datagram) | IP address | route tables, routers, TTL |
-| L4 | Transport | Transport | TCP segment, UDP datagram | port | TCP, UDP, NLB, NAT |
-| L7 | Application | Application | message | name, URL | DNS, HTTP, ALB, reverse proxies |
+| Number | OSI name | Unit | Addressed by | You meet it as |
+|---|---|---|---|---|
+| L2 | Data link | frame | MAC address | Ethernet, ARP, switches |
+| L3 | Network | IP datagram | IP address | routers, TTL |
+| L4 | Transport | TCP segment, UDP datagram | port | TCP, UDP, NLB, NAT |
+| L7 | Application | message | name, URL | DNS, HTTP, ALB, proxies |
 
-The unit names (segment, datagram, packet, frame) are the ones RFC 1122 defines [@rfc1122]. L5 and L6 are missing on purpose: the Internet suite does not subdivide the application layer and folds OSI's presentation layer into it [@rfc1122]. TLS has no clean number. It runs over a TCP connection and under HTTP [@rfc9110]; in practice "L7" is used for anything that must terminate TLS to do its job.
+Unit names follow RFC 1122 [@rfc1122]. L5 and L6 are missing on purpose: the Internet suite does not subdivide the application layer [@rfc1122]. TLS has no clean number: it runs over TCP and under HTTP [@rfc9110].
 
-Each layer gives the one above a narrow promise. IP promises only best effort: datagrams may arrive damaged, duplicated, out of order or not at all, and anything stronger is the job of the layers above [@rfc1122]. TCP adds reliability, ordering and flow control end to end [@rfc1122].
+IP is best effort: datagrams may be damaged, duplicated, reordered or lost; TCP adds reliability and ordering end to end [@rfc1122].
 
 ### Encapsulation
 
-Going down the stack, each layer prepends its own header and treats everything from above as opaque payload. A TCP segment is carried inside an IP datagram, which is carried inside a link-layer frame [@rfc1122].
+Each layer prepends its header and treats what is above as opaque payload: TLS records carrying HTTP inside a TCP segment inside an IP datagram inside a link-layer frame [@rfc1122].
 
-```
- application bytes (TLS records carrying the HTTP request)
-+----------------------------------------------------------------+
-|                           payload                              |
-+----------------------------------------------------------------+
-        | TCP adds ports, sequence numbers, flags
-        v
-+----------+-----------------------------------------------------+
-| TCP hdr  |                     payload                         |
-| >= 20 B  |                                                     |
-+----------+-----------------------------------------------------+
-        | IP adds source/destination address, TTL, protocol
-        v
-+---------+----------+-------------------------------------------+
-| IP hdr  | TCP hdr  |                 payload                   |
-| >= 20 B |          |                                           |
-+---------+----------+-------------------------------------------+
-        | Ethernet adds destination/source MAC, EtherType
-        v
-+---------+---------+----------+---------------------------------+
-| Eth hdr | IP hdr  | TCP hdr  |             payload             |
-|  14 B   |         |          |                                 |
-+---------+---------+----------+---------------------------------+
-          |<------- at most 1500 bytes on Ethernet ------------->|
-```
+Sizes: the IPv4 header is five 32-bit words without options [@rfc791], the fixed TCP header likewise [@rfc9293]; Linux defines the Ethernet header as 14 bytes (two 6-byte addresses plus a 2-byte type) and the payload limit as 1500 [@linux-if-ether], matching RFC 894's 1500-byte maximum datagram [@rfc894]. That leaves 1500 - 20 - 20 = 1460 bytes of data per full packet without options; paths that cannot carry 1500 are in [ICMP, MTU and fragmentation](topic:icmp-mtu).
 
-Sizes: the IPv4 header length field counts 32-bit words with a minimum of 5, so 20 bytes without options [@rfc791]; the fixed TCP header is likewise five 32-bit words before options [@rfc9293]; Linux defines the Ethernet header as 14 bytes (two 6-byte addresses plus a 2-byte type) and the payload limit as 1500 [@linux-if-ether], matching the 1500-byte maximum IP datagram RFC 894 gives for Ethernet [@rfc894]. Worked out: 1500 - 20 - 20 = 1460 bytes of application data per full-size packet when neither header carries options. What happens when a path cannot carry 1500 is covered in [ICMP, MTU and fragmentation](topic:icmp-mtu).
-
-The receiver reverses the process, and each header says who gets the payload next: EtherType `0x0800` means "hand this to IP" [@rfc894], the IP Protocol field names the transport [@rfc791], the TCP destination port selects the listening application [@rfc9293], and the HTTP `Host` field (or `:authority`) selects the site on a server that hosts many [@rfc9110].
+The receiver reverses this; each header says who gets the payload next: EtherType `0x0800` means "hand this to IP" [@rfc894], the IP Protocol field names the transport [@rfc791], the TCP destination port selects the listening application [@rfc9293], and the HTTP `Host` field (or `:authority`) selects the site on a server that hosts many [@rfc9110].
 
 ### Step 1: name to address (DNS)
 
-`curl` parses the URL. The scheme `https` with no explicit port means TCP port 443 [@rfc9110]. It still needs an IP address, so it asks the OS, whose stub resolver forwards the question to a configured recursive resolver and waits for a final answer, not a referral [@rfc1034]. Standard queries normally go over UDP to port 53 [@rfc1035].
+`https` with no explicit port means TCP port 443 [@rfc9110]. For the IP address, the OS stub resolver asks a configured recursive resolver and waits for a final answer, not a referral [@rfc1034]. Queries normally go over UDP port 53 [@rfc1035].
 
-That DNS query is itself a packet that makes the journey described in steps 2 and 5, only to a different destination. A DNS failure can therefore be a network failure in disguise. Resolution, caching and record types belong to [DNS resolution](topic:dns).
+That query is itself a packet making steps 2 to 5 toward the resolver, so a DNS failure can be a network failure in disguise. See [DNS resolution](topic:dns).
 
 ### Step 2: local or remote (the route decision)
 
-With a destination address in hand, the IP layer picks a next hop. The host applies its address mask: if the destination falls in the same network as one of its own addresses, it sends directly to the destination; otherwise it sends to a gateway on its connected network [@rfc1122]. For a public address from a laptop or an EC2 instance, the answer is almost always "the default gateway". Prefix arithmetic is in [IP addressing and subnetting](topic:ip-addressing); route tables with more than one entry are in [IP routing and forwarding](topic:ip-routing).
+With a destination address in hand, the IP layer picks a next hop. If the destination is in the same network as one of the host's own addresses (by mask), it is sent directly; otherwise to a gateway [@rfc1122]. For a public address the answer is almost always the default gateway. See [IP addressing and subnetting](topic:ip-addressing) and [IP routing and forwarding](topic:ip-routing).
 
 ### Step 3: next hop to MAC address (ARP)
 
-IP has chosen a next-hop IP address, but Ethernet delivers to MAC addresses. The host looks up the next hop in its ARP table; on a miss it broadcasts an ARP request on the local segment and the owner of that IP replies directly with its MAC [@rfc826]. Hosts cache the result and must expire stale entries [@rfc1122].
+Ethernet delivers to MAC addresses, so the host looks up the next hop in its ARP table; on a miss it broadcasts a request and the owner of that IP replies with its MAC [@rfc826]. Entries are cached and must expire [@rfc1122].
 
-The point that trips people up: for a remote destination the host resolves the MAC of the **gateway**, not of the destination. The frame is addressed to the gateway's MAC while the packet inside is addressed to the server's IP. Details are in [Ethernet, ARP and switching](topic:ethernet-arp).
+For a remote destination the host resolves the MAC of the **gateway**: the frame goes to the gateway while the packet inside names the server's IP. See [Ethernet, ARP and switching](topic:ethernet-arp).
 
 ### Step 4: open a connection (TCP)
 
-The client sends a SYN to the server's IP on port 443, the server answers with SYN+ACK, and the client completes with an ACK. This three-way handshake establishes the connection [@rfc9293], and costs one round trip before the client can send data. Each of the three segments is an independent IP packet that crosses every hop below. See [TCP](topic:tcp).
+SYN, SYN+ACK, ACK to port 443: the three-way handshake [@rfc9293] costs one round trip before data can flow. See [TCP](topic:tcp).
 
 ### Step 5: across the path, who reads and rewrites what
 
-Every device on the path looks at a different depth of the same packet.
+Every device on the path looks at a different depth of the same packet: a switch at the MAC, a router at the IP, NAT and L4 balancers at IPs and ports, an L7 proxy at the whole request.
 
-| Device | Reads to decide | Rewrites | State it keeps |
-|---|---|---|---|
-| Switch (L2) | destination MAC | nothing above L2 | MAC-to-port table |
-| Router (L3) | destination IP | new L2 header, TTL, IP checksum | route table only |
-| NAT (L3/L4) | IPs and ports | source IP and port (outbound), checksums | one mapping per connection |
-| L4 load balancer | IPs and ports | forwards the connection to a chosen target | per-connection |
-| L7 proxy / load balancer | the HTTP request | everything: it is a new connection | two connections per client |
+**Switch.** A bridge forwards frames by destination MAC; it learns which port each MAC lives on from source addresses, ages entries out, and floods frames for unlearned destinations [@linux-bridge].
 
-**Switch.** A bridge works at L2 and forwards frames according to their destination MAC address [@linux-bridge]. It learns which port each MAC lives on from the source address of received frames, ages those entries out, and floods a unicast frame whose destination it has not learned [@linux-bridge]. It does not need the IP header at all.
+**Router.** A router replaces the link-layer header and decrements TTL by at least one [@rfc1812]; because TTL is covered by the IP header checksum, the checksum is recomputed at each hop [@rfc791]. At TTL zero it discards the packet and sends ICMP Time Exceeded to the source, which `traceroute` relies on [@rfc1812]. IP addresses survive a plain router; MAC addresses never do.
 
-**Router.** A router removes the link-layer header the packet arrived with, modifies the IP header, and adds a fresh link-layer header for the next segment [@rfc1812]. The modification is small: it must decrement TTL by at least one [@rfc1812], and because TTL is covered by the IP header checksum, the checksum is recomputed at each hop [@rfc791]. When TTL reaches zero the router discards the packet and sends an ICMP Time Exceeded message back to the source, which is the mechanism `traceroute` relies on [@rfc1812]. Source and destination IP survive a plain router untouched; MAC addresses never survive one.
+**NAT.** A NAPT device (home router, cloud NAT gateway) breaks end-to-end addressing on purpose. Outbound, it replaces the private source address and port with its own public address and an assigned port, and reverses this for replies [@rfc3022]. The TCP checksum covers a pseudo-header with the IP addresses [@rfc9293], so the NAT must fix it too [@rfc3022]. Its per-connection state is where idle timeouts and port exhaustion come from; see [NAT](topic:nat).
 
-**NAT.** A NAPT device, such as a home router or a cloud NAT gateway, breaks the "IP addresses are end to end" assumption on purpose. On the way out it replaces the private source address and source port with its own public address and a port it assigns, and applies the reverse translation to replies [@rfc3022]. Since the TCP checksum covers a pseudo-header that includes the IP addresses [@rfc9293], the NAT must fix the TCP checksum as well as the IP one [@rfc3022]. It keeps state per connection to do this [@rfc3022], which is where idle timeouts and port exhaustion come from; see [NAT](topic:nat).
+**L4 load balancer.** It picks a target per connection from transport-level information and forwards without interpreting the traffic [@aws-nlb].
 
-**L4 load balancer.** It selects a target for each connection from transport-level information and passes the traffic on without interpreting it [@aws-nlb]. It cannot route on a URL path because it never parses one.
+**L7 proxy or load balancer.** A reverse proxy acts as the origin server toward the client and forwards requests over separate connections, one per link in a chain [@rfc9110]. An ALB with an HTTPS listener terminates the client's connection and decrypts the request before choosing a target [@aws-alb]. The client's TCP and TLS sessions end at the proxy. See [Forward and reverse proxies](topic:proxies).
 
-**L7 proxy or load balancer.** A reverse proxy acts as the origin server toward the client and forwards requests to other servers over separate connections; a request through a chain of intermediaries crosses one connection per link [@rfc9110]. An ALB with an HTTPS listener terminates the client's connection and decrypts the request before choosing a target [@aws-alb]. Your application therefore sees a TCP connection from the proxy, and the client's TCP and TLS sessions end at the proxy. [Forward and reverse proxies](topic:proxies) and [Load balancing](topic:load-balancing) own the consequences.
-
-The same request observed at three points, with example addresses and an example initial TTL of 64:
+The same request at three points (example addresses, initial TTL 64):
 
 ```
 capture point          src MAC -> dst MAC     src IP:port -> dst IP:port  TTL
@@ -298,25 +272,25 @@ backend, behind an     proxy   -> backend     10.2.0.8:38022              (new
 L7 proxy                                        -> 10.2.0.15:8080         conn)
 ```
 
-Nothing in the third row came from the client. Whatever the backend learns about the client arrives inside the HTTP message, because the proxy put it there.
+The backend learns about the client only from what the proxy put in the HTTP message.
 
 ### Step 6: authenticate and encrypt (TLS)
 
-On the established TCP connection the client sends a ClientHello. It carries, among other things, the server name it wants (SNI) so a server hosting many sites can pick the right certificate [@rfc6066], and the list of application protocols it speaks (ALPN), from which the server picks one inside the handshake with no extra round trip [@rfc7301]. The server replies with ServerHello; in TLS 1.3 every handshake message after ServerHello is encrypted, and the client can send application data right after its own Finished, one round trip after the ClientHello [@rfc8446].
+On the established TCP connection the client sends a ClientHello. It carries the server name wanted (SNI) so a multi-site server can pick the certificate [@rfc6066], and the application protocols offered (ALPN), one of which the server picks with no extra round trip [@rfc7301]. In TLS 1.3 everything after ServerHello is encrypted, and the client can send data right after its Finished, one round trip after the ClientHello [@rfc8446].
 
-Consequence for the path: once TLS is up, switches, routers, NATs and L4 balancers still see L2 to L4 headers, but only an endpoint that terminates TLS sees the HTTP request. See [TLS](topic:tls).
+Once TLS is up, only an endpoint that terminates it sees the HTTP request; everything else still sees L2 to L4. See [TLS](topic:tls).
 
 ### Step 7: the request and the first byte (HTTP)
 
-Inside the TLS session, curl sends `GET /` with the target host in `Host` or `:authority` [@rfc9110]. The server (or the proxy fronting it) sends back a status line and headers: the first response byte. Methods, status codes and headers are in [HTTP semantics](topic:http).
+Inside the TLS session, curl sends `GET /` with the target host in `Host` or `:authority` [@rfc9110]. The server or its proxy answers with a status line and headers: the first byte. See [HTTP semantics](topic:http).
 
-Counting round trips for a cold request: one for DNS (if the resolver has the answer cached), one for TCP, one for TLS 1.3, one for the HTTP exchange.
+Round trips for a cold request: DNS (resolver cache hit), TCP, TLS 1.3, then the HTTP exchange.
 
 ## Practical examples
 
 ### See the stages as timings
 
-`curl -w` prints cumulative timers, all measured from the start of the transfer: `time_namelookup` (name resolved), `time_connect` (TCP connected), `time_appconnect` (TLS handshake done), `time_starttransfer` (first response byte) [@curl-manpage].
+`curl -w` prints cumulative timers from the start of the transfer: `time_namelookup` (name resolved), `time_connect` (TCP connected), `time_appconnect` (TLS handshake done), `time_starttransfer` (first response byte) [@curl-manpage].
 
 ```
 $ curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} \
@@ -324,44 +298,11 @@ tls=%{time_appconnect} ttfb=%{time_starttransfer}\n' https://example.com/
 dns=0.009552 tcp=0.013887 tls=0.023690 ttfb=0.032966
 ```
 
-Output from a run on 2026-11-30. Subtract neighbours to get per-stage cost:
-
-| Stage | Calculation | Time |
-|---|---|---|
-| DNS | 9.6 | 9.6 ms |
-| TCP handshake | 13.9 - 9.6 | 4.3 ms |
-| TLS handshake | 23.7 - 13.9 | 9.8 ms |
-| Request to first byte | 33.0 - 23.7 | 9.3 ms |
-
-Interpreting these numbers is part of [Network troubleshooting method and tools](topic:troubleshooting-method).
-
-### See the stages as events
-
-Trimmed `curl -sv` output from the same machine, with the layer each line belongs to:
-
-```
-* Host example.com:443 was resolved.               <- DNS done
-* IPv4: 104.20.23.154, 172.66.147.243
-*   Trying 104.20.23.154:443...                    <- SYN sent (L3/L4)
-* Connected to example.com (104.20.23.154) port 443   <- TCP up
-* ALPN: curl offers h2,http/1.1                    <- inside ClientHello
-* (304) (OUT), TLS handshake, Client hello (1):
-* (304) (IN), TLS handshake, Server hello (2):
-* (304) (IN), TLS handshake, Certificate (11):
-* (304) (IN), TLS handshake, Finished (20):
-* (304) (OUT), TLS handshake, Finished (20):
-* SSL connection using TLSv1.3 / AEAD-CHACHA20-POLY1305-SHA256 / ...
-* ALPN: server accepted h2                         <- TLS up
-> GET / HTTP/2                                     <- HTTP request
-> Host: example.com
-< HTTP/2 200                                       <- first response byte
-```
-
-The last line that printed is the last layer that worked.
+Output from a run on 2026-11-30. Subtract neighbours to cost each stage: here TCP took about 4 ms (13.9 - 9.6) and TLS about 10 ms. See [Network troubleshooting method and tools](topic:troubleshooting-method). `curl -v` prints one line per stage (resolved, Trying, Connected, TLS handshake, `> GET /`, `< HTTP/2 200`); the last line that printed is the last layer that worked.
 
 ### See the host's own decisions (Linux)
 
-`ip route get` asks the kernel which route it would use for one destination [@man-ip-route]. Output shape, with example addresses:
+`ip route get` asks the kernel which route it would use for one destination [@man-ip-route]. Illustrative shape, example addresses:
 
 ```
 $ ip route get 104.20.23.154
@@ -369,66 +310,60 @@ $ ip route get 104.20.23.154
     cache
 ```
 
-`via 10.0.1.1` is the next hop from step 2. Then check that the next hop resolved at L2:
+`via` is the next hop from step 2. Check it resolved at L2:
 
 ```
 $ ip neigh show 10.0.1.1
 10.0.1.1 dev eth0 lladdr 02:00:5e:10:00:01 REACHABLE
 ```
 
-`REACHABLE` and `STALE` are usable entries; `INCOMPLETE` means resolution has not succeeded yet and `FAILED` means probing gave up [@man-ip-neighbour].
+`REACHABLE` and `STALE` are usable; `INCOMPLETE` means resolution has not yet succeeded, `FAILED` that probing gave up [@man-ip-neighbour].
 
-To watch headers change, capture with `tcpdump -e -n`: `-e` prints the link-level header, so MAC addresses appear next to the IPs and ports [@tcpdump-man]. Capturing the same flow on both sides of a router or NAT shows the rewrites in the table above. Reading captures is in [Packet capture and analysis](topic:packet-analysis).
+To watch headers change, capture with `tcpdump -e -n`: `-e` prints MAC addresses next to the IPs and ports [@tcpdump-man]. Capturing on both sides of a router or NAT shows the rewrites; see [Packet capture and analysis](topic:packet-analysis).
 
 ## Failure modes
 
-Each symptom pins the failure to a layer because of what must already have worked for it to appear.
-
 | Symptom | Failed at | What it proves | Confirm with |
 |---|---|---|---|
-| `curl: (6) Could not resolve host` [@curl-manpage] | DNS | Nothing yet about the path to the server | `dig example.com`, then check the path to the resolver |
-| Neighbour entry `FAILED` or `INCOMPLETE` for the gateway [@man-ip-neighbour] | L2 | Next hop is not answering ARP on this segment | `ip neigh show` |
-| Connect stalls, then `curl: (28)` timeout [@curl-manpage] | L3 or L4, silently | No SYN+ACK and no reset came back: packets dropped somewhere (no route, or a filter) | `ip route get`; capture for unanswered SYNs |
-| `curl: (7) Failed to connect`, immediately, "connection refused" [@curl-manpage] | L4 | The host is reachable at L3: a reset is what TCP sends when a SYN matches no connection [@rfc9293] | Is the process listening on that port and address? |
-| ICMP Time Exceeded, traceroute repeating hops | L3 | TTL ran out in transit [@rfc1812]; ending routing loops is one of the two jobs of TTL [@rfc1122] | `traceroute` |
+| `curl: (6) Could not resolve host` [@curl-manpage] | DNS | Nothing about the server path | `dig`; path to the resolver |
+| Neighbour entry `FAILED` or `INCOMPLETE` for the gateway [@man-ip-neighbour] | L2 | Next hop not answering ARP | `ip neigh show` |
+| Connect stalls, then `curl: (28)` timeout [@curl-manpage] | L3 or L4, silently | No SYN+ACK, no reset: dropped (no route, or a filter) | `ip route get`; capture unanswered SYNs |
+| `curl: (7) Failed to connect`, immediately, "connection refused" [@curl-manpage] | L4 | Host reachable at L3: TCP resets a SYN that matches no connection [@rfc9293] | Is a process listening on that port and address? |
+| ICMP Time Exceeded, traceroute repeating hops | L3 | TTL ran out in transit [@rfc1812]; ending routing loops is a job of TTL [@rfc1122] | `traceroute` |
 | `curl: (35) SSL connect error` [@curl-manpage] | TLS | DNS, routing and TCP all worked | `curl -v`, see [TLS](topic:tls) |
-| HTTP 502 or 504 | Behind the proxy | Client-to-proxy is healthy at every layer; the status is generated by a gateway that got an invalid or no timely response from its upstream [@rfc9110] | Proxy logs and target health, see [Forward and reverse proxies](topic:proxies) |
+| HTTP 502 or 504 | Behind the proxy | Client-to-proxy is healthy; a gateway got an invalid or no timely upstream response [@rfc9110] | Proxy logs, target health ([proxies](topic:proxies)) |
 
-Two cautions. A reset or refusal can come from a middlebox instead of the destination host, so "refused" proves that something at L4 answered, not which box. And a timeout only says no answer arrived; the outbound packet or the reply may be the one that was lost.
+Cautions: a refusal can come from a middlebox, so it proves something at L4 answered, not which box; a timeout does not say whether the request or the reply was lost.
 
 ## Trade-offs
 
-**L4 or L7 at the front door.** An L7 balancer can route on host and path because it terminates the connection and reads the request [@aws-alb], but it then owns certificates, becomes a second TCP/TLS endpoint with its own timeouts, and hides the client's address from the backend at L3. An L4 balancer does none of that and cannot make any decision that needs HTTP [@aws-nlb]. The decision is covered in [Load balancing](topic:load-balancing).
+**L4 or L7 at the front door.** An L7 balancer can route on host and path because it terminates the connection and reads the request [@aws-alb], but it owns certificates, adds a second TCP/TLS endpoint with its own timeouts, and hides the client address at L3. An L4 balancer does none of that and cannot decide on anything in HTTP [@aws-nlb]. See [Load balancing](topic:load-balancing).
 
-**Where TLS ends.** Every hop that terminates TLS can read and modify requests, which is what makes caching, routing and WAF rules possible, and is also exactly the set of hops you must trust. Passing TLS through gives up those features and that exposure together.
+**Where TLS ends.** Every hop that terminates TLS can read and modify requests, which enables caching, routing and WAF rules and is also the set of hops you must trust. Passthrough gives up both.
 
-**Top-down or bottom-up debugging.** Starting at the application (`curl -v`) is fast and usually enough, because the first stage that fails names the layer. Starting at the bottom (link, ARP, route) is slower but necessary when the top-down view is ambiguous, for example when a timeout could be DNS transport, routing or a filter.
+**Top-down or bottom-up debugging.** `curl -v` first is fast; go bottom-up (link, ARP, route) when a timeout is ambiguous between DNS transport, routing and a filter.
 
-**How literally to take the model.** The layers are a vocabulary, not an enforcement mechanism. NAT is nominally an IP-layer function yet rewrites TCP ports [@rfc3022]; an L7 proxy replaces every layer below it. Use the numbers to say what a device inspects, and check the device's documentation for what it changes.
+**How literally to take the model.** The layers are a vocabulary, not an enforcement mechanism. NAT is nominally IP-layer yet rewrites TCP ports [@rfc3022]. Use the numbers for what a device inspects; check its documentation for what it changes.
 
 ## Troubleshooting
 
-A procedure for "my client cannot reach the service".
-
-1. **Run `curl -v --connect-timeout 5 https://host/`** and note the last stage that completed. `--connect-timeout` bounds the connection phase so a silent drop fails fast [@curl-manpage]. The exit code alone often answers the question: 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 (handshake) or 60 (certificate verification) is TLS [@curl-manpage].
-2. **Failed before "Trying ..."**: it is DNS. Query the name with `dig`. If the resolver itself is unreachable, treat that as a path problem to the resolver's IP and continue at step 4.
-3. **"Trying ..." then nothing**: SYNs are not being answered. Go to step 4. **Immediate refusal**: the path works; check the listener, its port and its bind address on the target.
-4. **Check the host's own view.** `ip route get <ip>` for the chosen next hop and source address [@man-ip-route]; `ip neigh show <next-hop>` for L2 resolution [@man-ip-neighbour]. A wrong source address or missing route here is a local problem.
-5. **Local view is fine, still no SYN+ACK**: something on the path drops the packet or the reply. Enumerate the devices from step 5 of the trace (firewall rules, route tables on both sides, NAT) and test from a second vantage point, such as a host in the same subnet as the target. If it works from there, the fault is between the two vantage points.
-6. **TCP connects, TLS fails**: read the TLS lines of `curl -v` and compare the name you asked for with the certificate; continue in [TLS](topic:tls).
-7. **You get an HTTP status**: the network delivered the request to something. Identify which hop generated the response (proxy or application) before reading application logs. A 502 or 504 is the proxy reporting on its upstream [@rfc9110].
-
-Each stage depends on all earlier ones, so every stage that succeeded removes whole classes of cause.
+1. **Run `curl -v --connect-timeout 5 https://host/`**; note the last stage that completed. `--connect-timeout` bounds the connection phase [@curl-manpage]. Exit codes: 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 (handshake) or 60 (certificate verification) is TLS [@curl-manpage].
+2. **Failed before "Trying ..."**: DNS. Query with `dig`; if the resolver is unreachable, treat it as a path problem and continue at step 4.
+3. **"Trying ..." then nothing**: SYNs unanswered, go to step 4. **Immediate refusal**: the path works; check the listener's port and bind address.
+4. **Host's own view.** `ip route get <ip>` for next hop and source address [@man-ip-route]; `ip neigh show <next-hop>` for L2 [@man-ip-neighbour].
+5. **Local view fine, still no SYN+ACK**: something on the path drops the packet or reply (firewall rules, route tables on both sides, NAT). Test from a second vantage point in the target's subnet; if it works there, the fault is between the two.
+6. **TCP connects, TLS fails**: compare the requested name with the certificate; continue in [TLS](topic:tls).
+7. **You get an HTTP status**: identify which hop generated it (proxy or application) before reading application logs; 502 or 504 is a proxy reporting on its upstream [@rfc9110].
 
 ## Related topics
 
-- [IP addressing and subnetting](topic:ip-addressing): the mask comparison behind the local-or-remote decision.
-- [Ethernet, ARP and switching](topic:ethernet-arp): step 3 and switch behaviour in full.
-- [IP routing and forwarding](topic:ip-routing): how routers choose the next hop; longest-prefix match.
-- [NAT](topic:nat): the per-connection state behind the address and port rewrite.
+- [IP addressing and subnetting](topic:ip-addressing): the local-or-remote mask comparison.
+- [Ethernet, ARP and switching](topic:ethernet-arp): step 3 and switches.
+- [IP routing and forwarding](topic:ip-routing): next-hop choice.
+- [NAT](topic:nat): the per-connection rewrite state.
 - [DNS resolution](topic:dns), [UDP](topic:udp), [TCP](topic:tcp), [TLS](topic:tls), [HTTP semantics](topic:http): steps 1, 4, 6 and 7 in full.
-- [Forward and reverse proxies](topic:proxies): what termination changes and how 502, 503 and 504 map to hops.
-- [ICMP, MTU and fragmentation](topic:icmp-mtu): packet size limits and what `ping` and `traceroute` measure.
-- [Network troubleshooting method and tools](topic:troubleshooting-method): the full version of the procedure above.
+- [Forward and reverse proxies](topic:proxies): what termination changes; 502, 503, 504.
+- [ICMP, MTU and fragmentation](topic:icmp-mtu): size limits, `ping`, `traceroute`.
+- [Network troubleshooting method and tools](topic:troubleshooting-method): the full procedure.
 
-Defer: the OSI session and presentation layers as separate concepts, which correspond to nothing you operate; and the kernel-level path of a packet, covered in [The Linux network stack](topic:linux-network-stack).
+Defer: OSI session and presentation layers, and the kernel-level packet path ([The Linux network stack](topic:linux-network-stack)).
