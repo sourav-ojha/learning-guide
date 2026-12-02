@@ -35,6 +35,7 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
+      pull-requests: read
     steps:
       - name: Validate input
         env:
@@ -42,11 +43,29 @@ jobs:
         run: |
           [[ "$PR" =~ ^[0-9]{1,7}$ ]] || { echo "::error::pr must be a number"; exit 1; }
 
+      # The working tree is the trusted default branch (prompt, rules, any .claude/ or CLAUDE.md the agent loads).
+      # The pull request's files are checked out into pr/ and are only read: data, never configuration.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Check the pull request is from this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ inputs.pr }}
+        run: |
+          set -euo pipefail
+          head=$(gh api "repos/$GH_REPO/pulls/$PR" -q '.head.repo.full_name')
+          [[ "$head" == "$GH_REPO" ]] || { echo "::error::pull request head is $head, not this repository; refusing to review a fork"; exit 1; }
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
           ref: refs/pull/${{ inputs.pr }}/head
+          path: pr
 
       - name: Changed files and prompt
         id: prompt
@@ -54,9 +73,8 @@ jobs:
           PR: ${{ inputs.pr }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin main
           mkdir -p research/out
-          git diff --name-only --no-renames origin/main...HEAD -- domains research/reports > research/out/changed-files.txt
+          git -C pr diff --name-only --no-renames origin/main...HEAD -- domains research/reports > research/out/changed-files.txt
           cat research/out/changed-files.txt
           if ! grep -q '^domains/' research/out/changed-files.txt; then
             echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice::no content documents changed; nothing to review"; exit 0
@@ -139,6 +157,8 @@ jobs:
             tail -n +2 review/review.md | head -c 60000
           } > comment.md
           # Replace the previous automated review comment instead of stacking them.
-          old=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate -q '.[] | select(.body | startswith("<!-- automated-review -->")) | .id' | tail -n 1 || true)
-          if [[ -n "$old" ]]; then gh api -X PATCH "repos/$GH_REPO/issues/comments/$old" -F body=@comment.md >/dev/null
-          else gh pr comment "$PR" --body-file comment.md; fi
+          # Only comments written by this workflow's own bot count; anyone else's comment with the marker is ignored.
+          old=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate -q '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- automated-review -->"))) | .id' | tail -n 1 || true)
+          if [[ -z "$old" ]] || ! gh api -X PATCH "repos/$GH_REPO/issues/comments/$old" -F body=@comment.md >/dev/null; then
+            gh pr comment "$PR" --body-file comment.md
+          fi
