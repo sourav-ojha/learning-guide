@@ -1,18 +1,12 @@
 # Independent review of a research pull request: a second agent re-checks the claims against the cited
 # sources and posts the result as a comment. It never edits the pull request and never approves or merges.
 #
-# Security model (same shape as research-run):
+# Security model (same shape as research.yml):
 #   review job  - LLM with web access, read-only repository token. Only research/out/review.md is writable.
 #   comment job - no LLM, no checkout of the PR. Posts the artifact as a pull request comment.
 name: Review pull request
 
 on:
-  workflow_call:
-    inputs:
-      pr:
-        description: Pull request number
-        required: true
-        type: string
   workflow_dispatch:
     inputs:
       pr:

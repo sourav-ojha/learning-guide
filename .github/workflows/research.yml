@@ -1,4 +1,7 @@
-# Reusable research pipeline. Called by research-daily, curriculum-review and initial-setup.
+# Research pipeline: daily research, weekly curriculum review, and one-time domain setup.
+#
+# One top-level workflow on purpose: jobs in a workflow called with `uses:` cannot read environment
+# secrets, so the token (environment `research`, deployable from main only) must be read here.
 #
 # Security model:
 #   research job  - runs the LLM with web access. Read-only repository token, no ability to push.
@@ -6,32 +9,51 @@
 #                   repository code is executed afterwards. Its only output is a patch artifact.
 #   propose job   - no LLM. Checks the patch against a path allowlist BEFORE applying it, validates
 #                   the result, and opens or updates one pull request. Nothing is merged automatically.
-name: Research run
+#   review job    - starts review-pr.yml (independent claim check) for the opened pull request.
+name: Research
 
 on:
-  workflow_call:
+  schedule:
+    # Daily research, 02:30 UTC.
+    - cron: "30 2 * * *"
+    # Backstop: GitHub may delay or drop scheduled runs. If the 02:30 run happened, its pull request is
+    # still open and the gate skips this one; if it did not, this one does the work.
+    - cron: "30 8 * * *"
+    # Weekly curriculum review, Sundays 03:30 UTC. (Keep in sync with RUN_MODE below.)
+    - cron: "30 3 * * 0"
+  workflow_dispatch:
     inputs:
       mode:
-        description: daily | weekly | init
+        description: daily (one unit of research) | weekly (curriculum review) | init (first material for a scaffolded domain)
+        type: choice
+        options: [daily, weekly, init]
+        default: daily
         required: true
-        type: string
       domain:
+        description: Domain id from domains/registry.yaml
+        default: networking
         required: true
-        type: string
       focus:
-        required: false
-        type: string
+        description: Optional topic id or short hint (letters, digits, spaces, - , . /)
         default: none
-      skip_if_open_pr:
-        description: Do not run when the pull request of a previous run is still open
         required: false
+      skip_if_open_pr:
+        description: Skip when the previous research pull request is still open
         type: boolean
         default: true
 
 permissions: {}
 
+concurrency:
+  group: research-${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}
+  cancel-in-progress: false
+
 env:
-  BRANCH: research/${{ inputs.mode }}-${{ inputs.domain }}
+  RUN_MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}
+  RUN_DOMAIN: ${{ inputs.domain || vars.RESEARCH_DOMAIN || 'networking' }}
+  RUN_FOCUS: ${{ inputs.focus || 'none' }}
+  RUN_SKIP_IF_OPEN: ${{ github.event_name == 'schedule' || inputs.skip_if_open_pr }}
+  BRANCH: research/${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}-${{ inputs.domain || vars.RESEARCH_DOMAIN || 'networking' }}
 
 jobs:
   gate:
@@ -50,9 +72,9 @@ jobs:
       - id: decide
         env:
           GH_TOKEN: ${{ github.token }}
-          MODE: ${{ inputs.mode }}
-          DOMAIN: ${{ inputs.domain }}
-          SKIP_IF_OPEN: ${{ inputs.skip_if_open_pr }}
+          MODE: ${{ env.RUN_MODE }}
+          DOMAIN: ${{ env.RUN_DOMAIN }}
+          SKIP_IF_OPEN: ${{ env.RUN_SKIP_IF_OPEN }}
           ENABLED: ${{ vars.RESEARCH_ENABLED }}
           EVENT: ${{ github.event_name }}
         run: |
@@ -98,27 +120,27 @@ jobs:
 
       - name: Select research candidates
         env:
-          DOMAIN: ${{ inputs.domain }}
+          DOMAIN: ${{ env.RUN_DOMAIN }}
         run: node scripts/research/select-candidates.mjs --domain "$DOMAIN" --limit 10 --out research/out/candidates.json
 
       - name: Discover new sources
-        if: inputs.mode == 'daily'
+        if: env.RUN_MODE == 'daily'
         continue-on-error: true
         env:
-          DOMAIN: ${{ inputs.domain }}
+          DOMAIN: ${{ env.RUN_DOMAIN }}
         run: node scripts/research/fetch-sources.mjs --domain "$DOMAIN" --out research/out/new-items.json
 
       - name: Check reference URLs
-        if: inputs.mode == 'weekly'
+        if: env.RUN_MODE == 'weekly'
         continue-on-error: true
         run: node scripts/check-references.mjs --out research/out/references.json
 
       - name: Render prompt
         id: prompt
         env:
-          MODE: ${{ inputs.mode }}
-          DOMAIN: ${{ inputs.domain }}
-          FOCUS: ${{ inputs.focus }}
+          MODE: ${{ env.RUN_MODE }}
+          DOMAIN: ${{ env.RUN_DOMAIN }}
+          FOCUS: ${{ env.RUN_FOCUS }}
         run: |
           set -euo pipefail
           # The focus string is operator input; keep it to a harmless character set.
@@ -229,19 +251,27 @@ jobs:
         with:
           branch: ${{ env.BRANCH }}
           delete-branch: true
-          commit-message: "research(${{ inputs.domain }}): ${{ inputs.mode }} run"
-          title: "Research (${{ inputs.mode }}): ${{ inputs.domain }}"
+          commit-message: "research(${{ env.RUN_DOMAIN }}): ${{ env.RUN_MODE }} run"
+          title: "Research (${{ env.RUN_MODE }}): ${{ env.RUN_DOMAIN }}"
           body-path: ${{ steps.report.outputs.path }}
           labels: research
           draft: false
 
   # Second, independent agent: re-checks the claims against the cited sources and comments on the PR.
+  # Started as its own workflow run (workflow_dispatch) so that it can read the environment secret.
   review:
     needs: propose
     if: needs.propose.outputs.pr != ''
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
-      pull-requests: write
-    uses: ./.github/workflows/review-pr.yml
-    with:
-      pr: ${{ needs.propose.outputs.pr }}
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.propose.outputs.pr }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]{1,7}$ ]] || { echo "::error::bad pr number"; exit 1; }
+          gh workflow run review-pr.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR"

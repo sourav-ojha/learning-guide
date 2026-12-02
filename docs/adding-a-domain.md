@@ -16,7 +16,7 @@ Nothing in the validator, the research scripts or the frontend is specific to Ne
 
 4. **Build the baseline curriculum.** Either:
    - by hand or in a Claude Code session, following `research/prompts/init.md`; or
-   - commit steps 1 to 3 to `main`, then run the **Initial domain setup** workflow with the domain id. It opens a pull request with the curriculum and at most three foundation topics.
+   - commit steps 1 to 3 to `main`, then run the **Research** workflow with `mode` = `init` and the domain id. It opens a pull request with the curriculum and at most three foundation topics.
 
    Baseline topics do not need `justification`; topics added later do.
 
