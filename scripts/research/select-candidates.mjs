@@ -86,7 +86,9 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
         kind: 'improve',
         topic: t.id,
         title: t.title,
-        score: base * 0.6 + Math.min(problems.length, 5) * 4,
+        // Structural 80/20 problems (over budget, no "The 80/20" section) are worth fixing ahead of new topics:
+        // a tight guide that exists beats a long one that is slow to learn from.
+        score: base * 0.6 + Math.min(problems.length, 5) * 4 + (problems.some((p) => /word budget|recommended section/.test(p)) ? 25 : 0),
         blockedBy: [],
         reasons: problems,
         expected: [],

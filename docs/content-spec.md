@@ -14,7 +14,7 @@ A full-stack engineer with about five years of production experience (Node.js, R
 4. **Original synthesis.** Explain in your own words. Quote at most one short sentence per source. Do not mirror a source's structure.
 5. **Density.** No introductions that restate the title, no "in today's world", no summary that repeats the body. A sentence that could be deleted without losing information is deleted. Prefer a concrete example, command, table or small ASCII diagram to a paragraph of description.
 6. **Practical framing.** For each mechanism: how it works, why it exists, where you meet it, how it fails, how you would notice, what decision it influences.
-7. **80/20.** Lead with what is needed to reason about production behaviour. Mark what can be deferred. Depth that most readers will not need belongs in a deep dive, not in the guide.
+7. **80/20.** Lead with what is needed to reason about production behaviour; the guide opens with an explicit `## The 80/20` section and names what can be deferred. Depth that most readers will not need belongs in a deep dive, not in the guide. Budgets are deliberately tight (notes 700, guide 2200 words): learning speed beats completeness. Cut by deleting what a working engineer already knows or can look up, never by deleting evidence or failure modes.
 8. **Command output is real or labelled.** Output you captured in this piece of work may be shown as real. Output you could not capture (no shell, wrong operating system) must be labelled illustrative, show only the shape the tool's documentation supports, and use obviously example values. Never present invented output as a capture.
 9. **Defaults drift.** When stating an implementation default (a kernel sysctl, a browser limit, a cloud quota), name the implementation and cite it. Do not present one implementation's default as the protocol's behaviour.
 10. **Non-destructive edits.** When improving an existing document, change what needs changing. Do not rewrite sections whose content is already correct, and never change topic ids, reference ids that are still cited, or file names.
@@ -96,7 +96,7 @@ Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `
 
 Required H2 sections must appear with exactly these headings, in this order. Extra H2 sections are allowed between them when they earn their place.
 
-### Quick notes (`notes.md`), budget 900 words
+### Quick notes (`notes.md`), budget 700 words
 
 For rapid understanding and later revision. Bullets and tables, not prose.
 
@@ -109,11 +109,12 @@ For rapid understanding and later revision. Bullets and tables, not prose.
 | `## Practical implications` | What this changes about how you build, configure or debug |
 | `## Terminology` | Term and one-line definition; link glossary entries where they exist |
 
-### Learning guide (`guide.md`), budget 3200 words
+### Learning guide (`guide.md`), budget 2200 words
 
 | Section | Content |
 |---|---|
 | `## Why it matters` | What the thing is and the production problems it explains. Short. |
+| `## The 80/20` | Recommended (warning when missing). Place it right after "Why it matters". The 3 to 6 ideas that explain most production behaviour, each in one or two sentences, then a `Defer:` line naming what can wait. A reader who stops here should still reason correctly about the common cases. |
 | `## How it works` | The mechanisms, in the order a request or packet meets them. Use H3 subsections. |
 | `## Practical examples` | Real commands with real output shape, configurations, worked calculations |
 | `## Failure modes` | Symptom, cause, how to confirm |

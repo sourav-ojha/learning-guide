@@ -40,7 +40,7 @@ scripts/            validator, content loader, research scripts, domain scaffold
 research/           rules, prompts, source registry, state, reports
 site/               Astro frontend (static)
 tests/              unit tests
-.github/workflows/  validate, daily research, weekly review, initial setup, deploy
+.github/workflows/  validate, daily research, weekly review, initial setup, PR source review, deploy
 docs/               specification and operating documentation
 ```
 
