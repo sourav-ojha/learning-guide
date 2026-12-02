@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
 import {
-  ROOT, REQUIRED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
+  ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
 } from './content.mjs';
 
@@ -160,6 +160,7 @@ export function validateDomains(domains, { registry } = {}) {
         else if (idx < cursor) err(dw, `section "## ${required}" is out of order`);
         else cursor = idx;
       }
+      for (const rec of RECOMMENDED_SECTIONS[type] ?? []) if (!headings.includes(rec)) warn(dw, `missing recommended section "## ${rec}" (the few things to learn first, and what to defer)`);
       const dupes = headings.filter((h, i) => headings.indexOf(h) !== i);
       for (const h of new Set(dupes)) err(dw, `duplicate section "## ${h}"`);
       for (const s of sections) {

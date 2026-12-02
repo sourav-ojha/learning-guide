@@ -22,4 +22,10 @@ Task:
 5. Write the report to `research/reports/{{DATE}}-{{DOMAIN}}-daily.md` using `research/report-template.md`.
 6. Run `npm run validate` and fix what it reports about your files.
 
+When the chosen work is an **improve** candidate for the 80/20 structure (missing `## The 80/20`, or over the word budget), make a non-destructive edit of that one topic: add the section after "Why it matters", built only from claims the document already makes and cites; then tighten by deleting repetition, definitions a working engineer already knows, and detail that belongs in a deep dive. Do not remove citations that are still cited, failure modes or troubleshooting steps. Do not introduce new claims in this kind of run unless you open the source. Update `updated` only if the content changed.
+
+Items in `new-items.json` marked `retry` were shown in an earlier run and not acted on. Act on one if it now outranks your task, otherwise leave it; they are dropped after a few offers.
+
+An independent review agent will check your claims against the cited sources after the pull request opens. Write for that: every claim traceable to a section you read.
+
 Do not commit, push, or modify any file outside the paths listed in RULES.md section 7. If nothing is worth changing today, write only the report.

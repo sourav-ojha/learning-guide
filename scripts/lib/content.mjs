@@ -43,7 +43,11 @@ export const CITED_SECTIONS = {
   'deep-dive': [],
   'case-study': ['What happened', 'Root cause', 'Decision rationale', 'Resolution'],
 };
-export const WORD_BUDGET = { notes: 900, guide: 3200, 'deep-dive': 3500, 'case-study': 1800 };
+// Budgets follow the 80/20 rule: a guide is what you need to reason about production, not everything known.
+export const WORD_BUDGET = { notes: 700, guide: 2200, 'deep-dive': 3500, 'case-study': 1800 };
+// Sections every document of the type should have, reported as a warning (and picked up as an "improve"
+// candidate by the research selector) rather than an error, so older documents stay valid while they are backfilled.
+export const RECOMMENDED_SECTIONS = { notes: [], guide: ['The 80/20'], 'deep-dive': [], 'case-study': [] };
 
 export function readYaml(file) {
   try {

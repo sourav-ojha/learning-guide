@@ -29,7 +29,7 @@ Give Claude Code `docs/authoring-brief.md` and the topic id. It writes `notes.md
 
 `draft` means the text was written from cited sources and passed structural validation. To promote a topic:
 
-1. Read it against its references. The research report lists the statements most worth checking.
+1. Read the automated source review first: every research pull request gets a comment from an independent agent that re-checks claims against the cited sources (see Workflows). Then read the draft against its references; the research report lists the statements most worth checking. The review is a reading aid, not an approval, and it can be wrong.
 2. In `curriculum.yaml` set `status: reviewed` and add `review: { by: <you>, date: <YYYY-MM-DD> }`.
 3. `published` is the next step, when the expected material is complete.
 
@@ -62,7 +62,8 @@ No other secrets are used. `GITHUB_TOKEN` is the built-in token with per-job per
 | `research-daily.yml` | 02:30 UTC daily, manual (`domain`, `focus`, `skip_if_open_pr`) | One unit of research, proposed as a pull request |
 | `curriculum-review.yml` | Sundays 03:30 UTC, manual | Review report plus small corrections, proposed as a pull request |
 | `initial-setup.yml` | manual (`domain`) | Baseline curriculum and first topics for a scaffolded domain |
-| `research-run.yml` | called by the three above | gate → research (LLM, read-only) → propose (no LLM, opens the pull request) |
+| `research-run.yml` | called by the three above | gate → research (LLM, read-only) → propose (no LLM, opens the pull request) → review |
+| `review-pr.yml` | called by `research-run.yml` after a pull request opens; manual (`pr`) to re-review | Independent agent re-checks claims against cited sources (read-only, web access) and posts one comment with a verdict (`pass`, `needs-changes`, `do-not-merge`) and a claim table. A second job without an LLM posts it. It never edits, approves or merges. |
 | `deploy.yml` | push to `main` touching content or site, manual | Build and publish to GitHub Pages |
 
 Change the schedules by editing the `cron` lines. GitHub does not allow a cron expression to come from a variable; `RESEARCH_ENABLED` is the switch that does not need a commit.
@@ -73,6 +74,9 @@ Behaviour worth knowing:
 - A run that fails validation fails the workflow and opens nothing.
 - A run with no changes ends successfully with a notice.
 - Pull requests opened with `GITHUB_TOKEN` do not trigger other workflows, so `validate.yml` does not run on research pull requests by itself. The same validation has already run inside the research workflow before the pull request is opened. To get the check on the pull request too, close and reopen it, or switch the `create-pull-request` step to a fine-grained personal access token or GitHub App token.
+- Deferred feed leads are not lost: items shown to the agent stay in a `pending` backlog in `research/state/<domain>-seen.json` and are offered again up to three times, until a document cites their URL.
+- 80/20: guides have a 2,200-word budget, notes 700, and guides should open with `## The 80/20`. Existing documents that miss this show as validator warnings and are picked up by the selector as `improve` candidates ahead of new topics (a score boost), one per run, until they conform.
+- `REVIEW_MODEL` (repository variable) sets the reviewer's model; it defaults to `RESEARCH_MODEL`, then `claude-sonnet-5-5`. A different or stronger model gives a more independent check.
 - GitHub disables scheduled workflows in public repositories after 60 days without repository activity.
 
 ## Cost
@@ -128,4 +132,5 @@ Not verified: any execution on GitHub (workflows, token, pull request creation, 
 - The site has no dark/light toggle; it follows the system setting.
 - "Recently updated" uses the `updated` date in frontmatter, not Git history.
 - Scheduled research covers one domain per workflow.
-- The validator cannot judge whether a cited source actually supports a sentence.
+- The validator cannot judge whether a cited source actually supports a sentence; the review agent attempts it, but the web fetch tool may return summaries rather than exact text, so unverifiable results are expected and the human review stays necessary.
+- `review-pr.yml` has been linted with `actionlint` and unit-tested only in its parts; it has not run on GitHub yet.

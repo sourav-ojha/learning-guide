@@ -187,3 +187,10 @@ test('parsing helpers', () => {
   ]);
   assert.deepEqual(extractSections('## A\ntext\n```\n## not a heading\n```\n## B\n').map((s) => s.heading), ['A', 'B']);
 });
+
+test('documents: a guide without "The 80/20" is a warning, not an error', () => {
+  const t = [topic('a', { status: 'draft' })];
+  const r = run(domain(t, [doc('a', 'notes'), doc('a', 'guide')]));
+  assert.deepEqual(r.errors, []);
+  assert.ok(has(r.warnings, /missing recommended section "## The 80\/20"/));
+});

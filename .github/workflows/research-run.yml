@@ -189,6 +189,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      pr: ${{ steps.cpr.outputs.pull-request-number }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -223,7 +225,8 @@ jobs:
           if [[ -z "$report" ]]; then echo "::error::run produced no research report"; exit 1; fi
           echo "path=$report" >> "$GITHUB_OUTPUT"
 
-      - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
+      - id: cpr
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
         with:
           branch: ${{ env.BRANCH }}
           delete-branch: true
@@ -232,3 +235,16 @@ jobs:
           body-path: ${{ steps.report.outputs.path }}
           labels: research
           draft: false
+
+  # Second, independent agent: re-checks the claims against the cited sources and comments on the PR.
+  review:
+    needs: propose
+    if: needs.propose.outputs.pr != ''
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: ./.github/workflows/review-pr.yml
+    with:
+      pr: ${{ needs.propose.outputs.pr }}
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
