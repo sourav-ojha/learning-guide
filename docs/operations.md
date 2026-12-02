@@ -59,14 +59,11 @@ No other secrets are used. `GITHUB_TOKEN` is the built-in token with per-job per
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `validate.yml` | pull request, push to `main`, manual | Validation (with transition checks on pull requests; automation rules for `research/*` branches), tests, site build |
-| `research-daily.yml` | 02:30 UTC daily, manual (`domain`, `focus`, `skip_if_open_pr`) | One unit of research, proposed as a pull request |
-| `curriculum-review.yml` | Sundays 03:30 UTC, manual | Review report plus small corrections, proposed as a pull request |
-| `initial-setup.yml` | manual (`domain`) | Baseline curriculum and first topics for a scaffolded domain |
-| `research-run.yml` | called by the three above | gate → research (LLM, read-only) → propose (no LLM, opens the pull request) → review |
-| `review-pr.yml` | called by `research-run.yml` after a pull request opens; manual (`pr`) to re-review | Independent agent re-checks claims against cited sources (read-only, web access) and posts one comment with a verdict (`pass`, `needs-changes`, `do-not-merge`) and a claim table. A second job without an LLM posts it. It never edits, approves or merges. |
+| `research.yml` | 02:30 and 08:30 UTC daily (backstop), Sundays 03:30 UTC, manual (`mode`: daily, weekly, init; `domain`, `focus`, `skip_if_open_pr`) | One workflow for all three modes: daily research, weekly curriculum review, one-time domain setup. gate → research (LLM, read-only) → propose (no LLM, opens the pull request) → review (starts `review-pr.yml`) |
+| `review-pr.yml` | started by `research.yml` after a pull request opens; manual (`pr`) to re-review | Independent agent re-checks claims against cited sources (read-only, web access) and posts one comment with a verdict (`pass`, `needs-changes`, `do-not-merge`) and a claim table. A second job without an LLM posts it. It never edits, approves or merges. |
 | `deploy.yml` | push to `main` touching content or site, manual | Build and publish to GitHub Pages |
 
-Change the schedules by editing the `cron` lines. GitHub does not allow a cron expression to come from a variable; `RESEARCH_ENABLED` is the switch that does not need a commit.
+Change the schedules by editing the `cron` lines. The weekly slot is identified by its cron string, so if you edit it, edit the matching comparison in the `env` block too. GitHub does not allow a cron expression to come from a variable; `RESEARCH_ENABLED` is the switch that does not need a commit.
 
 Behaviour worth knowing:
 
@@ -87,7 +84,7 @@ Behaviour worth knowing:
 | Research runs | Covered by the Claude subscription; they consume the same usage limits as interactive Claude Code |
 | Search, hosting, storage | None beyond GitHub |
 
-If you prefer API billing, replace `claude_code_oauth_token` with `anthropic_api_key` in `research-run.yml` and add the secret. This is not configured. For scale: the agents that wrote the initial topics in a Claude Code session used roughly 150k to 200k tokens per topic, including reading sources. Anthropic's published API prices on 2026-11-30 were $2 per million input tokens and $10 per million output tokens for Sonnet 5.5, and $10 per 1,000 web searches, which puts one such run in the range of tens of cents to about a dollar. Treat that as an order of magnitude, not a quote; check current pricing before switching.
+If you prefer API billing, replace `claude_code_oauth_token` with `anthropic_api_key` in `research.yml` and add the secret. This is not configured. For scale: the agents that wrote the initial topics in a Claude Code session used roughly 150k to 200k tokens per topic, including reading sources. Anthropic's published API prices on 2026-11-30 were $2 per million input tokens and $10 per million output tokens for Sonnet 5.5, and $10 per 1,000 web searches, which puts one such run in the range of tens of cents to about a dollar. Treat that as an order of magnitude, not a quote; check current pricing before switching.
 
 Subscription caveats, stated plainly:
 
@@ -133,4 +130,4 @@ Not verified: any execution on GitHub (workflows, token, pull request creation, 
 - "Recently updated" uses the `updated` date in frontmatter, not Git history.
 - Scheduled research covers one domain per workflow.
 - The validator cannot judge whether a cited source actually supports a sentence; the review agent attempts it, but the web fetch tool may return summaries rather than exact text, so unverifiable results are expected and the human review stays necessary.
-- `review-pr.yml` has been linted with `actionlint` and unit-tested only in its parts; it has not run on GitHub yet.
+- The environment secret is only readable from a top-level workflow: jobs in a workflow called with `uses:` get an empty value. That is why research is one workflow and the review is started as a separate run.

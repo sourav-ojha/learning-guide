@@ -37,7 +37,7 @@ The repository is public, runs an AI agent in GitHub Actions with a subscription
 |---|---|
 | Ruleset on `main` | PR required, 0 approvals, conversation resolution, status check `validate`, no force push, no deletion, squash only, no bypass |
 | Environment `research` | deployment branches: `main` only; secret `CLAUDE_CODE_OAUTH_TOKEN` |
-| Actions allowlist | GitHub-owned, `peter-evans/*`, `anthropics/*`; `sha_pinning_required: true` |
+| Actions allowlist | GitHub-owned, `peter-evans/*`, `anthropics/*`, and `oven-sh/setup-bun` at one exact SHA (used inside `claude-code-action`; re-pin when that action's SHA changes); `sha_pinning_required: true` |
 | Fork PR workflow approval | all external contributors |
 | Merge methods | squash only; auto-merge off; delete branch on merge on |
 | Code security | secret scanning with push protection, Dependabot alerts and security updates, CodeQL default setup, private vulnerability reporting |
@@ -59,3 +59,7 @@ The repository is public, runs an AI agent in GitHub Actions with a subscription
 | Bot-created pull requests | Switch to an App token so `validate` runs reliably (see operating notes). |
 | Secret-scanning validity checks and non-provider patterns | The API accepted the request but both stayed `disabled`; they may need a setting in the web UI (Settings → Advanced Security) or are not available for this account. |
 | Rotation and alerts | Rotate the OAuth token before it expires (about a year); alert when research silently stops. |
+
+## Environment secret and reusable workflows
+
+The token lives in environment `research`. Jobs in a workflow called with `uses:` receive an empty value for environment secrets (observed 2026-12-02), so the research pipeline is a single top-level workflow, `research.yml`, and the review is started as its own run by `gh workflow run review-pr.yml`. Do not reintroduce a reusable workflow for jobs that need the token.

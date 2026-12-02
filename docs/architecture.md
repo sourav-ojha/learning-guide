@@ -18,7 +18,7 @@
  tests/                   research/prompts/*          Pagefind search index
         │                        │                         │
         └──────────── .github/workflows ───────────────────┘
-          validate · research-daily · curriculum-review · initial-setup · deploy
+          validate · research · review-pr · deploy
 ```
 
 Boundaries:
