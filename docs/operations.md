@@ -38,7 +38,7 @@ The validator rejects `reviewed` without a review record and rejects automation 
 ## GitHub setup (one time)
 
 1. Push the repository. `main` must exist before scheduled workflows run.
-2. **Secret** `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token` locally (Pro or Max subscription) and store the output under Settings → Secrets and variables → Actions. The token is valid for about a year and is tied to your account.
+2. **Secret** `CLAUDE_CODE_OAUTH_TOKEN`: run `claude setup-token` locally (Pro or Max subscription) and store the output as a secret of the **environment `research`** (Settings → Environments → research; deployment branches limited to `main`), not as a repository secret. See `docs/security.md`. The token is valid for about a year and is tied to your account.
 3. **Settings → Actions → General → Workflow permissions:** enable "Allow GitHub Actions to create and approve pull requests". Without it the final step of a research run fails.
 4. **Settings → Pages → Source: GitHub Actions**, if you want the site published. The repository is public, so Pages is free.
 5. Optional repository **variables**:

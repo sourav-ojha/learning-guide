@@ -43,3 +43,13 @@ jobs:
           fi
       - run: npm test
       - run: npm run build
+
+  # Static analysis of the workflows themselves (injection, excessive permissions, unpinned actions).
+  workflow-security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: zizmor
+        run: pipx run zizmor==1.33.1 --no-online-audits --min-severity medium --min-confidence medium .github/workflows
