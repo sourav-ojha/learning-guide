@@ -3,7 +3,7 @@ domain: networking
 topic: packet-journey
 type: notes
 title: Layered models and the journey of a packet
-updated: 2026-11-30
+updated: 2026-12-02
 references:
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
@@ -139,65 +139,53 @@ references:
 
 ## Core ideas
 
-- **Four layers, OSI numbers.** The Internet suite has link, internet, transport and application layers [@rfc1122]. Engineers name them with OSI numbers: L2 data link, L3 network, L4 transport [@ms-osi], L7 application [@aws-alb].
-- **Encapsulation.** Each layer prepends a header and treats what is above as payload: HTTP in TLS in a TCP segment in an IP datagram in an Ethernet frame [@rfc1122].
+- **Four layers, OSI numbers.** The Internet suite has link, internet, transport and application layers [@rfc1122]; engineers say L2, L3, L4 [@ms-osi] and L7 [@aws-alb].
+- **Encapsulation.** Each layer prepends a header: HTTP in TLS in TCP in IP in Ethernet [@rfc1122].
 - **Each device reads to a fixed depth:** switch L2, router L3, NAT and L4 balancer L3 and L4, L7 proxy everything.
-- **Addresses have different lifetimes.** MAC addresses change at every router hop; IP addresses survive until a NAT or proxy; a TCP or TLS session ends at the first device that terminates it.
-- **Stages are ordered.** DNS, route decision, ARP, TCP, TLS, HTTP. The first stage that fails names the layer to debug.
+- **Address lifetimes.** MACs change at every router; IPs survive until a NAT or proxy; TCP/TLS sessions end at the first terminating device.
+- **Ordered stages.** DNS, route, ARP, TCP, TLS, HTTP; the first failing stage names the layer.
 
 ## Key mechanisms
-
-Trace of `curl https://example.com/`:
 
 | # | Step | Protocol | Result |
 |---|---|---|---|
 | 1 | Resolve the name | DNS, normally UDP port 53 [@rfc1035] | an IP address ([DNS](topic:dns)) |
-| 2 | Local or remote? | IP: compare destination with own address under the mask [@rfc1122] | next hop: the destination itself, or a gateway |
-| 3 | Next hop's MAC | ARP: broadcast request, unicast reply [@rfc826] | frame addressed to the gateway's MAC |
+| 2 | Local or remote? | compare destination with own address under the mask [@rfc1122] | next hop: destination or gateway |
+| 3 | Next hop's MAC | ARP broadcast, unicast reply [@rfc826] | frame to the gateway's MAC |
 | 4 | Connect | TCP SYN, SYN+ACK, ACK [@rfc9293] | connection after 1 round trip ([TCP](topic:tcp)) |
-| 5 | Secure | TLS 1.3 ClientHello, ServerHello; encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
+| 5 | Secure | TLS 1.3, encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
 | 6 | Request | HTTP `GET /` to port 443 by default [@rfc9110] | first response byte ([HTTP](topic:http)) |
 
-What each device does to a packet passing through:
-
-| Device | Decides on | Rewrites |
-|---|---|---|
-| Switch | destination MAC [@linux-bridge] | nothing above L2 |
-| Router | destination IP | strips and replaces the L2 header, decrements TTL [@rfc1812], so the IP checksum is recomputed [@rfc791] |
-| NAT (NAPT) | IPs and ports | source IP and source port outbound, plus IP and TCP/UDP checksums [@rfc3022] |
-| L4 load balancer | IPs and ports [@aws-nlb] | picks a target per connection; never parses HTTP |
-| L7 proxy | the HTTP request | terminates TCP and TLS, opens a separate connection to the backend [@rfc9110] [@aws-alb] |
+Devices: a switch decides on destination MAC [@linux-bridge]; a router replaces the L2 header and decrements TTL [@rfc1812], so the IP checksum is recomputed [@rfc791]; NAPT rewrites source IP and port plus checksums [@rfc3022]; an L4 balancer picks a target per connection from IPs and ports [@aws-nlb]; an L7 proxy terminates TCP and TLS and opens a separate backend connection [@rfc9110] [@aws-alb].
 
 ## Facts worth remembering
 
 | Fact | Value | Source |
 |---|---|---|
-| Ethernet header | 14 bytes: 6 destination MAC, 6 source MAC, 2 EtherType | [@linux-if-ether] |
+| Ethernet header | 14 bytes | [@linux-if-ether] |
 | EtherType for IPv4 | `0x0800` | [@rfc894] |
-| Largest IP datagram in an Ethernet frame | 1500 bytes | [@rfc894] |
+| Max IP datagram on Ethernet | 1500 bytes | [@rfc894] |
 | IPv4 header | 20 bytes minimum (IHL of 5 32-bit words) | [@rfc791] |
 | TCP header | 20 bytes before options (5 32-bit words) | [@rfc9293] |
-| TCP payload in a full Ethernet frame, no options | 1500 - 20 - 20 = 1460 bytes | derived |
-| TTL | 8 bits; each router decrements by at least 1; at 0: drop plus ICMP Time Exceeded | [@rfc791] [@rfc1812] |
+| TCP payload in a full frame, no options | 1460 bytes (1500 - 20 - 20) | derived |
+| TTL | decremented by at least 1 per router; at 0 drop plus ICMP Time Exceeded | [@rfc791] [@rfc1812] |
 | DNS port | 53, UDP and TCP | [@rfc1035] |
 | HTTPS default port | TCP 443 | [@rfc9110] |
 
 ## Common misconceptions
 
-- **"The frame is addressed to the server's MAC."** For a remote destination the host resolves the gateway's MAC; only the IP header names the server [@rfc1122] [@rfc826].
-- **"Routers change IP addresses."** A router changes the L2 header and TTL [@rfc1812]. Rewriting addresses is NAT [@rfc3022].
-- **"NAT is purely L3."** NAPT rewrites the TCP or UDP port and must fix the transport checksum, because that checksum covers the IP addresses [@rfc3022].
-- **"My backend sees the client's connection."** Behind an L7 proxy it sees the proxy's connection; client details arrive only inside the HTTP message [@rfc9110].
-- **"Connection refused means the network is down."** A reset answering a SYN means something was reached and no listener matched [@rfc9293].
-- **"A 502 is a network problem between me and the site."** A gateway generates it about its upstream; client-to-gateway worked [@rfc9110].
+- **"The frame is addressed to the server's MAC."** The host resolves the gateway's MAC; only the IP header names the server [@rfc1122] [@rfc826].
+- **"Routers change IP addresses."** They change the L2 header and TTL [@rfc1812]; NAT rewrites addresses [@rfc3022].
+- **"My backend sees the client's connection."** Behind an L7 proxy it sees the proxy's; client details arrive only in the HTTP message [@rfc9110].
+- **"Refused means the network is down."** A reset answering a SYN means a host was reached with no listener [@rfc9293].
+- **"A 502 is a network problem to the site."** A gateway generates it about its upstream [@rfc9110].
 
 ## Practical implications
 
-- Read `curl` failures as layer labels: exit 6 is DNS, 7 is a failed connect, 28 is a timeout, 35 (handshake) or 60 (certificate verification) is TLS [@curl-manpage].
-- `curl -w` timers (`time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer`) are cumulative; subtract neighbours to cost each stage [@curl-manpage].
-- A filter matches only what its layer sees: port rules work at L4; host or path rules need a TLS-terminating device.
-- The DNS query is itself a packet, so a routing or firewall fault can present as a DNS failure.
-- Procedure and tools: [Network troubleshooting method and tools](topic:troubleshooting-method).
+- `curl` exit codes: 6 DNS, 7 failed connect, 28 timeout, 35 or 60 TLS [@curl-manpage].
+- `curl -w` timers (`time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer`) are cumulative; subtract neighbours [@curl-manpage].
+- Port rules work at L4; host or path rules need a TLS-terminating device.
+- Procedure: [troubleshooting method](topic:troubleshooting-method).
 
 ## Terminology
 
