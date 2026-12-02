@@ -34,9 +34,11 @@
   "https://blog.apnic.net/2026/11/23/the-supply-chain-risk-beneath-our-network-services-maybe-its-us/": "2026-11-29",
   "https://blog.apnic.net/2026/11/25/the-model-inside-the-server-network-design-for-inference-on-a-few-gpu-nodes/": "2026-11-29",
   "https://blog.apnic.net/2026/11/26/dns-topics-at-ietf-127/": "2026-11-29",
+  "https://blog.apnic.net/2026/12/01/towards-scalable-and-trusted-time-sensitive-networks/": "2026-12-01",
   "https://blog.cloudflare.com/dns-targeted-zone-builds/": "2026-11-30",
   "https://blog.cloudflare.com/emudhra-patching/": "2026-11-30",
   "https://blog.cloudflare.com/nginx2root/": "2026-11-29",
+  "https://blog.cloudflare.com/pq-is-still-safe/": "2026-12-01",
   "https://blog.cloudflare.com/probing-dns-at-cloudflare/": "2026-11-29",
   "https://blog.cloudflare.com/quad9-withdrawal-from-france/": "2026-11-29",
   "https://blog.cloudflare.com/search-for-agents/": "2026-11-29",
@@ -53,10 +55,14 @@
   "https://www.rfc-editor.org/info/rfc10020/": "2026-11-29",
   "https://www.rfc-editor.org/info/rfc10063/": "2026-11-29",
   "https://www.rfc-editor.org/info/rfc10064/": "2026-11-30",
+  "https://www.rfc-editor.org/info/rfc10068/": "2026-12-01",
   "https://www.rfc-editor.org/info/rfc10069/": "2026-11-29",
+  "https://www.rfc-editor.org/info/rfc10076/": "2026-12-01",
+  "https://www.rfc-editor.org/info/rfc10084/": "2026-12-01",
   "https://www.rfc-editor.org/info/rfc10087/": "2026-11-29",
   "https://www.rfc-editor.org/info/rfc10090/": "2026-11-29",
   "https://www.rfc-editor.org/info/rfc10094/": "2026-11-29",
-  "https://www.rfc-editor.org/info/rfc10097/": "2026-11-29"
+  "https://www.rfc-editor.org/info/rfc10097/": "2026-11-29",
+  "https://www.rfc-editor.org/info/rfc10102/": "2026-12-01"
  }
 }
