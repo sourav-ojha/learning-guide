@@ -2,24 +2,25 @@
 
 ## Summary
 
-Improved `packet-journey` for the 80/20 structure: added `## The 80/20` to the guide and tightened guide (2969 to under 2200 words) and notes (899 to under 700). No new claims were introduced and no sources were opened, because this run only restructured and cut claims the documents already make and cite. The feeds had no new relevant items, and no error in existing content was identified, so the top-ranked improve candidate was taken.
+Improved `ip-addressing`: added the missing `## The 80/20` section to the guide and tightened guide and notes to their word budgets. This was the top-ranked unblocked candidate (tied at 79 with five others; the list order was followed). `new-items.json` held no new items. No new claims were introduced and no sources were opened, so each added sentence restates a claim the document already made and cited.
 
 ## Decision
 
 | Candidate | Kind | Decision | Reason |
 |---|---|---|---|
-| packet-journey | improve | done | Top-ranked candidate (missing 80/20, over both word budgets) |
-| ip-addressing, udp, tcp, dns, http, others | improve | deferred | Same gap; one unit of work per run |
-| new-items | case-study | rejected | `new-items.json` was empty |
+| ip-addressing | improve | done | First in candidates.json; missing 80/20, guide 3008 and notes 882 words over budget |
+| udp, tcp, dns, http, tls, ip-routing, sockets-ports | improve | deferred | Same defect, one unit of work per run |
+| troubleshooting-method | develop | deferred | Improve candidates rank higher |
 
 ## Changes
 
-- `domains/networking/topics/packet-journey/guide.md`: added `## The 80/20` after "Why it matters", built from claims already made in the guide. Tightened prose in nearly every section. Removed the encapsulation ASCII diagram (its content is now one sentence), the per-device table in Step 5 (duplicated by the device paragraphs below it), the L1 row and TCP/IP-layer column of the layers table, the `curl -sv` annotated event block and the per-stage timing table (replaced by one sentence of arithmetic from the same captured timings). Failure-mode rows, troubleshooting steps and every reference were kept. `updated` set to 2026-12-02.
-- `domains/networking/topics/packet-journey/notes.md`: compressed the device table into one cited paragraph, shortened bullets, and dropped two lines that repeated the guide (NAT checksum misconception, DNS-as-packet implication). `updated` set to 2026-12-02.
+- `domains/networking/topics/ip-addressing/guide.md`: new `## The 80/20` after "Why it matters" (five points and a `Defer:` line, each restating an existing cited claim). Cut: three of five worked calculations, the "Seeing the on-link decision" illustrative block, most of the address-plan tier table (kept organisation, VPC and AZ levels plus one tier example), the ranges table's redundant range column and merged RFC 1918 rows, and repetition in Trade-offs, Troubleshooting, Related topics and the on-link section. All failure-mode rows and all references are kept. `updated` set to 2026-12-02.
+- `domains/networking/topics/ip-addressing/notes.md`: tightened (removed the worked example, the overlap-test bullet, loopback and reserved fact rows, the debugging bullet and some terminology rows). `updated` set to 2026-12-02.
+- The Python one-liner output in the guide was re-run in this session and matches.
 
 ## Sources used
 
-None opened this run. All citations are unchanged from the previous run and were not re-verified.
+None newly opened; no citation was added or changed.
 
 ## Rejected or inaccessible sources
 
@@ -27,7 +28,7 @@ None.
 
 ## Contradictions and uncertainty
 
-None found. Because no sources were re-opened, wording that was compressed (for example "Unit names follow RFC 1122", "IP is best effort: datagrams may be damaged, duplicated, reordered or lost") should be spot-checked against the existing references.
+None found. Because sources were not reopened, some tightened wording (for example "RFC 1918 routes must not be advertised between enterprises" and the merged private-range row) rests on the earlier run's reading of the same sources.
 
 ## Curriculum proposals
 
@@ -35,7 +36,7 @@ None.
 
 ## For the reviewer
 
-- The guide's `## The 80/20` bullets restate cited body claims. Check each against the body.
-- The "Unit names follow RFC 1122" sentence in the layers section is a compression of the earlier wording and still rests on `[@rfc1122]`.
-- The timing paragraph now says TCP took about 4 ms and TLS about 10 ms, derived from the 2026-11-30 capture values still shown in the code block (13.9 - 9.6; 23.7 - 13.9).
-- The `curl -sv` annotated output block was removed. The `curl -v` stage line list in prose is a summary of it.
+- The new 80/20 bullets against the body: AWS five reserved addresses and non-resizable block, host-prefix on-link decision [@rfc1122].
+- Condensed "Private and shared" paragraph (RFC 1918, RFC 6598, AWS additional CIDR).
+- Removed content: confirm that dropping the "Seeing the on-link decision" example and the AZ tier table loses no evidence. The `ip route get` output was illustrative and not a capture.
+- Notes lost the loopback fact row; the loopback claim remains in the guide ranges table [@rfc1122].
