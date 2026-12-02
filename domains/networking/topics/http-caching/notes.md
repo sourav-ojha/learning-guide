@@ -1,0 +1,81 @@
+---
+domain: networking
+topic: http-caching
+type: notes
+title: HTTP caching
+updated: 2026-12-02
+references:
+  - id: rfc9111
+    title: "RFC 9111: HTTP Caching"
+    url: https://www.rfc-editor.org/rfc/rfc9111
+    org: IETF
+    accessed: 2026-12-02
+    section: "3 Storing Responses; 3.5; 4.1 Calculating Cache Keys with Vary; 4.2 Freshness; 4.3 Validation; 4.4 Invalidation; 5.2 Cache-Control"
+    kind: spec
+  - id: rfc9110
+    title: "RFC 9110: HTTP Semantics"
+    url: https://www.rfc-editor.org/rfc/rfc9110
+    org: IETF
+    accessed: 2026-12-02
+    section: "8.8.1 Weak versus Strong; 8.8.2 Last-Modified; 8.8.3 ETag; 12.5.5 Vary; 15.4.5 304 Not Modified"
+    kind: spec
+  - id: rfc8246
+    title: "RFC 8246: HTTP Immutable Responses"
+    url: https://www.rfc-editor.org/rfc/rfc8246
+    org: IETF
+    accessed: 2026-12-02
+    section: "1 Introduction; 2 The Immutable HTTP Cache-Control Extension"
+    kind: spec
+  - id: rfc5861
+    title: "RFC 5861: HTTP Cache-Control Extensions for Stale Content"
+    url: https://www.rfc-editor.org/rfc/rfc5861
+    org: IETF
+    accessed: 2026-12-02
+    section: "3 The stale-while-revalidate Cache-Control Extension; 4 The stale-if-error Cache-Control Extension"
+    kind: spec
+---
+
+## Core ideas
+
+- A response is reusable only if it is storable, the request matches the stored one (method, URI, headers named by `Vary`), and it is fresh or successfully revalidated [@rfc9111].
+- Freshness is explicit (`s-maxage`, `max-age`, `Expires`) or heuristic; explicit always wins [@rfc9111].
+- Validation turns a stale entry into a cheap 304 using `ETag` or `Last-Modified` [@rfc9111][@rfc9110].
+- Shared caches (CDN, proxy) and private caches (browser) follow different rules; `private` and `s-maxage` target them separately [@rfc9111].
+- Best invalidation is not invalidating: put a version in the URL and mark it `immutable` [@rfc8246].
+
+## Key mechanisms
+
+- Lifetime precedence: `s-maxage` (shared only), then `max-age`, then `Expires` minus `Date`, else heuristic [@rfc9111].
+- `response_is_fresh = freshness_lifetime > current_age`; `Age` header reports time in caches [@rfc9111].
+- Revalidation: send `If-None-Match` / `If-Modified-Since`; a 304 updates the stored entry [@rfc9111].
+- Unsafe methods (PUT, POST, DELETE) with a 2xx/3xx response invalidate the target URI in caches that see them [@rfc9111].
+
+## Facts worth remembering
+
+- `no-cache`: may store, must validate before every reuse. `no-store`: do not store at all [@rfc9111].
+- `private`: shared caches must not store it. `public`: explicitly cacheable [@rfc9111].
+- Heuristic freshness, when only `Last-Modified` exists, is a fraction of its age; 10% is typical (not mandated) [@rfc9111].
+- A shared cache must not reuse a response to an `Authorization` request unless it has `must-revalidate`, `public` or `s-maxage` [@rfc9111].
+- `Vary: *` never matches, so such a response always needs revalidation [@rfc9111].
+- ETag is strong unless prefixed `W/` [@rfc9110].
+- `stale-while-revalidate` and `stale-if-error` are RFC 5861 extensions, not in RFC 9111 [@rfc5861].
+
+## Common misconceptions
+
+- "no-cache means don't cache": it means validate before reuse; `no-store` forbids storage [@rfc9111].
+- "no-store makes it private/secure": the RFC says it is not a reliable privacy mechanism [@rfc9111].
+- "`max-age` applies the same everywhere": `s-maxage` overrides it in shared caches [@rfc9111].
+
+## Practical implications
+
+- Static assets: content-hashed URL + `max-age=31536000, immutable` [@rfc8246].
+- HTML and APIs: short or zero freshness plus validators.
+- Anything per-user: `private` (or `no-store`), and never put it behind a CDN rule that ignores `Vary`/`Cookie` (derived).
+- A 304 must repeat `Cache-Control`, `ETag`, `Vary` etc. if they would have been sent in a 200 [@rfc9110].
+
+## Terminology
+
+- Shared / private cache: CDN or proxy serving many users / one user's browser.
+- Validator: ETag or Last-Modified, used for conditional requests.
+- Cache key: method plus target URI, extended by `Vary` headers [@rfc9111].
+- Stale: age exceeds freshness lifetime; reusable only with validation or explicit permission.

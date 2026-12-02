@@ -1,0 +1,90 @@
+---
+domain: networking
+topic: nat
+type: notes
+title: NAT
+updated: 2026-12-02
+references:
+  - id: rfc3022
+    title: "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)"
+    url: https://www.rfc-editor.org/rfc/rfc3022
+    org: IETF
+    accessed: 2026-12-02
+    section: "2.2 NAPT; 4 Packet Translations; 6 Limitations"
+    kind: spec
+  - id: rfc4787
+    title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
+    url: https://www.rfc-editor.org/rfc/rfc4787
+    org: IETF
+    accessed: 2026-12-02
+    section: "4.1 Address and Port Mapping; 4.3 Mapping Refresh; 5 Filtering Behavior; 6 Hairpinning"
+    kind: spec
+  - id: rfc5382
+    title: "RFC 5382: NAT Behavioral Requirements for TCP"
+    url: https://www.rfc-editor.org/rfc/rfc5382
+    org: IETF
+    accessed: 2026-12-02
+    section: "REQ-4 unsolicited inbound SYN; REQ-5 idle timeouts (updated by RFC 7857, not read)"
+    kind: spec
+  - id: aws-nat-troubleshoot
+    title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
+    org: AWS
+    accessed: 2026-12-02
+    section: "Connection drops after 350 seconds; Cannot initiate more connections; TCP connection fails"
+    kind: official-docs
+  - id: aws-nat-metrics
+    title: "NAT gateway metrics and dimensions"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
+    org: AWS
+    accessed: 2026-12-02
+    kind: official-docs
+---
+
+## Core ideas
+
+- Source NAT with port translation (NAPT) lets many private hosts share one public address by rewriting the source address and port and remembering the mapping [@rfc3022].
+- The mapping table is state. No mapping means no way to forward an inbound packet, so connections work outbound only unless a static mapping exists [@rfc3022].
+- State is finite and expires: ports per destination run out, idle entries are removed.
+- Failures show up as hangs after idle time and as intermittent connect failures under load, not as clean errors.
+- Peers behind NAT cannot accept connections unaided; traversal relies on both sides sending outward first.
+
+## Key mechanisms
+
+- Outbound packet: rewrite source IP and port, fix the checksums, store the mapping [@rfc3022].
+- Return packet: look up the mapping, rewrite the destination back. ICMP errors carry an embedded packet header that also needs rewriting [@rfc3022].
+- Mapping behaviour [@rfc4787]: endpoint-independent (same external address and port for every destination), address-dependent, or address-and-port-dependent. RFC 4787 requires the first.
+- Filtering behaviour [@rfc4787]: which inbound sources may use a mapping (endpoint-independent, address-dependent, address-and-port-dependent).
+- Hole punching (derivation from the mapping model, not a sourced description of STUN/ICE): both peers send outward so each NAT creates a mapping. Endpoint-independent mapping keeps a learned external address valid for other peers [@rfc4787].
+- Protocols that put addresses in the payload (FTP) need an application-level gateway [@rfc3022].
+
+## Facts worth remembering
+
+| Fact | Value | Source |
+|---|---|---|
+| UDP mapping timer minimum | not less than 2 minutes; 5 minutes or more recommended | [@rfc4787] |
+| TCP established idle timeout minimum | 2 h 4 min (RFC 5382; updated by RFC 7857) | [@rfc5382] |
+| TCP transitory idle timeout minimum | 4 min | [@rfc5382] |
+| AWS NAT gateway idle timeout | 350 s, then RST to the sender on later packets | [@aws-nat-troubleshoot] |
+| AWS NAT gateway connections | each IPv4 address supports up to 55,000 concurrent connections | [@aws-nat-troubleshoot] |
+| Fragments through AWS NAT gateway | not supported for TCP or ICMP | [@aws-nat-troubleshoot] |
+
+## Common misconceptions
+
+- "NAT is a firewall." It drops unsolicited inbound as a side effect of having no mapping; RFC 4787 treats filtering as a separate, configurable behaviour [@rfc4787].
+- "Idle connections stay open until a keepalive fails." The RFC floor is long, but implementations choose their own, such as 350 s on AWS [@aws-nat-troubleshoot].
+- "A timed-out connection gets a FIN." AWS NAT gateways answer later packets with RST, not FIN [@aws-nat-troubleshoot].
+
+## Practical implications
+
+- Set TCP keepalive or application heartbeats below the NAT idle timeout; set connection-pool max idle below it too [@aws-nat-troubleshoot].
+- Watch ErrorPortAllocation (non-zero means source ports were exhausted) and IdleTimeoutCount [@aws-nat-metrics].
+- Add NAT addresses or spread clients across gateways to raise connection capacity [@aws-nat-troubleshoot].
+- Do not ping or connect to a NAT gateway as a target; it only passes traffic from private subnets outward [@aws-nat-troubleshoot].
+
+## Terminology
+
+- **NAPT**: NAT that translates address and transport port.
+- **Mapping**: table entry binding internal and external address and port.
+- **Hairpinning**: two hosts behind one NAT reaching each other via the external address [@rfc4787].
+- **Hole punching**: simultaneous outbound packets that open mappings on both sides.

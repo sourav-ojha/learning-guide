@@ -1,0 +1,80 @@
+---
+domain: networking
+topic: ddos-mitigation
+type: notes
+title: DDoS attacks and mitigation
+updated: 2026-12-02
+references:
+  - id: rfc4732
+    title: "RFC 4732: Internet Denial-of-Service Considerations"
+    url: https://www.rfc-editor.org/rfc/rfc4732
+    org: IETF
+    accessed: 2026-12-02
+    section: "1 Introduction; 2 Current DoS Attacks; 3 Reflection and Amplification; 4 Mitigation"
+    kind: spec
+  - id: cisa-ta14-017a
+    title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
+    url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks
+    org: CISA
+    accessed: 2026-12-02
+    kind: official-docs
+  - id: rfc4987
+    title: "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations"
+    url: https://www.rfc-editor.org/rfc/rfc4987
+    org: IETF
+    accessed: 2026-12-02
+    section: "2 Attack Description; 3 Common Defenses"
+    kind: spec
+  - id: cf-rapid-reset
+    title: "HTTP/2 Rapid Reset: deconstructing the record-breaking attack"
+    url: https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/
+    org: Cloudflare
+    accessed: 2026-12-02
+    kind: engineering
+---
+
+## Core ideas
+
+- Classify by the resource exhausted: link bandwidth, per-connection state, or application CPU and memory [@rfc4732].
+- Attacks that exhaust bandwidth cannot be filtered at the victim once the link is full; filtering must move toward the sender [@rfc4732].
+- Reflection makes the attacker's traffic arrive from innocent servers, multiplied by amplification [@cisa-ta14-017a].
+- A sufficiently subtle attack is indistinguishable from a flash crowd in principle [@rfc4732]; mitigation raises cost rather than guaranteeing prevention.
+- Layers: provision for peak, absorb at an edge, rate-limit, hide the origin (derivation from the sources below).
+
+## Key mechanisms
+
+| Class | Exhausts | Example | Control |
+|---|---|---|---|
+| Volumetric | Link bandwidth | UDP reflection [@cisa-ta14-017a] | Upstream absorption, RTBH, BCP 38 [@cisa-ta14-017a] |
+| State / protocol | Connection tables | SYN flood [@rfc4987] | SYN cookies, proxying [@rfc4987] |
+| Application | CPU, memory, app limits | HTTP/2 Rapid Reset [@cf-rapid-reset] | Per-client abuse detection, patching [@cf-rapid-reset] |
+
+## Facts worth remembering
+
+- Amplification factors: NTP 556.9, memcached 10,000 to 51,000 [@cisa-ta14-017a].
+- Rapid Reset peaked just above 201 million requests per second, from a botnet of about 20,000 machines [@cf-rapid-reset].
+- Stream concurrency limits alone do not stop Rapid Reset, because cancelled streams stop counting [@cf-rapid-reset].
+- Lowering Cloudflare's concurrency limit to 64 caused 499 errors for legitimate clients, so it was reverted to 100 [@cf-rapid-reset].
+- RFC 4732 says the first defence is to provision for foreseeable peak load [@rfc4732].
+
+## Common misconceptions
+
+- "Firewall on my server blocks floods." Once the link is saturated, filtering at the server does little [@rfc4732].
+- "Only big attacks matter." State exhaustion needs little bandwidth [@rfc4987].
+- "Rate limiting by IP is enough." Fine against few sources; a botnet spreads load, and reflection sources are third parties (derivation).
+- "Mitigation is free of side effects." Blocklists and hard limits can block legitimate traffic [@rfc4732].
+
+## Practical implications
+
+- Put an edge/CDN in front and make the origin reachable only through it (derivation; see [CDN](topic:cdn)).
+- Rate limit per client and per route; cache what you can.
+- Do not expose UDP services that amplify.
+- Patch protocol implementations when new application-layer attacks appear [@cf-rapid-reset].
+
+## Terminology
+
+- Volumetric attack: saturates bandwidth.
+- [Reflection and amplification](glossary:reflection-amplification).
+- [SYN cookie](glossary:syn-cookie).
+- RTBH: remotely triggered black hole routing, dropping traffic via BGP [@cisa-ta14-017a].
+- Flash crowd: legitimate surge resembling an attack [@rfc4732].

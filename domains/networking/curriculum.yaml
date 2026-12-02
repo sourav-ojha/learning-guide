@@ -46,7 +46,7 @@ topics:
     tier: foundation
     difficulty: basic
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain how ARP maps an IP next hop to a MAC address and when it fails
       - Describe how a switch learns and forwards frames and what a broadcast domain is
@@ -187,7 +187,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain source NAT with port translation and the state a NAT device keeps
       - Predict idle-timeout and port-exhaustion failures at NAT gateways
@@ -204,7 +204,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain what ping and traceroute measure and how to read misleading output
       - Relate MTU, MSS and encapsulation overhead for tunnels and VPNs
@@ -220,7 +220,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Turn a vague symptom into a testable hypothesis about one layer or hop
       - Choose the right tool for name resolution, reachability, port, TLS and HTTP checks
@@ -237,7 +237,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain what a new connection costs and how pooling amortises it
       - Distinguish HTTP keep-alive from TCP keepalive and configure each on purpose
@@ -254,7 +254,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Set connect, read and total deadlines deliberately and propagate them across calls
       - Decide what is safe to retry using idempotency
@@ -270,7 +270,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain connection use and head-of-line blocking in each version
       - Describe HTTP/2 multiplexing, HPACK and stream flow control and their operational consequences
@@ -287,7 +287,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Predict whether and for how long a response is cached from its headers
       - Use validators (ETag, Last-Modified) and conditional requests
@@ -303,7 +303,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Read a certificate and its chain and explain how a client validates it
       - Explain domain validation and automated issuance with ACME
@@ -320,7 +320,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Distinguish forward, reverse and transparent proxies and L4 from L7 operation
       - Explain how client identity is preserved (X-Forwarded-For, Forwarded, PROXY protocol) and when it can be trusted
@@ -336,7 +336,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Choose between L4 and L7 balancing for a workload
       - Compare round robin, least connections, consistent hashing and power of two choices
@@ -353,7 +353,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
-    status: planned
+    status: draft
     objectives:
       - Explain what makes a subnet public or private in terms of routes and addresses
       - Trace outbound and inbound paths through internet gateways and NAT gateways
@@ -370,7 +370,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain stateful versus stateless filtering and where each applies
       - Predict whether a flow is allowed from the security groups and NACLs on its path
@@ -386,7 +386,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Choose between an application and a network load balancer for a workload
       - Explain idle timeouts, deregistration delay and health check behaviour and tune them
@@ -402,7 +402,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain how requests reach a nearby edge (DNS steering and anycast)
       - Design cache behaviour, origin shielding and purging for static and dynamic content
@@ -418,7 +418,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Compare WebSocket, server-sent events and gRPC streaming by transport, direction and framing
       - Explain the WebSocket upgrade and how gRPC maps onto HTTP/2
@@ -434,7 +434,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Decompose request latency into DNS, connect, TLS, server and transfer time
       - Estimate round-trip costs of protocol choices and distance
@@ -451,7 +451,7 @@ topics:
     tier: practice
     difficulty: basic
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Describe the DHCP exchange and lease lifecycle
       - Identify where a host's address, routes and resolver configuration come from on Linux
@@ -467,7 +467,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Read and classify IPv6 addresses and prefixes
       - Explain SLAAC and neighbor discovery and why ICMPv6 must not be blocked
@@ -483,7 +483,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
-    status: planned
+    status: draft
     objectives:
       - Explain how stateful firewalls track connections and what that costs
       - Design default-deny ingress and egress policy
@@ -499,7 +499,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain the mechanism each common attack class exploits
       - Match each attack to the control that mitigates it (TLS, DNSSEC, SYN cookies, ingress filtering)
@@ -516,7 +516,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Write capture filters and capture safely on production hosts
       - Read handshakes, retransmissions, resets and zero windows in a trace
@@ -533,7 +533,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain the congestion window, slow start and fast retransmit and recovery
       - Contrast loss-based (CUBIC) and model-based (BBR) algorithms
@@ -549,7 +549,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain which TCP and TLS limitations QUIC addresses and how
       - Describe QUIC streams, connection IDs and the combined handshake
@@ -565,7 +565,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Design delegation and authoritative redundancy for a domain
       - Use weighted, latency and failover records and understand their limits
@@ -582,7 +582,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain how the handshake changes with client authentication
       - Design issuance and rotation of workload certificates
@@ -598,7 +598,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Compare peering, transit hubs and private endpoints by routing model, cost and limits
       - Explain how private service endpoints avoid internet paths
@@ -614,7 +614,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain how network namespaces isolate a container's stack
       - Trace a packet from a container through veth, bridge and NAT to the network
@@ -630,7 +630,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - State the Kubernetes network model requirements and how CNI plugins meet them
       - Explain how a Service virtual IP reaches a pod and where it can fail
@@ -647,7 +647,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Distinguish the roles of an API gateway, an ingress proxy and a service mesh
       - Explain the data plane and control plane split
@@ -663,7 +663,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain autonomous systems, peering and transit
       - Describe how BGP selects and propagates routes at a conceptual level
@@ -681,7 +681,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain how anycast routes users to a nearby site and how it fails over
       - Compare DNS-based steering with anycast for latency, failover speed and control
@@ -697,7 +697,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Classify attacks by the resource they exhaust
       - Explain reflection and amplification
@@ -713,7 +713,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Explain tunnelling as encapsulation and what it does to MTU
       - Compare IPsec and WireGuard at an operational level
@@ -729,7 +729,7 @@ topics:
     tier: advanced
     difficulty: advanced
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - State the zero trust principles and what they replace
       - Describe identity-aware proxies and per-request authorisation
@@ -745,7 +745,7 @@ topics:
     tier: advanced
     difficulty: intermediate
     importance: good-to-know
-    status: planned
+    status: draft
     objectives:
       - Choose network signals worth collecting at host, load balancer and VPC level
       - Use flow logs to answer reachability and traffic questions
@@ -762,7 +762,7 @@ topics:
     tier: specialized
     difficulty: expert
     importance: specialized
-    status: planned
+    status: draft
     objectives:
       - Trace receive and transmit paths through the kernel at a block-diagram level
       - Explain netfilter hooks, conntrack and where iptables and nftables rules apply
@@ -778,7 +778,7 @@ topics:
     tier: specialized
     difficulty: expert
     importance: rare
-    status: planned
+    status: draft
     objectives:
       - Explain why overlays exist and how encapsulation carries tenant traffic
       - Describe VXLAN at the level of headers, VNIs and tunnel endpoints
@@ -794,7 +794,7 @@ topics:
     tier: specialized
     difficulty: expert
     importance: specialized
-    status: planned
+    status: draft
     objectives:
       - Explain what eBPF programs are and where they attach in the network path
       - Describe how XDP and tc programs enable load balancing and filtering

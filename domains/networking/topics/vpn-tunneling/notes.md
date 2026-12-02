@@ -1,0 +1,101 @@
+---
+domain: networking
+topic: vpn-tunneling
+type: notes
+title: VPNs and tunnelling
+updated: 2026-12-02
+references:
+  - id: rfc4301
+    title: "RFC 4301: Security Architecture for the Internet Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc4301
+    org: IETF
+    author: S. Kent, K. Seo
+    published: 2005-12
+    accessed: 2026-12-02
+    section: "3.2 How IPsec Works; 4.1 Security Associations; 4.4.1 Security Policy Database"
+    kind: spec
+  - id: rfc3948
+    title: "RFC 3948: UDP Encapsulation of IPsec ESP Packets"
+    url: https://www.rfc-editor.org/rfc/rfc3948
+    org: IETF
+    published: 2005-01
+    accessed: 2026-12-02
+    section: "1 Introduction; 2.1 UDP-Encapsulated ESP Header Format"
+    kind: spec
+  - id: rfc4459
+    title: "RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling"
+    url: https://www.rfc-editor.org/rfc/rfc4459
+    org: IETF
+    author: P. Savola
+    published: 2006-04
+    accessed: 2026-12-02
+    section: "1 Introduction; 3.2 Signalling Mechanisms"
+    kind: spec
+  - id: wg-protocol
+    title: "WireGuard: Protocol and Cryptography"
+    url: https://www.wireguard.com/protocol/
+    org: WireGuard
+    accessed: 2026-12-02
+    section: "Protocol overview"
+    kind: official-docs
+  - id: wg-cryptokey
+    title: "WireGuard: Cryptokey Routing"
+    url: https://www.wireguard.com/#cryptokey-routing
+    org: WireGuard
+    accessed: 2026-12-02
+    section: "Cryptokey Routing"
+    kind: official-docs
+  - id: aws-vpn-quotas
+    title: "AWS Site-to-Site VPN quotas"
+    url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
+    org: AWS
+    accessed: 2026-12-02
+    section: "Maximum transmission unit (MTU)"
+    kind: official-docs
+---
+
+## Core ideas
+
+- A tunnel is [encapsulation](glossary:encapsulation): the original IP packet becomes the payload of an outer packet. The outer headers consume part of the path MTU [@rfc4459].
+- A VPN adds authentication and encryption to a tunnel. IPsec does it in the IP layer; WireGuard does it over UDP [@rfc4301] [@wg-protocol].
+- Routing decides what enters the tunnel. In WireGuard, `AllowedIPs` is both the routing table and the inbound source filter [@wg-cryptokey].
+- Most VPN problems are MTU, routes or overlapping ranges, not cryptography.
+
+## Key mechanisms
+
+- **IPsec modes.** Transport mode protects the payload of the original packet; tunnel mode wraps the whole inner packet in a new outer IP header. Security gateways must support tunnel mode [@rfc4301].
+- **SAs and policy.** An SA is one-way, so bidirectional traffic needs a pair, identified for unicast by the SPI. The Security Policy Database picks DISCARD, BYPASS or PROTECT per packet [@rfc4301].
+- **NAT traversal.** ESP can be wrapped in UDP, sharing port 4500 with IKE [@rfc3948].
+- **WireGuard.** UDP only; Noise_IK handshake; silent to unauthenticated senders; each peer has public key plus `AllowedIPs` [@wg-protocol] [@wg-cryptokey].
+
+## Facts worth remembering
+
+| Fact | Value |
+|---|---|
+| IKE and NAT-T UDP port | 4500 for UDP-encapsulated ESP [@rfc3948] |
+| AWS Site-to-Site VPN MTU / MSS | 1446 / 1406; no Path MTU Discovery [@aws-vpn-quotas] |
+| WireGuard primitives | ChaCha20-Poly1305, Curve25519, BLAKE2s [@wg-protocol] |
+| WireGuard replay window | 64-bit counter, window of about 2,000 [@wg-protocol] |
+
+## Common misconceptions
+
+- "VPN means all traffic is protected end to end." Only the tunnelled segment is [@rfc4301].
+- "Path MTU Discovery will sort out the MTU." ICMP is often dropped and PMTUD is far from reliable in IPv4 [@rfc4459].
+- "MSS clamping is a clean fix." The RFC calls it a hack and it covers TCP only [@rfc4459].
+- "Overlapping subnets are fine if the VPN is up." The route decision is by prefix, so overlap makes one side unreachable (derived from [longest-prefix match](glossary:longest-prefix-match)).
+
+## Practical implications
+
+- Choose tunnel MTU/MSS deliberately; test with large DF packets.
+- Define which prefixes go in the tunnel (split versus full tunnel) explicitly.
+- Keep address plans disjoint across sites ([IP addressing](topic:ip-addressing)).
+- Behind NAT you need UDP 4500 (IPsec) or the configured UDP port (WireGuard) open outbound.
+
+## Terminology
+
+| Term | Meaning |
+|---|---|
+| ESP | IPsec Encapsulating Security Payload, carries encrypted data |
+| SA / SPI | One-way security association and its identifier |
+| Split tunnel | Only selected prefixes enter the tunnel |
+| Cryptokey routing | WireGuard peer selection by key and AllowedIPs |
