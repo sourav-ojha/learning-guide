@@ -3,7 +3,7 @@ domain: networking
 topic: ip-addressing
 type: notes
 title: IP addressing and subnetting
-updated: 2026-12-03
+updated: 2026-12-02
 references:
   - id: rfc791
     title: "RFC 791: Internet Protocol"
@@ -20,7 +20,7 @@ references:
     org: IETF
     author: V. Fuller, T. Li
     published: 2006-08
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
   - id: rfc1122
@@ -29,7 +29,7 @@ references:
     org: IETF
     author: R. Braden (Ed.)
     published: 1989-10
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3.2.1.3 Addressing; 3.3.1 Routing Outbound Datagrams"
     kind: spec
   - id: rfc1918
@@ -38,7 +38,7 @@ references:
     org: IETF
     author: Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, E. Lear
     published: 1996-02
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3 Private Address Space; 4 Advantages and Disadvantages"
     kind: spec
   - id: rfc3021
@@ -85,7 +85,7 @@ references:
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
     org: AWS
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "IPv4 VPC CIDR blocks; Manage IPv4 CIDR blocks for a VPC"
     kind: official-docs
   - id: aws-peering-basics

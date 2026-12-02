@@ -3,7 +3,7 @@ domain: networking
 topic: ip-addressing
 type: guide
 title: IP addressing and subnetting
-updated: 2026-12-03
+updated: 2026-12-02
 references:
   - id: rfc791
     title: "RFC 791: Internet Protocol"
@@ -20,7 +20,7 @@ references:
     org: IETF
     author: V. Fuller, T. Li
     published: 2006-08
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
   - id: rfc1122
@@ -29,7 +29,7 @@ references:
     org: IETF
     author: R. Braden (Ed.)
     published: 1989-10
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3.2.1.3 Addressing; 3.3.1 Routing Outbound Datagrams"
     kind: spec
   - id: rfc1918
@@ -38,7 +38,7 @@ references:
     org: IETF
     author: Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, E. Lear
     published: 1996-02
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3 Private Address Space; 4 Advantages and Disadvantages; 5 Operational Considerations"
     kind: spec
   - id: rfc3021
@@ -89,7 +89,7 @@ references:
     org: IETF
     author: S. Deering
     published: 1989-08
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "6. Sending Multicast IP Datagrams"
     kind: spec
   - id: rfc5771
@@ -98,7 +98,7 @@ references:
     org: IETF
     author: M. Cotton, L. Vegoda, D. Meyer
     published: 2010-03
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "3 Definition of Current Assignment Practice; 4 Local Network Control Block"
     kind: spec
   - id: aws-subnet-sizing
@@ -112,7 +112,7 @@ references:
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
     org: AWS
-    accessed: 2026-12-03
+    accessed: 2026-12-02
     section: "IPv4 VPC CIDR blocks; Manage IPv4 CIDR blocks for a VPC; IPv4 CIDR block association restrictions"
     kind: official-docs
   - id: aws-peering-basics
@@ -207,13 +207,13 @@ dst 10.10.7.20  -> 10.10.7.0/24 != mine    -> send to 10.10.3.1
 dst 8.8.8.8     -> no match                -> send to 10.10.3.1
 ```
 
-On Linux these are two routes: a connected route for the interface's prefix (link scope, no gateway) and a default route with one [@man-ip-route]. On-link delivery resolves the destination's own MAC; via the gateway the frame goes to the gateway's MAC ([Ethernet, ARP and switching](topic:ethernet-arp)).
+On Linux these are two routes: a connected route for the interface's prefix (link scope, no gateway) and a default route with one (the usual Linux layout; the man page documents route types and scope [@man-ip-route]). On-link delivery resolves the destination's own MAC; via the gateway the frame goes to the gateway's MAC ([Ethernet, ARP and switching](topic:ethernet-arp)).
 
 Nothing checks that neighbours agree on the prefix, so a wrong mask fails confusingly.
 
 ### Ranges that are not ordinary public addresses
 
-IANA keeps a registry of special-purpose blocks, each flagged for whether it may be a source, a destination, forwarded by routers, and reachable globally [@rfc6890] [@iana-ipv4-special]. Worth recognising on sight:
+IANA keeps a registry of special-purpose blocks, each flagged for whether it may be a source, a destination, forwarded by routers, and "global" (forwardable beyond an administrative domain) [@rfc6890] [@iana-ipv4-special]. Worth recognising on sight:
 
 | Block | Name | What it means in practice |
 |---|---|---|
@@ -267,7 +267,7 @@ Why the plan holds up:
 |---|---|---|
 | Peering request fails, or a secondary CIDR cannot be added | VPC blocks match or overlap [@aws-peering-basics] | List every CIDR associated with both VPCs, including secondary ones |
 | After joining two networks, some destinations reach the wrong machine or nothing | Both sides use the same private range [@rfc1918] | Compare prefixes; `ip route get <dst>` shows the local route winning |
-| From a Docker host only, one internal range is unreachable | a Docker bridge subnet contains the remote range, so those addresses look on-link [@docker-networking] | `ip route` shows a `172.x` or `192.168.x` route on `docker0` or `br-…` covering the destination |
+| From a Docker host only, one internal range is unreachable | a Docker bridge subnet contains the remote range, so those addresses look on-link (inferred from the on-link rule [@rfc1122]; Docker documents the default pools [@docker-networking]) | `ip route` shows a `172.x` or `192.168.x` route on `docker0` or `br-…` covering the destination |
 | Host reaches the internet and its gateway but not some hosts in its "own" range | Mask too short (/16 on a /24 network): remote addresses look on-link, so no gateway is used [@rfc1122] | `ip -br addr` prefix versus the real subnet; `ip route get` shows no `via` for a host that is actually remote |
 | Subnet "full" below nominal size | Five addresses reserved [@aws-subnet-sizing] and no headroom | Compare free count with 2^(32−N) − 5 |
 | Interface has a `169.254.x.x` address | No address was configured, so the host self-assigned a link-local one [@rfc3927] | `ip -br addr`; then investigate DHCP ([DHCP](topic:dhcp)) |
