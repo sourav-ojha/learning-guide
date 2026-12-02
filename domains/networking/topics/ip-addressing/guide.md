@@ -156,11 +156,11 @@ An address plus a prefix length answers the question every host asks about every
 
 ## The 80/20
 
-- A prefix `/N` makes the first N bits the network and the rest hosts; it holds 2^(32−N) addresses [@rfc4632]. Aligned blocks are either disjoint or nested: a consequence of alignment, not a stated rule.
+- A prefix `/N` makes the first N bits the network and the rest hosts; it holds 2^(32−N) addresses (follows from the bit count; [@rfc4632] tabulates examples). Aligned blocks are either disjoint or nested: a consequence of alignment, not a stated rule.
 - A host compares a destination against its own prefix only: inside means deliver directly, outside means send to the gateway [@rfc1122]. A wrong mask therefore fails only for some destinations.
 - Private (RFC 1918) ranges are free to use and so not unique; overlap is harmless until two networks are joined [@rfc1918].
 - On AWS every subnet loses five addresses, and a VPC block cannot be resized [@aws-subnet-sizing] [@aws-vpc-cidr].
-- Debug with `ip -br addr` and `ip route get <dst>` [@man-ip-route].
+- Debug with `ip -br addr` and `ip route get <dst>` (`ip route get` is in [@man-ip-route]; `ip -br addr` is common tool usage).
 
 Defer: classful addressing, drills.
 
@@ -170,7 +170,7 @@ Defer: classful addressing, drills.
 
 IPv4 addresses are fixed 32-bit header fields [@rfc791]; `10.20.37.200` is one number written as four octets. CIDR notation appends `/N`, 0 to 32, meaning the first N bits are the network part and the remaining 32 − N bits identify hosts inside it [@rfc4632]. CIDR replaced the fixed class A/B/C boundaries, so the split can fall on any bit [@rfc4632]. The same information written as a netmask has N one-bits followed by zeros: /16 is `255.255.0.0`, /13 is `255.248.0.0` [@rfc4632].
 
-A prefix of length N contains 2^(32−N) addresses [@rfc4632]:
+A prefix of length N contains 2^(32−N) addresses (follows from the bit count; examples in [@rfc4632]):
 
 | Prefix | Addresses | Mask | Where you see it |
 |---|---|---|---|
@@ -181,7 +181,7 @@ A prefix of length N contains 2^(32−N) addresses [@rfc4632]:
 | /16 | 65,536 | 255.255.0.0 | Largest AWS VPC block |
 | /0 | 4,294,967,296 | 0.0.0.0 | Everything; the default route |
 
-Two addresses per conventional subnet are not hosts: host bits all zero name the network, all one are the directed broadcast [@rfc1122] [@rfc3021]. Usable hosts are therefore 2^(32−N) − 2. The exception is /31: on a point-to-point link both addresses are treated as hosts[@rfc3021].
+Two addresses per conventional subnet are not hosts: host bits all zero name the network, all one are the directed broadcast [@rfc1122] [@rfc3021]. Usable hosts are therefore 2^(32−N) − 2. The exception is /31: on a point-to-point link both addresses are treated as hosts [@rfc3021].
 
 A prefix is canonical only when its host bits are zero: `10.20.37.200/20` is a host in the network `10.20.32.0/20`. The AWS API silently rewrites non-canonical input [@aws-vpc-cidr].
 
@@ -226,7 +226,7 @@ IANA keeps a registry of special-purpose blocks, each flagged for whether it may
 | `224.0.0.0/4` | Multicast | Never a source address [@rfc1112]; `224.0.0.0/24` stays on the link [@rfc5771] |
 | `255.255.255.255/32` | Limited Broadcast | Everyone on this link; never forwarded [@rfc1122] |
 
-**Private and shared.** RFC 1918 routes must not be advertised between enterprises or to the internet; a private address reaches the internet only through [NAT](topic:nat). Merging two private networks may force renumbering [@rfc1918]. `100.64.0.0/10` lets ISPs number between their carrier-grade NAT and customers without colliding with the customer's RFC 1918 range [@rfc6598]; AWS also permits it as an additional VPC CIDR [@aws-vpc-cidr].
+**Private and shared.** RFC 1918 says routing information about private networks must not be propagated on inter-enterprise links, and that ISPs are expected to filter it; a private address reaches the internet only through [NAT](topic:nat). Merging two private networks may force renumbering [@rfc1918]. `100.64.0.0/10` lets ISPs number between their carrier-grade NAT and customers without colliding with the customer's RFC 1918 range [@rfc6598]; AWS also permits it as an additional VPC CIDR [@aws-vpc-cidr].
 
 **Link-local.** A host with no configured address picks one in `169.254.1.0` – `169.254.254.255` and probes with ARP to check nobody else has it [@rfc3927]; on an interface you expected DHCP to configure, it means configuration failed. On EC2, `169.254.169.254` is the instance metadata service and `169.254.169.253` the VPC resolver [@aws-ec2-addressing].
 

@@ -56,3 +56,4 @@ Checked against the primary text (raw RFC text; the AWS page through a fetch too
 - RFC 6890 names the attribute "Global" (forwardable beyond an administrative domain); the guide now uses that term. RFC 6598 section 4 supports the non-overlapping CGN rationale.
 - Docker shadowing and the Linux connected-route layout are now labelled as inference or practice, not cited statements.
 - Still carrying `accessed: 2026-11-30` (opened in earlier runs, not this one): RFC 791, 3021, 3927, 6598, 6890, IANA, `man-ip-route`, Docker, AWS subnet, EC2 and peering pages.
+- RFC 1918 section 3 wording applied exactly (no propagation on inter-enterprise links; ISPs expected to filter). `ip -br addr` is labelled common tool usage; the 2^(32−N) formula is labelled as following from the bit count.
