@@ -52,6 +52,7 @@ docs/               specification and operating documentation
 | [docs/architecture.md](docs/architecture.md) | Structure, decisions and their reasons, risks |
 | [docs/operations.md](docs/operations.md) | Local commands, GitHub setup, secrets, workflows, cost, limitations |
 | [docs/adding-a-domain.md](docs/adding-a-domain.md) | Adding a domain or a content type |
+| [docs/security.md](docs/security.md) | Threat model, controls, applied repository settings, open items |
 | [research/RULES.md](research/RULES.md) | What a research run may decide and change |
 
 ## How content grows

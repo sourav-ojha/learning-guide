@@ -1,0 +1,11 @@
+# Code owners for the files that control what runs with secrets or what the site serves.
+# Enforcement: a ruleset can require code-owner review for these paths (see docs/security.md).
+/.github/                @sourav-ojha
+/scripts/                @sourav-ojha
+/research/prompts/       @sourav-ojha
+/research/RULES.md       @sourav-ojha
+/schemas/                @sourav-ojha
+/astro.config.mjs        @sourav-ojha
+/site/src/lib/           @sourav-ojha
+/package.json            @sourav-ojha
+/package-lock.json       @sourav-ojha
