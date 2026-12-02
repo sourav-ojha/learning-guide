@@ -44,6 +44,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
 
       - name: Check the pull request is from this repository
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -52,12 +53,16 @@ jobs:
           set -euo pipefail
           head=$(gh api "repos/$GH_REPO/pulls/$PR" -q '.head.repo.full_name')
           [[ "$head" == "$GH_REPO" ]] || { echo "::error::pull request head is $head, not this repository; refusing to review a fork"; exit 1; }
+          # Check out by commit: refs/pull/N/head is not always created for pull requests opened by a workflow.
+          sha=$(gh api "repos/$GH_REPO/pulls/$PR" -q '.head.sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::bad head sha"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
-          ref: refs/pull/${{ inputs.pr }}/head
+          ref: ${{ steps.pr.outputs.sha }}
           path: pr
 
       - name: Changed files and prompt
