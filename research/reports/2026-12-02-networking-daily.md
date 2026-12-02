@@ -2,7 +2,7 @@
 
 ## Summary
 
-Improved `ip-addressing`: added the missing `## The 80/20` section to the guide and tightened guide and notes to their word budgets. This was the top-ranked unblocked candidate (tied at 79 with five others; the list order was followed). `new-items.json` held no new items. No new claims were introduced and no sources were opened, so each added sentence restates a claim the document already made and cited.
+Improved `ip-addressing`: added the missing `## The 80/20` section to the guide and tightened guide and notes to their word budgets. This was the top-ranked unblocked candidate (tied at 79 with five others; the list order was followed). `new-items.json` held no new items. Review follow-up on 2026-12-03: the sources behind the flagged claims were re-opened and the wording corrected (see "Review follow-up").
 
 ## Decision
 
@@ -20,7 +20,7 @@ Improved `ip-addressing`: added the missing `## The 80/20` section to the guide 
 
 ## Sources used
 
-None newly opened; no citation was added or changed.
+Original run: none opened. Review follow-up: RFC 1122, RFC 1112 (added), RFC 5771, RFC 4632, RFC 1918 and the AWS VPC CIDR page were opened; their `accessed` dates are 2026-12-03.
 
 ## Rejected or inaccessible sources
 
@@ -28,7 +28,7 @@ None.
 
 ## Contradictions and uncertainty
 
-None found. Because sources were not reopened, some tightened wording (for example "RFC 1918 routes must not be advertised between enterprises" and the merged private-range row) rests on the earlier run's reading of the same sources.
+The original run did not reopen sources, so some tightened wording rested on the earlier run's reading. The follow-up checked it against the RFC text.
 
 ## Curriculum proposals
 
@@ -40,3 +40,15 @@ None.
 - Condensed "Private and shared" paragraph (RFC 1918, RFC 6598, AWS additional CIDR).
 - Removed content: confirm that dropping the "Seeing the on-link decision" example and the AZ tier table loses no evidence. The `ip route get` output was illustrative and not a capture.
 - Notes lost the loopback fact row; the loopback claim remains in the guide ranges table [@rfc1122].
+
+## Review follow-up (2026-12-03)
+
+Checked against the primary text (raw RFC text; the AWS page through a fetch tool):
+
+- Multicast "never a host's own address" was cited to RFC 5771, which does not say it. RFC 1112 does say a host group address must never be a source address; reworded to "never a source address" and RFC 1112 added.
+- "Disjoint or nested" is a consequence of alignment, not a statement in RFC 4632; the text now says so.
+- RFC 1122 3.3.1.1 confirms the on-link rule (masked destination equals masked source: direct; otherwise a gateway). It says nothing on a too-long mask or when a Redirect is sent (3.2.2.2 says only gateways send them); "usually invisible" is now labelled practical experience.
+- AWS: "Some AWS services use the 172.17.0.0/16 CIDR range... To avoid conflicts, don't use this range"; the text now gives the reason (Cloud9, SageMaker AI).
+- RFC 1918 section 5 does recommend choosing randomly from the private pool; that claim stands.
+- Not re-checked: RFC 6890, RFC 791, RFC 3021, RFC 3927, RFC 6598, `man-ip-route`, the Docker page. Their `accessed` dates are unchanged.
+- Word budgets: the validator reports no budget warning for either document.

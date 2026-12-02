@@ -3,7 +3,7 @@ domain: networking
 topic: ip-addressing
 type: guide
 title: IP addressing and subnetting
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc791
     title: "RFC 791: Internet Protocol"
@@ -20,7 +20,7 @@ references:
     org: IETF
     author: V. Fuller, T. Li
     published: 2006-08
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
   - id: rfc1122
@@ -29,7 +29,7 @@ references:
     org: IETF
     author: R. Braden (Ed.)
     published: 1989-10
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "3.2.1.3 Addressing; 3.3.1 Routing Outbound Datagrams"
     kind: spec
   - id: rfc1918
@@ -38,7 +38,7 @@ references:
     org: IETF
     author: Y. Rekhter, B. Moskowitz, D. Karrenberg, G. J. de Groot, E. Lear
     published: 1996-02
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "3 Private Address Space; 4 Advantages and Disadvantages; 5 Operational Considerations"
     kind: spec
   - id: rfc3021
@@ -83,13 +83,22 @@ references:
     org: IANA
     accessed: 2026-11-30
     kind: spec
+  - id: rfc1112
+    title: "RFC 1112: Host Extensions for IP Multicasting"
+    url: https://www.rfc-editor.org/rfc/rfc1112
+    org: IETF
+    author: S. Deering
+    published: 1989-08
+    accessed: 2026-12-03
+    section: "4. Sending Multicast IP Datagrams"
+    kind: spec
   - id: rfc5771
     title: "RFC 5771: IANA Guidelines for IPv4 Multicast Address Assignments"
     url: https://www.rfc-editor.org/rfc/rfc5771
     org: IETF
     author: M. Cotton, L. Vegoda, D. Meyer
     published: 2010-03
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "3 Definition of Current Assignment Practice; 4 Local Network Control Block"
     kind: spec
   - id: aws-subnet-sizing
@@ -103,7 +112,7 @@ references:
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
     org: AWS
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "IPv4 VPC CIDR blocks; Manage IPv4 CIDR blocks for a VPC; IPv4 CIDR block association restrictions"
     kind: official-docs
   - id: aws-peering-basics
@@ -147,7 +156,7 @@ An address plus a prefix length answers the question every host asks about every
 
 ## The 80/20
 
-- A prefix `/N` makes the first N bits the network and the rest hosts; it holds 2^(32−N) addresses, and prefixes are aligned blocks that are either disjoint or nested [@rfc4632].
+- A prefix `/N` makes the first N bits the network and the rest hosts; it holds 2^(32−N) addresses [@rfc4632]. Aligned blocks are either disjoint or nested: a consequence of alignment, not a stated rule.
 - A host compares a destination against its own prefix only: inside means deliver directly, outside means send to the gateway [@rfc1122]. A wrong mask therefore fails only for some destinations.
 - Private (RFC 1918) ranges are free to use and so not unique; overlap is harmless until two networks are joined [@rfc1918].
 - On AWS every subnet loses five addresses, and a VPC block cannot be resized [@aws-subnet-sizing] [@aws-vpc-cidr].
@@ -157,13 +166,9 @@ Defer: classful addressing, drills.
 
 ## How it works
 
-### An address is 32 bits, written as four octets
-
-IPv4 source and destination addresses are fixed 32-bit header fields [@rfc791]. Dotted-decimal notation writes each of the four bytes in decimal, so every octet is 0 to 255 and `10.20.37.200` is just one 32-bit number. RFC 791 separates names (what), addresses (where) and routes (how to get there) [@rfc791]; DNS owns the first and [IP routing](topic:ip-routing) the last.
-
 ### A prefix splits the address into network and host bits
 
-CIDR notation appends `/N`, 0 to 32, meaning the first N bits are the network part and the remaining 32 − N bits identify hosts inside it [@rfc4632]. CIDR replaced the fixed class A/B/C boundaries, so the split can fall on any bit [@rfc4632]. The same information written as a netmask has N one-bits followed by zeros: /16 is `255.255.0.0`, /13 is `255.248.0.0` [@rfc4632].
+IPv4 addresses are fixed 32-bit header fields [@rfc791]; `10.20.37.200` is one number written as four octets. CIDR notation appends `/N`, 0 to 32, meaning the first N bits are the network part and the remaining 32 − N bits identify hosts inside it [@rfc4632]. CIDR replaced the fixed class A/B/C boundaries, so the split can fall on any bit [@rfc4632]. The same information written as a netmask has N one-bits followed by zeros: /16 is `255.255.0.0`, /13 is `255.248.0.0` [@rfc4632].
 
 A prefix of length N contains 2^(32−N) addresses [@rfc4632]:
 
@@ -182,24 +187,11 @@ A prefix is canonical only when its host bits are zero: `10.20.37.200/20` is a h
 
 ### Subnet arithmetic without a calculator
 
-Only one octet is ever interesting: the one the prefix boundary falls inside. Octets before it are fully network, octets after it are fully host.
-
-1. The interesting octet is the one the prefix ends in: /1–/8 first, /9–/16 second, /17–/24 third, /25–/32 fourth.
-2. Block size there is 2^(8 − bits used in that octet), or 256 minus the mask octet.
-3. Round the address's octet down to a multiple of the block size: that is the network, later octets 0.
-4. Add block size − 1 and set later octets to 255: that is the broadcast address. Hosts lie between.
-
-| Bits used in the octet | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
-|---|---|---|---|---|---|---|---|---|
-| Prefix (4th / 3rd / 2nd octet) | /25 /17 /9 | /26 /18 /10 | /27 /19 /11 | /28 /20 /12 | /29 /21 /13 | /30 /22 /14 | /31 /23 /15 | /32 /24 /16 |
-| Block size | 128 | 64 | 32 | 16 | 8 | 4 | 2 | 1 |
-| Mask octet | 128 | 192 | 224 | 240 | 248 | 252 | 254 | 255 |
-
-Subnets can only start on multiples of their block size, so `10.0.10.0/20` is not a valid network. A /16 is two /17s, sixteen /20s, 256 /24s.
+Only the octet the prefix boundary falls inside matters. Its block size is 256 minus the mask octet (/20 has mask octet 240, so blocks of 16). Round the address's octet down to a multiple of the block size for the network; add block size − 1 and set later octets to 255 for the broadcast. Subnets start only on multiples of their block size, so `10.0.10.0/20` is not a valid network. A /16 is two /17s, sixteen /20s, 256 /24s.
 
 ### Containment and overlap
 
-Prefixes are aligned blocks, so two are either disjoint or nested. To test, round both addresses down at the shorter prefix length: `172.17.0.0/16` sits inside `172.16.0.0/12` because at /12 (block size 16) 17 rounds to 16.
+Aligned blocks are either disjoint or nested (a consequence of alignment). To test, round both addresses down at the shorter prefix length: `172.17.0.0/16` sits inside `172.16.0.0/12` because at /12 (block size 16) 17 rounds to 16.
 
 When several prefixes contain a destination, forwarding uses the longest [@rfc4632]; that is why `0.0.0.0/0` works as a default. A more specific prefix inside a range you thought was yours quietly takes that slice of traffic. Mechanics: [IP routing](topic:ip-routing).
 
@@ -231,7 +223,7 @@ IANA keeps a registry of special-purpose blocks, each flagged for whether it may
 | `127.0.0.0/8` | Loopback | The whole /8; must never appear outside a host [@rfc1122] |
 | `169.254.0.0/16` | Link Local | Self-assigned; routers must not forward it [@rfc3927] |
 | `192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24` | Documentation | Not valid as source or destination [@iana-ipv4-special] |
-| `224.0.0.0/4` | Multicast | Never a host's own address; `224.0.0.0/24` stays on the link [@rfc5771] |
+| `224.0.0.0/4` | Multicast | Never a source address [@rfc1112]; `224.0.0.0/24` stays on the link [@rfc5771] |
 | `255.255.255.255/32` | Limited Broadcast | Everyone on this link; never forwarded [@rfc1122] |
 
 **Private and shared.** RFC 1918 routes must not be advertised between enterprises or to the internet; a private address reaches the internet only through [NAT](topic:nat). Merging two private networks may force renumbering [@rfc1918]. `100.64.0.0/10` lets ISPs number between their carrier-grade NAT and customers without colliding with the customer's RFC 1918 range [@rfc6598]; AWS also permits it as an additional VPC CIDR [@aws-vpc-cidr].
@@ -254,14 +246,6 @@ On AWS:
 
 **`10.0.0.77/28` as an AWS subnet.** Fourth octet, block size 16. 77 rounds down to 64. Subnet `10.0.0.64/28` spans `.64` – `.79`; AWS reserves `.64` – `.67` and `.79`, leaving 11 [@aws-subnet-sizing].
 
-Check with Python's standard library:
-
-```
-$ python3 -c "import ipaddress as i; n=i.ip_interface('10.20.37.200/20').network; \
-  print(n, n.netmask, n.broadcast_address, n.num_addresses)"
-10.20.32.0/20 255.255.240.0 10.20.47.255 4096
-```
-
 ### An address plan for environments, VPCs and AZs
 
 Goal: four AWS environments, three AZs each, connected to each other and an office VPN. Work top-down so every level is one aligned block.
@@ -275,7 +259,7 @@ Why the plan holds up:
 - **Nothing overlaps**, so any two VPCs can be peered. AWS refuses to peer VPCs whose blocks match or overlap, and the refusal applies if any one of several associated blocks overlaps, even one you do not intend to use [@aws-peering-basics].
 - **Every level summarises**: "all of prod" is one /16, "prod, AZ b" one /18.
 - **Spare space exists**, because a block cannot be resized, only supplemented [@aws-vpc-cidr].
-- **It avoids ranges other things default to.** AWS advises against `172.17.0.0/16` for VPCs [@aws-vpc-cidr]; Docker's default pools are `172.17.0.0/16` through `172.31.255.255` plus `192.168.0.0/16` [@docker-networking].
+- **It avoids ranges other things default to.** AWS says some of its services (for example Cloud9 and SageMaker AI) use `172.17.0.0/16`, so avoid it for a VPC [@aws-vpc-cidr]; Docker's default pools are `172.17.0.0/16` through `172.31.255.255` plus `192.168.0.0/16` [@docker-networking].
 
 ## Failure modes
 
@@ -289,7 +273,7 @@ Why the plan holds up:
 | Interface has a `169.254.x.x` address | No address was configured, so the host self-assigned a link-local one [@rfc3927] | `ip -br addr`; then investigate DHCP ([DHCP](topic:dhcp)) |
 | Allow-listing a partner by an address in `10.x`, `172.16–31.x` or `192.168.x` does nothing | Private addresses are not carried across the internet [@rfc1918]; the partner sees your NAT's public address | Check the source address the far end actually logs |
 
-A mask that is too long (/25 on a /24 network) is usually invisible: traffic to the other half detours through the gateway, which may send an ICMP Redirect [@rfc1122].
+A mask that is too long (/25 on a /24 network) makes the host send traffic for the other half to its gateway instead of directly [@rfc1122]. In practice that often still works, with an extra hop, which is why it goes unnoticed (practical experience, not from the RFC).
 
 ## Trade-offs
 
@@ -322,5 +306,3 @@ If addressing is consistent, suspect [routes](topic:ip-routing) and filtering.
 - [Connecting cloud networks](topic:cloud-connectivity) and [VPNs and tunnelling](topic:vpn-tunneling): where overlapping ranges block.
 - [Container networking](topic:container-networking): the bridges behind the Docker collision.
 - [IPv6](topic:ipv6): the same prefix logic without scarcity.
-
-Defer: classful addressing (class A/B/C) beyond knowing that CIDR replaced it, and exam-style variable-length subnetting drills.
