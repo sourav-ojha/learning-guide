@@ -1,0 +1,154 @@
+---
+domain: networking
+topic: connection-management
+type: guide
+title: Connection management, pooling and keep-alive
+updated: 2026-12-02
+references:
+  - id: rfc9112
+    title: "RFC 9112: HTTP/1.1"
+    url: https://www.rfc-editor.org/rfc/rfc9112
+    org: IETF
+    author: R. Fielding, M. Nottingham, J. Reschke (Eds.)
+    accessed: 2026-12-02
+    section: "9.3 Persistence; 9.3.1 Retrying Requests; 9.5 Failures and Timeouts"
+    kind: spec
+  - id: rfc1122
+    title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
+    url: https://www.rfc-editor.org/rfc/rfc1122
+    org: IETF
+    author: R. Braden (Ed.)
+    published: 1989-10
+    accessed: 2026-12-02
+    section: "4.2.3.6 TCP Keep-Alives"
+    kind: spec
+  - id: aws-alb-attributes
+    title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
+    url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
+    org: AWS
+    accessed: 2026-12-02
+    section: "Connection idle timeout; HTTP client keepalive duration"
+    kind: official-docs
+  - id: aws-nat-troubleshoot
+    title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
+    org: AWS
+    accessed: 2026-12-02
+    section: "Internet connection drops after 350 seconds; Cannot initiate more connections"
+    kind: official-docs
+  - id: node-http-agent
+    title: "Node.js documentation: HTTP, class http.Agent"
+    url: https://nodejs.org/api/http.html#class-httpagent
+    org: OpenJS Foundation
+    accessed: 2026-12-02
+    section: "new Agent([options])"
+    kind: official-docs
+  - id: hikari-sizing
+    title: "HikariCP: About Pool Sizing"
+    url: https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
+    org: HikariCP project
+    accessed: 2026-12-02
+    kind: engineering
+---
+
+## Why it matters
+
+Most "random" 502s, resets and `ECONNRESET` errors on healthy services are lifetime mismatches: one hop closed a connection that another still believed was open. Pool sizing causes the opposite problem, where a fleet of well-behaved clients exhausts a database or NAT gateway.
+
+## The 80/20
+
+- Connections are expensive to open (derivation: at least one RTT for TCP, more with TLS) and cheap to reuse, so pool and reuse them.
+- HTTP keep-alive is reuse permission [@rfc9112]. TCP keepalive is a liveness probe, off by default [@rfc1122]. Different layers, different knobs.
+- Each hop has an idle timeout. Order them so the **client's idle timeout is shortest and the origin's longest**; the side that closes first should be the one that can't be surprised.
+- Pools cap concurrency. Size them from the downstream's capacity, not from the client's thread count [@hikari-sizing].
+- Middleboxes drop state silently; keepalive probes or application pings keep it alive [@aws-nat-troubleshoot].
+
+Defer: HTTP/2 multiplexing and GOAWAY details ([HTTP versions](topic:http-versions)), TCP keepalive sysctl names, connection draining during deploys.
+
+## How it works
+
+### Persistence and reuse
+
+HTTP/1.1 connections persist by default; either side can send `Connection: close`, and either side may close at any time, so implementations must anticipate asynchronous closes [@rfc9112]. HTTP/1.0 persisted only with an explicit keep-alive option [@rfc9112].
+
+```
+client            ALB (idle 60s)           app (idle limit)
+  | req 1 ---------> | ---- req 1 --------> |
+  | <------ resp ---- | <---- resp --------- |
+  |     ... idle ...                         | app closes at its limit
+  | req 2 ---------> | ---- req 2 --------> X  (FIN already sent)
+  | <---- 502 ------- |
+```
+
+The race is inherent: a request in flight while the peer closes looks like a failure after the request was sent [@rfc9112]. The ALB documentation describes exactly this and says to configure the application's idle timeout larger than the load balancer's [@aws-alb-attributes].
+
+### TCP keepalive
+
+RFC 1122 makes keepalives optional, requires an application-level on/off switch defaulting to off, and a configurable idle interval defaulting to no less than two hours. It warns that failing to answer one probe must not be treated as a dead connection, and that the probes can break good connections during transient failures and waste bandwidth [@rfc1122]. Its main use: servers that would otherwise hold resources forever after a client vanishes [@rfc1122]. Where a stack enables it, a two-hour default does nothing for a 350 s NAT timeout, so you set the interval explicitly (OS and library specific; check yours).
+
+### Idle timeouts along the path
+
+| Hop | Behaviour |
+|---|---|
+| ALB | Closes after 60 s idle by default (1 to 4000 s). HTTP/2 PING frames do not reset it. Separately closes gracefully after the client keepalive duration (default 3600 s) regardless of activity [@aws-alb-attributes] |
+| NAT gateway | Drops flow after 350 s idle; the next packet gets RST, not FIN [@aws-nat-troubleshoot] |
+| Your server, proxy, client library | Own settings; library defaults vary and must be checked in its documentation |
+
+A client that sleeps between calls for longer than the shortest timeout will find its pooled socket dead on the next use. The failure shows as a reset or timeout on the first request after a quiet period.
+
+### Pools
+
+Node's `http.Agent` illustrates the knobs: `keepAlive` (default false), `maxSockets` per origin (default Infinity), `maxTotalSockets`, `maxFreeSockets` (default 256), and a `timeout` [@node-http-agent]. Without `keepAlive: true` each request opens a new connection, so a hot path hits the handshake cost and ephemeral port churn every time.
+
+Database pools are different: the pool is the concurrency limiter. HikariCP's guidance is a small pool, starting near cores x 2 plus effective spindles and then load testing; it reports that more threads than that only help when blocking leaves CPU idle [@hikari-sizing]. Treat the formula as a start, not a rule: the page itself says SSD behaviour was not analysed.
+
+## Practical examples
+
+**Node client with reuse and bounded concurrency** (configuration pattern, from the documented options [@node-http-agent]):
+
+```js
+const agent = new http.Agent({
+  keepAlive: true,
+  maxSockets: 50,       // per origin; default is Infinity
+  maxFreeSockets: 10,   // idle sockets kept; default 256
+});
+```
+
+**Fleet arithmetic (derivation, example numbers).** 40 pods x pool of 10 = 400 database connections. If the database allows 200, the fleet cannot fully scale; either shrink pools or add a pooling proxy. Autoscaling to 80 pods doubles the demand.
+
+**NAT port arithmetic.** One NAT gateway IPv4 address supports up to 55,000 concurrent connections [@aws-nat-troubleshoot]. Clients that open a connection per request and abandon it consume that budget; pooling and closing idle sockets release it.
+
+**Ordering timeouts (derivation).** Client idle 30 s < ALB idle 60 s < app idle 75 s. Anything the client holds is dropped by the client first, so it never reuses a socket another hop has already closed.
+
+## Failure modes
+
+| Symptom | Cause | Confirm |
+|---|---|---|
+| Intermittent 502 from ALB after quiet periods | App idle timeout shorter than ALB's [@aws-alb-attributes] | Compare timeouts; packet capture on target shows FIN before request |
+| `ECONNRESET` on first call after idle | NAT/LB dropped state, RST on next packet [@aws-nat-troubleshoot] | Failure correlates with idle time near 350 s or 60 s |
+| Long uploads cut off | Idle timeout while no bytes flow | Send data before the timeout [@aws-alb-attributes] |
+| New connections fail, existing work | NAT concurrent connection limit | CloudWatch `IdleTimeoutCount`, connection counters [@aws-nat-troubleshoot] |
+| Requests queue while database is idle | Pool too small or leaked connections | Pool wait metric versus active count |
+| Database refuses connections after scale-out | Sum of pools above server limit | Count clients x pool size (derivation) |
+
+## Trade-offs
+
+- **Long vs short idle timeout:** long saves handshakes but holds server and NAT state; short frees resources but forces reconnects.
+- **TCP keepalive vs application ping:** keepalive is cheap and invisible to HTTP proxies; an ALB does not count HTTP/2 PING as activity [@aws-alb-attributes], so only data resets it.
+- **Big vs small pool:** big hides slowness until the downstream saturates; small queues in the client where it is visible [@hikari-sizing].
+- **Retry on stale reuse:** fixes the idle race but can duplicate a non-idempotent request; HTTP allows automatic retry only in defined cases [@rfc9112].
+
+## Troubleshooting
+
+1. Note idle time before the failure; compare to each hop's timeout.
+2. Check who closed: capture on the server (`tcpdump`) and look for FIN or RST before the failed request.
+3. List timeouts client to origin; apply the ordering rule.
+4. If a NAT or firewall is in the path, enable keepalive under its timeout.
+5. Check pool metrics: active, idle, waiting; compare total demand with downstream limits.
+
+## Related topics
+
+- [Timeouts and retries](topic:timeouts-retries): what to do when reuse fails.
+- [NAT](topic:nat): flow state and port limits.
+- [Load balancing](topic:load-balancing) and [cloud load balancers](topic:cloud-load-balancers): where idle timeouts live.
+- [TCP](topic:tcp): the keepalive probe mechanics. Defer: HTTP/2 multiplexing.

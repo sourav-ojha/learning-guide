@@ -1,0 +1,80 @@
+---
+domain: networking
+topic: quic
+type: notes
+title: QUIC
+updated: 2026-12-02
+references:
+  - id: rfc9000
+    title: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
+    url: https://www.rfc-editor.org/rfc/rfc9000
+    org: IETF
+    accessed: 2026-12-02
+    section: "1 Overview; 2.1 Stream Types and Identifiers; 4.1 Data Flow Control; 5.1 Connection ID; 7 Cryptographic and Transport Handshake; 8.1 Address Validation; 9 Connection Migration; 10.1 Idle Timeout; 10.3 Stateless Reset"
+    kind: spec
+  - id: rfc9001
+    title: "RFC 9001: Using TLS to Secure QUIC"
+    url: https://www.rfc-editor.org/rfc/rfc9001
+    org: IETF
+    accessed: 2026-12-02
+    section: "4 Carrying TLS Messages; 4.6 0-RTT; 5 Packet Protection; 8.1 Protocol Negotiation; 9.2 Replay Attacks with 0-RTT"
+    kind: spec
+  - id: rfc9002
+    title: "RFC 9002: QUIC Loss Detection and Congestion Control"
+    url: https://www.rfc-editor.org/rfc/rfc9002
+    org: IETF
+    accessed: 2026-12-02
+    section: "6 Loss Detection; 7 Congestion Control; 7.2 Initial and Minimum Congestion Window"
+    kind: spec
+  - id: rfc9308
+    title: "RFC 9308: Applicability of the QUIC Transport Protocol"
+    url: https://www.rfc-editor.org/rfc/rfc9308
+    org: IETF
+    accessed: 2026-12-02
+    section: "2 The Necessity of Fallback; 3.2 Session Resumption versus Keep-Alive; 4.5 Stream Limit Commitments; 11 Information Exposure and the Connection ID; 11.1 Server-Generated Connection ID; 11.2 Mitigating Timing Linkability with Connection ID Migration"
+    kind: spec
+---
+
+## Core ideas
+
+- QUIC is a secure, multiplexed transport carried in UDP datagrams; TLS 1.3 is built into the handshake [@rfc9000][@rfc9001].
+- Streams are independent in the transport, so loss on one does not block delivery on others (contrast with [TCP](topic:tcp) carrying [HTTP/2](topic:http-versions)).
+- A connection is identified by connection IDs, not the 4-tuple, which allows migration across networks [@rfc9000].
+- Loss recovery and congestion control run in the QUIC stack (user space in most implementations); the default controller is NewReno-like and replaceable [@rfc9002].
+- Operationally: UDP may be blocked, load balancers must route by connection ID, and encrypted headers reduce on-path visibility [@rfc9308].
+
+## Key mechanisms
+
+- Handshake: TLS messages ride in CRYPTO frames; no TLS records. Four encryption levels: Initial, 0-RTT, Handshake, 1-RTT [@rfc9001].
+- Minimum 1-RTT handshake can complete in as few as four UDP datagrams [@rfc9000].
+- Flow control at stream and connection level; stream concurrency set by MAX_STREAMS [@rfc9000].
+- Address validation: before validation a server sends at most 3x the bytes it received; client Initials are padded to at least 1200 bytes [@rfc9000].
+- Migration: only clients migrate in QUIC v1; new path is validated first [@rfc9000].
+
+## Facts worth remembering
+
+- Stream IDs: 62-bit; low bit = initiator (0 client, 1 server); next bit = bidirectional or unidirectional [@rfc9000].
+- Client's first Destination Connection ID: at least 8 bytes, unpredictable [@rfc9000].
+- Initial window: 10 x max_datagram_size, capped at max(14,720 bytes, 2 x max_datagram_size); minimum window recommended 2 x max_datagram_size [@rfc9002].
+- Packet-loss thresholds: 3 packets or 9/8 RTT [@rfc9002].
+- NAT UDP state commonly expires after about 30 s idle (RFC 9308 cites this) [@rfc9308].
+- ALPN is required; no match closes with no_application_protocol (0x0178) [@rfc9001].
+
+## Common misconceptions
+
+- "QUIC is faster on every path": it removes TCP head-of-line blocking and a handshake round trip; on clean low-latency links gains are small (reasoned, not a measured claim).
+- "0-RTT is free": replayable; the most effective defence is disabling it [@rfc9001].
+- "Connection IDs make you invisible": linkability remains via timing [@rfc9308].
+
+## Practical implications
+
+- Open UDP/443; keep TCP fallback [@rfc9308].
+- L4 load balancers hashing 4-tuples break connections on rebinding; route on connection ID [@rfc9308].
+- Plan for reduced packet-level visibility; rely on endpoint logs and qlog-style telemetry (derived).
+
+## Terminology
+
+- Connection ID (CID): identifier chosen by each endpoint for routing and migration.
+- CRYPTO frame: carries TLS handshake bytes.
+- 0-RTT: application data sent with the first flight, replayable.
+- Path validation: proof a peer can receive at a new address.

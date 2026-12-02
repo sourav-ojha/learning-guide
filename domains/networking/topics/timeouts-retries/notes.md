@@ -1,0 +1,89 @@
+---
+domain: networking
+topic: timeouts-retries
+type: notes
+title: Timeouts, retries and backoff
+updated: 2026-12-02
+references:
+  - id: aws-timeouts-retries
+    title: "Timeouts, retries and backoff with jitter (Amazon Builders' Library)"
+    url: https://builder.aws.com/content/3EumjoZascWd1oZiEgL8ORlv3qE/timeouts-retries-and-backoff-with-jitter
+    org: AWS
+    author: Marc Brooker
+    published: 2019-12
+    accessed: 2026-12-02
+    kind: engineering
+  - id: rfc9110
+    title: "RFC 9110: HTTP Semantics"
+    url: https://www.rfc-editor.org/rfc/rfc9110
+    org: IETF
+    author: R. Fielding, M. Nottingham, J. Reschke (Eds.)
+    accessed: 2026-12-02
+    section: "9.2.2 Idempotent Methods"
+    kind: spec
+  - id: grpc-deadlines
+    title: "gRPC: Deadlines"
+    url: https://grpc.io/docs/guides/deadlines/
+    org: gRPC
+    accessed: 2026-12-02
+    kind: official-docs
+  - id: sre-overload
+    title: "Site Reliability Engineering: Handling Overload"
+    url: https://sre.google/sre-book/handling-overload/
+    org: Google
+    accessed: 2026-12-02
+    section: "Retries"
+    kind: engineering
+---
+
+## Core ideas
+
+- Every remote call needs a connect timeout and an overall deadline; gRPC has no deadline unless you set one, so a client can wait forever [@grpc-deadlines].
+- A retry is only safe if repeating the request has the same effect: idempotency [@rfc9110].
+- Retries multiply load exactly when a dependency is weakest. Bound them with attempt limits and budgets [@sre-overload].
+- Backoff spaces retries out; jitter stops clients retrying in lockstep [@aws-timeouts-retries].
+- Retry at one layer only.
+
+## Key mechanisms
+
+- **Timeout vs deadline.** A timeout is a duration; a deadline is a fixed point in time. A timeout becomes a deadline when the call starts [@grpc-deadlines].
+- **Propagation.** A server calling onward passes on the remaining time, sent as a relative timeout to avoid clock skew; defaults differ by gRPC language [@grpc-deadlines].
+- **Choosing a value.** Pick an acceptable false-timeout rate (example: 0.1%), use the downstream percentile that matches (p99.9), add network allowance [@aws-timeouts-retries].
+- **Cancellation.** After expiry the client stops waiting; the server must stop its own work [@grpc-deadlines].
+- **Budgets.** Google: up to 3 attempts per request, and retry only while retries are under 10% of the client's requests [@sre-overload].
+- **Token bucket.** Retries spend tokens, then continue at a fixed rate [@aws-timeouts-retries].
+
+## Facts worth remembering
+
+| Fact | Value |
+|---|---|
+| Idempotent methods | PUT, DELETE and safe methods (GET, HEAD, OPTIONS, TRACE) [@rfc9110] |
+| Client rule | SHOULD NOT auto-retry non-idempotent methods; proxies MUST NOT [@rfc9110] |
+| Amplification example | 3 retries at each of 5 layers gives about 243x load on the database [@aws-timeouts-retries] |
+| Google per-client budget | 10% retries, bringing worst case to about 1.1x [@sre-overload] |
+| Google per-request cap | 3 attempts, worst case just under 3x without a client budget [@sre-overload] |
+
+## Common misconceptions
+
+- **"Retries improve reliability."** Only for transient, isolated faults; during overload they deepen it [@aws-timeouts-retries].
+- **"A timeout means the request failed."** It means the client stopped waiting; the server may still complete it [@grpc-deadlines].
+- **"POST is never retryable."** It is if you add an idempotency token; EC2 RunInstances does [@aws-timeouts-retries].
+- **"Retry every layer for safety."** Causes combinatorial explosion [@sre-overload].
+- **"Circuit breakers fix it."** They add modal behaviour that is hard to test [@aws-timeouts-retries].
+
+## Practical implications
+
+- Set timeouts in a well-tested client; check whether they cover DNS and TLS. A 20 ms timeout failed after deploys because it included new TLS setup [@aws-timeouts-retries].
+- Add jitter to periodic jobs too [@aws-timeouts-retries].
+- Make retried writes idempotent with a request token.
+- Give the outer deadline room for inner attempts (derivation: inner timeout x attempts must fit).
+
+## Terminology
+
+| Term | Meaning |
+|---|---|
+| Deadline | Absolute time after which the caller stops waiting [@grpc-deadlines] |
+| Idempotent | Repeats have the same intended effect as one [@rfc9110] |
+| Retry budget | Cap on retries as a fraction of traffic [@sre-overload] |
+| Jitter | Randomness added to delays |
+| Retry amplification | Load multiplied by stacked retries |
