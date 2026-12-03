@@ -3,37 +3,37 @@ domain: networking
 topic: tcp-congestion-control
 type: notes
 title: TCP congestion control
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
     org: IETF
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "3.1 Slow Start and Congestion Avoidance; 3.2 Fast Retransmit/Fast Recovery"
     kind: spec
   - id: rfc9438
     title: "RFC 9438: CUBIC for Fast and Long-Distance Networks"
     url: https://www.rfc-editor.org/rfc/rfc9438
     org: IETF
-    accessed: 2026-12-02
-    section: "3.3 RTT Independence; 4.2 Window Increase; 4.3 Reno-Friendly Region; 4.6 Multiplicative Decrease; 5.1 Fairness to Reno"
+    accessed: 2026-12-03
+    section: "3.3 Principle 3 for RTT-Fairness; 4.2 Window Increase; 4.3 Reno-Friendly Region; 4.6 Multiplicative Decrease; 5.1 Fairness to Reno"
     kind: spec
   - id: rfc6928
     title: "RFC 6928: Increasing TCP's Initial Window"
     url: https://www.rfc-editor.org/rfc/rfc6928
     org: IETF
     published: 2013-04
-    accessed: 2026-12-02
-    section: "2 TCP Modification; 5.1 Reducing Latency; 6 Mitigation of Negative Impact; 12 Monitoring"
+    accessed: 2026-12-03
+    section: "2 TCP Modification; 5.1 Reducing Latency; 8 Mitigation of Negative Impact; 12 Usage and Deployment Recommendations"
     kind: spec
   - id: bbr-draft
     title: "BBR Congestion Control (draft-ietf-ccwg-bbr-07, Internet-Draft)"
     url: https://datatracker.ietf.org/doc/html/draft-ietf-ccwg-bbr
     org: IETF
     author: N. Cardwell, I. Swett, J. Beshay
-    accessed: 2026-12-02
-    section: "Abstract; 1 Introduction; 2.9 Pacing and Volume Control; 5.3 State Machine"
+    accessed: 2026-12-03
+    section: "Abstract; 1 Introduction; 2.9 Network Path Model Parameters; 5.1 State Machine"
     kind: spec
 ---
 

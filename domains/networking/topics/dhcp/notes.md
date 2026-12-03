@@ -82,7 +82,7 @@ references:
 - **"DHCP gives only an IP."** It also carries mask, router, DNS and more [@rfc2132].
 - **"The lease expires and the host drops off at once."** Renewal starts at about half the lease [@rfc2131].
 - **"DHCP sets the cloud instance's identity."** Instance ID, tags and similar come from metadata [@aws-imds].
-- **"Editing resolv.conf is enough."** It is read by the resolver [@resolv-conf], but on hosts where a network manager writes it, DHCP renewal may overwrite it. Which tool owns it was not verified here.
+- **"Editing resolv.conf is enough."** It is read by the resolver [@resolv-conf], but on hosts where a network manager writes it, DHCP renewal may overwrite it. Which tool owns it depends on the distribution; check which service manages it on your hosts.
 
 ## Practical implications
 
@@ -90,7 +90,7 @@ references:
 - DNS problems on instances usually start in the VPC option set [@aws-dhcp-options].
 - With no option set on Nitro instances AWS configures `169.254.169.253` as DNS; on Xen instances no DNS is configured [@aws-dhcp-concepts].
 - A dual-stack instance gets its IPv6 address from DHCPv6 but no extra settings from it; IPv6-only subnets also get DNS names [@aws-dhcp-options].
-- Containers: not covered; not verified in this run.
+- Containers: not covered here; see [container networking](topic:container-networking).
 
 ## Terminology
 

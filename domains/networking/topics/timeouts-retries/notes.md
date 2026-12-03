@@ -3,7 +3,7 @@ domain: networking
 topic: timeouts-retries
 type: notes
 title: Timeouts, retries and backoff
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: aws-timeouts-retries
     title: "Timeouts, retries and backoff with jitter (Amazon Builders' Library)"
@@ -11,7 +11,7 @@ references:
     org: AWS
     author: Marc Brooker
     published: 2019-12
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     kind: engineering
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
@@ -59,7 +59,7 @@ references:
 |---|---|
 | Idempotent methods | PUT, DELETE and safe methods (GET, HEAD, OPTIONS, TRACE) [@rfc9110] |
 | Client rule | SHOULD NOT auto-retry non-idempotent methods; proxies MUST NOT [@rfc9110] |
-| Amplification example | 3 retries at each of 5 layers gives about 243x load on the database [@aws-timeouts-retries] |
+| Amplification example | AWS: 3 retries at each of 5 layers, 243x database load [@aws-timeouts-retries]; derivation: 243 = 3^5 counts 3 attempts per layer, while 3 retries (4 attempts) gives 4^5 = 1024x |
 | Google per-client budget | 10% retries, bringing worst case to about 1.1x [@sre-overload] |
 | Google per-request cap | 3 attempts, worst case just under 3x without a client budget [@sre-overload] |
 

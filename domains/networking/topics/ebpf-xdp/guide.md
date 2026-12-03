@@ -73,12 +73,12 @@ tc programs get an `sk_buff` with metadata such as mark and priority, at the cos
 ### Where you meet it
 
 - **CNIs**: Cilium defaults to tunnel mode (VXLAN or Geneve), and offers native routing, where packets not for a local endpoint go to the kernel routing subsystem [@cilium-routing]. See [overlay networks](topic:overlay-networks).
-- **Load balancers and DDoS filters**: early drop and redirect at XDP (use case described by the program-type guide as early filtering; named products not verified here).
-- **Observability**: tools attach programs to hooks to count and trace packets; see [network observability](topic:network-observability). Specific tools were not verified in this run.
+- **Load balancers and DDoS filters**: early drop and redirect at XDP (the program-type guide describes early filtering as the use case; it does not name products).
+- **Observability**: tools attach programs to hooks to count and trace packets; see [network observability](topic:network-observability). This guide names no specific tool; check your tool's documentation for which hooks it attaches to.
 
 ## Practical examples
 
-Illustrative, not captured; syntax is an example of the iproute2 form and not verified against a source in this run.
+Example commands only, not captured output; check `ip-link(8)` and `bpftool(8)` on your system for the exact syntax and output.
 
 ```
 ip link show dev eth0          # attached XDP program, if any, appears in the output
@@ -100,7 +100,7 @@ bpftool map dump id 12         # inspect a map (example id)
 
 - **XDP vs tc**: speed and early drop versus skb metadata and egress [@cilium-bpf-progtypes].
 - **Native vs generic XDP**: driver support needed for performance [@cilium-bpf-progtypes].
-- **eBPF dataplane vs iptables**: a different mental model and debugging toolset; verified performance comparisons were not read here.
+- **eBPF dataplane vs iptables**: a different mental model and debugging toolset; this guide gives no performance comparison; measure on your own workload.
 - **Overlay vs native routing** in an eBPF CNI: network requirements versus overhead [@cilium-routing].
 
 ## Troubleshooting

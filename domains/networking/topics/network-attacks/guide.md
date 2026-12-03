@@ -39,6 +39,13 @@ references:
     org: CISA
     accessed: 2026-12-02
     kind: official-docs
+  - id: linux-ip-sysctl
+    title: "IP Sysctl - The Linux Kernel documentation"
+    url: https://docs.kernel.org/networking/ip-sysctl.html
+    org: The Linux kernel
+    accessed: 2026-12-03
+    section: "tcp_syncookies"
+    kind: official-docs
 ---
 
 ## Why it matters
@@ -107,7 +114,7 @@ ss -tn state established | wc -l       # stays flat during the attack
 sysctl net.ipv4.tcp_syncookies          # Linux: 0 off, 1 on under pressure
 ```
 
-The sysctl name and meaning are Linux-specific and were not verified against kernel docs in this run; check your kernel's documentation before relying on them.
+`tcp_syncookies` is Linux-specific. The kernel documentation says syncookies are sent when a socket's SYN backlog overflows, the default is 1, and setting it to 2 generates them unconditionally for testing [@linux-ip-sysctl]. It also calls them a fallback that must not be used to cope with legitimate load, and warns that they disable TCP extensions [@linux-ip-sysctl].
 
 Which attack applies to which asset (derivation):
 

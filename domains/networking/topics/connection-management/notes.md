@@ -3,7 +3,7 @@ domain: networking
 topic: connection-management
 type: notes
 title: Connection management, pooling and keep-alive
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
@@ -26,22 +26,29 @@ references:
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Internet connection drops after 350 seconds; Cannot initiate more connections"
     kind: official-docs
   - id: node-http-agent
-    title: "Node.js documentation: HTTP, class http.Agent"
-    url: https://nodejs.org/api/http.html#class-httpagent
+    title: "Node.js v22 documentation: HTTP"
+    url: https://nodejs.org/docs/latest-v22.x/api/http.html
     org: OpenJS Foundation
-    accessed: 2026-12-02
-    section: "new Agent([options])"
+    accessed: 2026-12-03
+    section: "new Agent([options]); http.globalAgent; server.keepAliveTimeout"
+    kind: official-docs
+  - id: aws-nat-basics
+    title: "NAT gateway basics (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
+    org: AWS
+    accessed: 2026-12-03
+    section: "Characteristics and rules"
     kind: official-docs
   - id: hikari-sizing
     title: "HikariCP: About Pool Sizing"
@@ -75,19 +82,21 @@ references:
 | AWS ALB client keepalive duration | 3600 s default, 60 s to 7 days; closes gracefully, not on idle [@aws-alb-attributes] |
 | AWS ALB and HTTP/2 PING | Does not reset the idle timeout [@aws-alb-attributes] |
 | AWS NAT gateway idle timeout | 350 s; later packets get RST, no FIN [@aws-nat-troubleshoot] |
-| NAT gateway ports | Up to 55,000 concurrent connections per IPv4 address [@aws-nat-troubleshoot] |
-| Node `http.Agent` | `keepAlive` false, `maxSockets` Infinity, `maxFreeSockets` 256 [@node-http-agent] |
+| NAT gateway ports | Up to 55,000 simultaneous connections per IPv4 address to each unique destination (IP, port, protocol) [@aws-nat-basics] |
+| Node `http.Agent` | New Agent: `keepAlive` false, `maxSockets` Infinity, `maxFreeSockets` 256; `http.globalAgent` has keep-alive on since v19 [@node-http-agent] |
+| Node `http` server | `keepAliveTimeout` 5000 ms default (v22), shorter than ALB 60 s: classic 502 cause [@node-http-agent] [@aws-alb-attributes] |
 | Pool size starting point | cores x 2 + effective spindles; load test around it [@hikari-sizing] |
 
 ## Common misconceptions
 
 - **"Keep-alive keeps the connection alive forever."** It only permits reuse; any hop may close an idle connection [@rfc9112].
-- **"TCP keepalive is on."** Off by default per RFC 1122 [@rfc1122]. Node's agent does not enable it unless `keepAlive` is set [@node-http-agent].
+- **"TCP keepalive is on."** Off by default per RFC 1122 [@rfc1122].
 - **"More pool connections, more throughput."** Past core count, threads add context switching [@hikari-sizing].
 - **"A NAT gateway closes connections politely."** It sends RST on the next packet, no FIN [@aws-nat-troubleshoot].
 
 ## Practical implications
 
+- Raise Node's `server.keepAliveTimeout` above the ALB idle timeout; the 5 s default is too short [@node-http-agent].
 - Make the server-side idle timeout larger than every upstream hop's. AWS says to set the application idle timeout above the ALB's, or the ALB can send to a closed socket and return 502 [@aws-alb-attributes].
 - Where NAT is in the path, enable TCP keepalive below 350 s [@aws-nat-troubleshoot].
 - Total pool sizes across all instances must fit the database connection limit (derivation).

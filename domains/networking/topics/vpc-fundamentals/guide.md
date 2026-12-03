@@ -3,7 +3,7 @@ domain: networking
 topic: vpc-fundamentals
 type: guide
 title: VPC fundamentals
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: route-priority
     title: "Amazon VPC User Guide: How route priority works"
@@ -29,13 +29,13 @@ references:
     title: "NAT gateways (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     kind: official-docs
   - id: natgw-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     kind: official-docs
   - id: subnet-sizing
     title: "Amazon VPC User Guide: Subnet CIDR blocks"
@@ -62,6 +62,18 @@ references:
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+  - id: natgw-regional
+    title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
+  - id: whatsnew-regional-nat
+    title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
+    url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
 ---
 
 ## Why it matters
@@ -73,7 +85,7 @@ A VPC is a software-defined L3 network: a CIDR range, subnets carved from it, an
 - **"Public subnet" is a routing fact, not a setting.** A subnet whose route table has a route to an internet gateway is public; without one it is private. [@igw]
 - **Routing picks the longest matching prefix.** The automatic `local` route covers the VPC CIDR; `0.0.0.0/0` is only the fallback. [@route-priority]
 - **Internet reachability needs both a route and a public address.** The instance never sees its public IP; the internet gateway translates. [@igw]
-- **Private instances reach out through a NAT gateway**, which lives in a public subnet and is zonal. One NAT per AZ, routed from that AZ's subnets. [@natgw] [@natgw-basics]
+- **Private instances reach out through a NAT gateway.** A standard (zonal) gateway lives in one AZ's public subnet: one per AZ, routed from that AZ's subnets. A regional gateway is the newer alternative. [@natgw] [@natgw-basics] [@natgw-regional]
 - **CIDR plans are hard to change.** Size for growth, avoid overlap with anything you will ever connect.
 - **Debug with Reachability Analyzer first, flow logs second.**
 
@@ -116,11 +128,13 @@ IPv6 addresses are globally unique and public by default, so for IPv6 only the r
 
 A public NAT gateway sits in a public subnet with an Elastic IP; private subnets route `0.0.0.0/0` to it. It allows outbound connections only: connections must start inside the VPC. [@natgw] Source address is rewritten twice: instance to NAT's private IP, then the IGW maps that to the Elastic IP. [@natgw]
 
-Limits that bite: 55,000 simultaneous connections per unique destination (IP, port, protocol) per attached IPv4 address, raisable by adding addresses up to 8; the gateway is in one AZ, so a shared NAT takes other AZs offline if its own AZ fails; security groups cannot be attached to it. [@natgw-basics]
+Limits that bite (zonal gateway): 55,000 simultaneous connections per unique destination (IP, port, protocol) per attached IPv4 address, raisable by adding addresses up to 8 (a public gateway is limited to 2 Elastic IPs by default); the gateway is in one AZ, so a shared NAT takes other AZs offline if its own AZ fails; security groups cannot be attached to it. [@natgw-basics]
+
+Regional NAT gateways (announced November 2025 [@whatsnew-regional-nat]) differ: you create one for the VPC in regional availability mode, it expands and contracts across AZs as workloads appear, needs no public subnet, and one route target serves every AZ. Automatic mode lets AWS manage addresses and AZ expansion; manual mode leaves both to you. Expansion to a new AZ can take up to 60 minutes, during which traffic is processed in another zone. Regional gateways do not support private NAT, and AWS advises zonal gateways for that. They allow up to 32 addresses per AZ against 8 for zonal. [@natgw-regional] Existing designs, including the layout below, use zonal gateways.
 
 ## Practical examples
 
-Per-AZ egress layout (derivation from the rules above):
+Per-AZ egress layout with zonal gateways (derivation from the rules above):
 
 ```
 AZ-a  public  10.0.0.0/24  0.0.0.0/0 -> igw      holds nat-a
@@ -154,7 +168,7 @@ Reachability Analyzer produces hop-by-hop details when reachable and names the b
 
 ## Trade-offs
 
-- **NAT per AZ vs shared:** per-AZ costs more and survives AZ loss; shared is cheaper but a single AZ failure removes egress for all. [@natgw-basics]
+- **Zonal NAT per AZ vs shared:** per-AZ costs more and survives AZ loss; shared is cheaper but a single AZ failure removes egress for all. [@natgw-basics]
 - **Large vs small subnets:** a /28 wastes five addresses (31%); oversized subnets waste your CIDR budget. [@subnet-sizing]
 - **Public instances vs NAT:** public addresses avoid NAT limits but expose hosts to the filters you must get right.
 - **Narrow default routes:** the IGW route can be scoped to specific ranges instead of `0.0.0.0/0`. [@igw]

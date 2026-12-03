@@ -3,56 +3,63 @@ domain: networking
 topic: kubernetes-networking
 type: notes
 title: Kubernetes networking
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: k8s-net
     title: "Kubernetes documentation: Services, Load Balancing, and Networking"
     url: https://kubernetes.io/docs/concepts/services-networking/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "The Kubernetes network model"
     kind: official-docs
   - id: k8s-service
     title: "Kubernetes documentation: Service"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "Defining a Service; Virtual IP and cluster IP"
+    accessed: 2026-12-03
+    section: "Defining a Service; Virtual IP addressing mechanism"
     kind: official-docs
   - id: k8s-vips
     title: "Kubernetes documentation: Virtual IPs and Service Proxies"
     url: https://kubernetes.io/docs/reference/networking/virtual-ips/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "iptables proxy mode"
     kind: official-docs
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Services; Pods"
     kind: official-docs
   - id: k8s-cni
     title: "Kubernetes documentation: Network Plugins"
     url: https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "Kubelet and Container Runtime; What the Plugin Does"
+    accessed: 2026-12-03
+    section: "Installation; Network Plugin Requirements"
     kind: official-docs
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "The two sorts of pod isolation; Behavior of NetworkPolicy"
+    accessed: 2026-12-03
+    section: "The two sorts of pod isolation; The NetworkPolicy resource"
     kind: official-docs
   - id: k8s-ingress
     title: "Kubernetes documentation: Ingress"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "What is Ingress?"
+    kind: official-docs
+  - id: man-resolv
+    title: "resolv.conf(5) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
+    org: man7.org (Linux man-pages)
+    accessed: 2026-12-03
+    section: "search; options (ndots)"
     kind: official-docs
 ---
 
@@ -89,12 +96,11 @@ references:
 - **"The Service IP is on an interface."** It is virtual, implemented by proxy rules [@k8s-service] [@k8s-vips].
 - **"NetworkPolicy always works."** Without a supporting plugin the API exists but has no effect [@k8s-net] [@k8s-netpol].
 - **"An Ingress resource exposes the app."** It has no effect without a controller [@k8s-ingress].
-- **"Short names cost nothing."** A name with fewer than ndots dots is tried against search domains first [@k8s-dns].
+- **"Short names cost nothing."** Per resolv.conf(5), a name with fewer than ndots dots is tried with each search domain in turn; enough dots and it is tried as an absolute name first [@man-resolv].
 
 ## Practical implications
 
 - Reach same-namespace Services by short name, other namespaces by `name.ns` [@k8s-dns].
-- Trailing-dot FQDNs avoid search-list expansion (derivation from the ndots rule).
 - Start with a default-deny policy per namespace and add allows; verify the plugin enforces it [@k8s-netpol].
 - Large clusters: iptables rule volume grows per Service and endpoint; tune sync settings or consider other modes [@k8s-vips].
 

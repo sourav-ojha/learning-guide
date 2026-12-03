@@ -8,18 +8,9 @@ It is not a bookmark collection, a news feed, or a textbook generated up front. 
 
 | Domain | Topics | With material | Case studies | Glossary |
 |---|---|---|---|---|
-| [Networking](domains/networking/curriculum.yaml) | 48 | 6 (draft) | 1 | 58 terms |
+| [Networking](domains/networking/curriculum.yaml) | 48 | 48 (all `draft`) | 1 | 67 terms |
 
-Developed so far, all `draft` (written from cited sources, not yet human-reviewed):
-
-| Topic | Material |
-|---|---|
-| Layered models and the journey of a packet | notes, guide |
-| IP addressing and subnetting | notes, guide |
-| TCP | notes, guide, deep dive |
-| DNS resolution | notes, guide, case study (Facebook, October 2021) |
-| HTTP semantics | notes, guide |
-| TLS | notes, guide |
+All material is `draft`: written from cited sources, not yet human-reviewed. No topic is `reviewed` or `published`. See [docs/audits/](docs/audits/) for the V1 audit, including known defects and the plan to verify the core topics first.
 
 ## Quick start
 
