@@ -40,7 +40,7 @@ test('a complete, fresh topic produces no candidate', () => {
 
 test('validator warnings become improvement reasons', () => {
   const d = domain([topic('a', { status: 'draft' })], [doc('a', 'notes'), doc('a', 'guide')]);
-  const c = selectCandidates(d, { ...opts, warnings: ['domains/t/topics/a/guide.md: section "## How it works" makes technical claims but has no citation'] });
+  const c = selectCandidates(d, { ...opts, warnings: [{ file: 'domains/t/topics/a/guide.md', code: 'uncited-section', message: 'section "## How it works" makes technical claims but has no citation' }] });
   assert.equal(c[0].kind, 'improve');
   assert.match(c[0].reasons[0], /no citation/);
 });
@@ -90,4 +90,28 @@ test('deferred feed items are offered again, then dropped after the offer limit 
   const b = item('b', '2026-12-01');
   plan = planOffers({ seen: { [b.url]: '2026-12-01' }, pending: { [b.url]: { item: b, offered: 1 } } }, [], new Set([b.url]), '2026-12-02');
   assert.equal(plan.items.length, 0);
+});
+
+test('structural problems rank by warning code, not message text', () => {
+  const d = domain([topic('a', { status: 'draft' }), topic('b', { status: 'draft' })], [doc('a', 'notes'), doc('a', 'guide'), doc('b', 'notes'), doc('b', 'guide')]);
+  const w = (file, code, message) => ({ file: `domains/t/topics/${file}/guide.md`, code, message });
+  // Same words in both messages; only the code differs.
+  const c = selectCandidates(d, { ...opts, warnings: [w('a', 'over-budget', 'too long'), w('b', 'other', 'too long')] });
+  assert.equal(c[0].topic, 'a');
+  assert.ok(c[0].score - c[1].score >= 20);
+});
+
+test('core topics outrank equally important non-core topics', () => {
+  const d = domain([topic('x', { status: 'draft', importance: 'most-used', core: true }), topic('y', { status: 'draft', importance: 'most-used' })], [doc('x', 'notes'), doc('x', 'guide'), doc('y', 'notes'), doc('y', 'guide')]);
+  const warn = (id) => ({ file: `domains/t/topics/${id}/guide.md`, code: 'other', message: 'something to fix' });
+  const c = selectCandidates(d, { ...opts, warnings: [warn('x'), warn('y')] });
+  assert.deepEqual(c.map((x) => x.topic), ['x', 'y']);
+});
+
+test('references past verify_by become verify candidates', () => {
+  const stale = { ...doc('a', 'guide'), data: { ...doc('a', 'guide').data, references: [{ id: 'r1', title: 'R', url: 'https://e.org/r', accessed: '2026-01-02', volatility: 'fast', verify_by: '2026-03-01' }] } };
+  const d = domain([topic('a', { status: 'draft' })], [doc('a', 'notes'), stale]);
+  const c = selectCandidates(d, { ...opts, today: '2026-06-01', staleDays: 100000 });
+  assert.equal(c.find((x) => x.kind === 'verify')?.topic, 'a');
+  assert.deepEqual(selectCandidates(d, { ...opts, today: '2026-02-01', staleDays: 100000 }).filter((x) => x.kind === 'verify'), []);
 });
