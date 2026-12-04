@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc4732
     org: IETF
     accessed: 2026-12-02
-    section: "1 Introduction; 2 Current DoS Attacks; 3 Reflection and Amplification; 4 Mitigation"
+    section: "1 Introduction; 2 An Overview of Denial-of-Service Threats; 3 Attack Amplifiers; 4 Mitigation"
     kind: spec
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"

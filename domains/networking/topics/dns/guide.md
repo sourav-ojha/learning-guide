@@ -24,7 +24,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc2181
     org: IETF
     accessed: 2026-11-30
-    section: "5 Resource Record Sets; 6 Zone Cuts; 8 Time to Live; 9 The TC header bit; 10 Naming issues"
+    section: "5 Resource Record Sets; 6 Zone Cuts; 8 Time to Live; 9 The TC (truncated) header bit; 10 Naming issues"
     kind: spec
   - id: rfc2308
     title: "RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)"

@@ -40,7 +40,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc6691
     org: IETF
     accessed: 2026-12-02
-    section: "2 Terminology and Calculation"
+    section: "2 The Short Statement"
     kind: spec
 ---
 

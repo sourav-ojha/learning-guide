@@ -688,3 +688,10 @@ P0-1 (fix known defects, remove process language) was carried out on branch `aud
 | D16 README counts | Fixed |
 
 Not done: P0-2 (claim anchors) and P0-3 (core path). Process language was removed by rewording or deleting; the claims behind it were not independently re-verified beyond `tcp_syncookies`, which now cites the kernel documentation. The fixes themselves have not had a second independent review pass.
+
+### Update 2026-12-04: D13 extended to all topics
+
+Every `section` value in every topic's `references` was checked against the live source (1,234 parts across all 48 topics; every URL fetched). Fifteen RFC section titles in 11 topics were wrong or paraphrased (bgp, anycast-global-traffic, ddos-mitigation, dns, ethernet-arp, http-caching, icmp-mtu, overlay-networks, realtime-protocols, udp, vpn-tunneling) and were replaced with the RFC's own titles, read from the RFC text. Not checkable by title and left as they were: bare section-number lists (tls, http), free-text descriptions (for example `REQ-4`, option lists), and NIST PDFs. The only title-style miss still reported (dns, RFC 2181 section 9) is a false positive from the checker stripping parentheses. This corrects labels only; it does not re-verify that each cited section supports the sentence it is attached to.
+
+Still open from P0-1: the independent second review pass of the Appendix A fixes.
+

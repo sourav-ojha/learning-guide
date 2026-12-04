@@ -56,7 +56,7 @@ references:
     author: R. Bonica, F. Baker, G. Huston, R. Hinden, O. Troan, F. Gont
     published: 2020-09
     accessed: 2026-11-30
-    section: "3.2 Policy-Based Routing; 3.4 Stateless Firewalls; 3.5 ECMP, LAGs and Load Balancers; 3.7 Security Vulnerabilities; 6.1 For Application and Protocol Developers"
+    section: "3.2 Policy-Based Routing; 3.4 Stateless Firewalls; 3.5 Equal-Cost Multipath, Link Aggregate Groups, and Stateless Load Balancers; 3.7 Security Vulnerabilities; 6.1 For Application and Protocol Developers"
     kind: spec
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"

@@ -19,7 +19,7 @@ references:
     org: IETF
     author: S. Cheshire
     accessed: 2026-12-02
-    section: "1.1 Conventions and Terminology; 2.1 Probing an Address; 2.4 Ongoing Address Conflict Detection and Address Defense; 3 Why ARP Announcements Use ARP Request Packets"
+    section: "1.1 Conventions and Terminology; 2.1 Probing an Address; 2.4 Ongoing Address Conflict Detection and Address Defense; 3 Why Are ARP Announcements Performed Using ARP Request Packets and Not ARP Reply Packets?"
     kind: spec
   - id: ip-neighbour
     title: "ip-neighbour(8) - Linux manual page"
