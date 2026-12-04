@@ -1,0 +1,30 @@
+topic: timeouts-retries
+questions:
+  - id: timeouts-retries-1
+    kind: predict
+    scenario: "A request passes through five service layers before it reaches the database. Every layer retries a failed call up to 3 times after the first attempt. The database is slow, so every call at every layer fails and is retried."
+    question: "In the worst case, how many times normal load does the database see, and what should you change?"
+    answer: "Three retries means 4 attempts per layer, so the worst case is 4^5 = 1024x (a derivation). The AWS article's 243x figure counts 3 attempts per layer, 3^5. Either way recovery becomes unlikely. Retry at a single point in the stack, and add a per-request attempt cap plus a per-client retry budget."
+    section: "How it works"
+    refs: [aws-timeouts-retries, sre-overload]
+  - id: timeouts-retries-2
+    kind: diagnose
+    scenario: "After every deploy, a service logs a burst of timeouts to a downstream HTTPS API that answers in a few milliseconds on warm connections. The client timeout is 20 ms. The errors fade within minutes and concentrate on the first requests each new instance makes."
+    question: "Why does a timeout that looks generous in steady state fail right after deploy, and what is the fix?"
+    answer: "A timeout sized from warm steady-state latency does not cover connection setup. The first request on a fresh instance pays for establishing a new secure connection and can exceed a tight timeout. Measure latency including setup, check whether your client's timeout covers DNS and TLS, and open connections at startup, which is the fix the AWS article describes for the same symptom."
+    section: "How it works"
+    refs: [aws-timeouts-retries]
+  - id: timeouts-retries-3
+    kind: decide
+    scenario: "A caller gives your service A a 1000 ms deadline. A spends 100 ms of its own work, then calls B with a 400 ms per-attempt timeout, 2 attempts, and 100 ms backoff between them. B is sometimes slow."
+    question: "Does this configuration fit the budget, and what would you change?"
+    answer: "It fits only with zero slack: 900 ms remain after A's 100 ms, and 2 x 400 + 100 = 900 (derivation with example numbers). Shorten the per-attempt timeout to about 300 ms (2 x 300 + 100 = 700) or allow a single attempt, and propagate the remaining deadline so each hop spends only what is left."
+    section: "Practical examples"
+    refs: [aws-timeouts-retries, grpc-deadlines]
+  - id: timeouts-retries-4
+    kind: diagnose
+    scenario: "A client posts a payment request with a 2 s timeout and automatically retries once on timeout. Support now sees duplicate charges for a few customers. Server logs show the first attempt completed successfully after the client had already given up."
+    question: "What went wrong and how should the retry be made safe?"
+    answer: "A client-side timeout only means the client stopped waiting; the server may still finish the work, so the timeout does not tell you whether the operation happened. POST is not idempotent, and clients should not automatically retry such methods unless they know the request is idempotent or the original was never applied. Make it idempotent with a client-generated token that the server records and answers with the stored result on repeats."
+    section: "How it works"
+    refs: [rfc9110, aws-timeouts-retries, grpc-deadlines]

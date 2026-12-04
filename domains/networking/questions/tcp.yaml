@@ -1,0 +1,30 @@
+topic: tcp
+questions:
+  - id: tcp-1
+    kind: diagnose
+    scenario: "A service talks to an internal daemon over a raw Node net socket. Each call writes a small header and then a small body as two separate writes, and the daemon replies only once it has both. Calls take roughly 40 ms longer than the round-trip time would explain, CPU is idle on both hosts, and a capture shows a pause between the first and second segment."
+    question: "What is the most likely cause, and what are two ways to remove it?"
+    answer: "A write-write-read pattern combining Nagle on the sender with delayed ACK on the receiver: the second small write is held until the first is acknowledged, while the receiver delays that ACK because it has no reply to piggyback on yet. Linux's delayed-ACK timer ranges from 40 ms to 200 ms, which matches the gap. Fix it by disabling Nagle (TCP_NODELAY via noDelay or setNoDelay on a raw net socket) or by sending one write per message."
+    section: "How it works"
+    refs: [rfc9293, linux-tcp-h, linux-tcp7, node-net]
+  - id: tcp-2
+    kind: decide
+    scenario: "A Node service on Linux holds long-lived idle connections to a database through a firewall that forgets idle flows after a few minutes. The service enabled SO_KEEPALIVE on its sockets and changed nothing else, yet the first query after a quiet period still fails on a dead connection."
+    question: "Why does keepalive not help as configured, and what do you change?"
+    answer: "With SO_KEEPALIVE on and Linux defaults, the first probe goes out only after 7200 s idle and the full dead-peer verdict takes about 7875 s, far longer than a middlebox that forgets flows in minutes. Override the timing per socket so probing starts well inside the middlebox timeout, for example with Node's setKeepAlive(true, initialDelay), which sets the idle time and uses 10 probes at 1 s intervals."
+    section: "How it works"
+    refs: [linux-tcp7, linux-socket7, node-net, rfc1122]
+  - id: tcp-3
+    kind: predict
+    scenario: "A client has just written a request to a server host that then loses power; the write succeeded locally and no response ever comes. The socket has SO_KEEPALIVE set with a 30 s idle time, and no TCP_USER_TIMEOUT or application deadline is configured. Kernel retransmission settings are Linux defaults."
+    question: "Roughly how long until the client sees an error, which error is it, and does the keepalive setting matter?"
+    answer: "On the order of 15 minutes: Linux gives up after tcp_retries2 (default 15) backed-off retransmissions, a lower bound of about 924 seconds, and returns ETIMEDOUT. Keepalive probes are sent only when nothing is outstanding, and here sent data is unacknowledged, so the retransmission timer governs and keepalive does not shorten it. TCP_USER_TIMEOUT would cap how long data may stay unacknowledged."
+    section: "How it works"
+    refs: [rfc9293, linux-tcp7, linux-ip-sysctl]
+  - id: tcp-4
+    kind: diagnose
+    scenario: "A bulk transfer from service A to service B stalls partway through and stays stuck for minutes. There are no errors on either side, CPU is low on both hosts, and the capture shows no retransmissions. ss -o on A's socket shows a persist timer, and B's packets advertise a window of 0."
+    question: "What is happening and where do you look next?"
+    answer: "B's receive buffer is full because its application has stopped reading, so B advertised a zero window and A must stop sending and probe periodically. As long as B acknowledges the probes the connection is kept open indefinitely, so nothing errors. Look at B's consumer, for example a paused stream or a blocked event loop, not at the network."
+    section: "How it works"
+    refs: [rfc9293, ss8]

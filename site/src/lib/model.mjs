@@ -40,6 +40,7 @@ function build() {
         available: ['notes', 'guide', 'deep-dive'].filter((x) => docs.has(x)),
         developed: statusRank(t.status) >= statusRank('draft') && docs.size > 0,
         updated,
+        questions: (d.questions ?? []).find((q) => q.topicDir === t.id)?.data?.questions ?? [],
         readMinutes: docs.has('guide') ? readMinutes(docs.get('guide').body) : null,
         trackTitle: d.meta.tracks.find((x) => x.id === t.track)?.title ?? t.track,
         requiredBy: d.topics.filter((o) => o.prerequisites.includes(t.id)).map((o) => o.id),
@@ -62,6 +63,7 @@ function build() {
       counts,
       developedCount: topics.filter((t) => t.developed).length,
       core: topics.filter((t) => t.core),
+      questionCount: topics.reduce((n, t) => n + t.questions.length, 0),
       coreMinutes: topics.filter((t) => t.core).reduce((n, t) => n + (t.readMinutes ?? 0), 0),
       recent,
     };

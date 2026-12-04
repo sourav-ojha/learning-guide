@@ -1,0 +1,30 @@
+topic: nat
+questions:
+  - id: nat-1
+    kind: diagnose
+    scenario: "Workers in a private subnet keep long-lived connections to an external service through an AWS NAT gateway. Busy connections are fine, but ones that sit quiet for about six minutes or more fail on the next write with a connection reset, and the external service's logs show no error."
+    question: "What is the most likely cause, which metric would confirm it, and what is the fix?"
+    answer: "The NAT gateway's idle timeout of 350 seconds: the table entry is dropped silently and the next packet from the private side is answered with an RST rather than a FIN. A rising IdleTimeoutCount supports this. Send keepalives more often than the timeout; as a practice on Linux that means a keepalive time below 350 s (for example 300) plus SO_KEEPALIVE enabled by the application."
+    section: "How it works"
+    refs: [aws-nat-troubleshoot, aws-nat-metrics]
+  - id: nat-2
+    kind: predict
+    scenario: "A job in a private subnet opens a fresh connection for every request to a single partner API endpoint and each connection lasts about 2 seconds (an invented figure). Traffic goes through one NAT gateway with one IPv4 address. Other services using the same gateway talk to different destinations."
+    question: "Roughly what request rate to that endpoint can one address sustain, and do the other services eat into it?"
+    answer: "About 27,500 new requests per second (55,000 / 2), a derivation that ignores teardown state and uses the invented 2 s figure. The 55,000 limit is per unique destination (IP, port and protocol) for each address, so connections to other destinations count separately. If you hit the limit, add addresses, open fewer connections, or reuse connections."
+    section: "Practical examples"
+    refs: [aws-nat-basics, aws-nat-metrics]
+  - id: nat-3
+    kind: diagnose
+    scenario: "Instances in a private subnet fetch data from one partner host through a NAT gateway. Small responses work, but large responses from that host hang. The same request made from an instance in a public subnet works fine."
+    question: "What NAT gateway limitation fits this symptom, and how would you confirm it?"
+    answer: "An AWS NAT gateway does not support IP fragmentation for TCP or ICMP, so large responses that arrive fragmented hang while small ones pass. To confirm, from a public-subnet instance (not the failing instance behind the NAT) request something large from that host and use tcpdump to see whether it arrives as IP fragments. See the ICMP and MTU topic for the follow-up."
+    section: "Failure modes"
+    refs: [aws-nat-troubleshoot]
+  - id: nat-4
+    kind: explain
+    scenario: "A teammate asks why an external partner cannot open a connection straight to a service running in a private subnet behind NAT, even though that service calls the partner's API every minute without trouble."
+    question: "Why does outbound work while an inbound-initiated connection does not?"
+    answer: "The NAT's translation table entry is created by the first outbound packet, and it is what lets replies be forwarded back. An inbound packet with no entry has nothing to be translated to, so an unsolicited SYN is silently dropped or answered with ICMP port unreachable, and inbound sessions are reachable only through static mappings. Use a load balancer or static mapping; peer-to-peer traversal works only because both sides send first."
+    section: "How it works"
+    refs: [rfc3022, rfc4787, rfc5382]

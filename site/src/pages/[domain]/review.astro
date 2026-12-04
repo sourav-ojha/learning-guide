@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import { loadSite, url } from '../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().map((d) => ({ params: { domain: d.id } }));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+const all = domain.topics.flatMap((t) => t.questions.map((q) => ({ id: q.id, topic: t.id, topicTitle: t.title, kind: q.kind, scenario: q.scenario, question: q.question, answer: q.answer, section: q.section })));
+---
+<Base title={`Review · ${domain.meta.title}`} description="Questions due for review.">
+  <p class="eyebrow">Review</p>
+  <h1>Due today</h1>
+  <p class="lede" id="review-summary">Loading your queue…</p>
+  <p class="small muted">Spaced retrieval: a question you get right comes back after 1, 3, 7, then 21 days; one you miss comes back tomorrow. Your ratings live in this browser (localStorage). Clearing site data clears them.</p>
+  <div id="review-card" hidden>
+    <p class="small muted" id="rc-meta"></p>
+    <p id="rc-scenario"></p>
+    <p><b id="rc-question"></b></p>
+    <details id="rc-details">
+      <summary>Reveal model answer</summary>
+      <p id="rc-answer"></p>
+      <p class="small muted" id="rc-source"></p>
+      <p class="rate"><button type="button" data-rate="again">Missed it</button> <button type="button" data-rate="good">Got it</button></p>
+    </details>
+  </div>
+  <p id="review-empty" class="notice" hidden>Nothing due. Answer questions on a topic's Practice tab to start your queue.</p>
+  <script id="review-data" type="application/json" set:html={JSON.stringify({ domain: domain.id, base: url(`${domain.id}/`), questions: all }).replace(/</g, '\\u003c')}></script>
+</Base>
+<script is:inline src={url('review.js')}></script>

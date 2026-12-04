@@ -213,3 +213,18 @@ test('a core topic may not depend on a non-core prerequisite', () => {
   assert.ok(run(domain([a, { ...b, core: true }])).errors.some((e) => /core topic needs prerequisite "a"/.test(e)));
   assert.deepEqual(run(domain([{ ...a, core: true }, b])).errors, []);
 });
+
+test('practice questions must point at a real guide section and guide references', () => {
+  const t = topic('a', { status: 'draft' });
+  const q = { id: 'a-1', kind: 'diagnose', scenario: 'A service times out after exactly one minute under no load at all.', question: 'What is the most likely cause?', answer: 'An idle timeout on a device in the path closes the quiet connection.', section: 'How it works', refs: ['rfc1'] };
+  const run = (qs, extra = {}) => {
+    const d = domain([t], [doc('a', 'notes'), doc('a', 'guide')]);
+    return validateDomains([{ ...d, questions: [{ file: 'domains/t/questions/a.yaml', topicDir: 'a', data: { topic: 'a', questions: qs, ...extra } }] }]);
+  };
+  assert.deepEqual(run([q]).errors, []);
+  assert.ok(run([{ ...q, section: 'No such heading' }]).errors.some((e) => /not a heading/.test(e)));
+  assert.ok(run([{ ...q, refs: ['nope'] }]).errors.some((e) => /not a reference/.test(e)));
+  assert.ok(run([q, q]).errors.some((e) => /duplicate question id/.test(e)));
+  assert.ok(run([{ ...q, id: 'b-1' }]).errors.some((e) => /must start with "a-"/.test(e)));
+  assert.ok(run([{ ...q, answer: 'short' }]).errors.length > 0);
+});

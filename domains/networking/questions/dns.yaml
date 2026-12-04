@@ -1,0 +1,30 @@
+topic: dns
+questions:
+  - id: dns-1
+    kind: diagnose
+    scenario: "You create the record for a new hostname at 10:05. A colleague had run a lookup for that name at 10:00 and still gets NXDOMAIN from the shared resolver, while dig against the zone's authoritative server returns the right address. Other people who never looked it up before can resolve it."
+    question: "What explains this, how long can it last, and how do you avoid it?"
+    answer: "The resolver cached the negative answer, NXDOMAIN, from the earlier lookup, and keeps serving it for the smaller of the SOA's own TTL and its MINIMUM field. The authority is already correct, so it is a cache issue and you wait it out. Avoid it by creating the record before anything queries or points clients at the name."
+    section: "How it works"
+    refs: [rfc2308, rfc1034]
+  - id: dns-2
+    kind: predict
+    scenario: "A pod has a resolv.conf with three search suffixes and options ndots:5, as Kubernetes writes it. The application looks up an external name with two dots in it. The resolver is glibc, which looks up A and AAAA in parallel."
+    question: "How many DNS queries does one external lookup cost, and why?"
+    answer: "Up to eight instead of two. The name has fewer dots than ndots, so each of the three search suffixes is tried first (each expected to fail) and only then the name as given, with A and AAAA queried for each. The final try as given is widely observed glibc behaviour rather than something the man page spells out."
+    section: "Practical examples"
+    refs: [k8s-dns, resolv-conf]
+  - id: dns-3
+    kind: diagnose
+    scenario: "One name with a large TXT answer times out from a VPC host, while small queries to the same resolver succeed. The security group on the resolver path allows UDP 53 and nothing else."
+    question: "What is the cause, and how do you confirm it?"
+    answer: "The response is too large for the UDP size in use, so the server sets the TC bit and the client should retry over TCP on port 53; with TCP blocked, only that name fails. Every general-purpose DNS implementation must support TCP, so it is not only for zone transfers. Confirm with dig +tcp, which times out while small queries work, and +notcp +ignore, which shows the tc flag."
+    section: "How it works"
+    refs: [rfc1035, rfc2181, rfc7766, dig-man]
+  - id: dns-4
+    kind: explain
+    scenario: "During a resolver slowdown, a Node service's other thread-pool work, such as file and crypto calls, also becomes slow, though CPU is low. Its HTTP clients use the default lookup path."
+    question: "Why would slow DNS slow down unrelated work, and what is the trade-off of switching APIs?"
+    answer: "dns.lookup() is a getaddrinfo call on the libuv thread pool and holds a thread while blocked, so slow DNS can starve other thread-pool work. dns.resolve*() queries the network without the thread pool, but it skips /etc/hosts and the OS configuration, so the two can disagree about the same name. Default to lookup unless you have measured thread-pool contention; this symptom is that evidence, so switching is justified if you accept losing /etc/hosts and the OS configuration."
+    section: "How it works"
+    refs: [node-dns]

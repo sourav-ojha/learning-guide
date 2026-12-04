@@ -90,6 +90,10 @@ references:
 
 Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `summary`, `topics` (topic ids), `organization`, `kind` (incident | migration | architecture | operations) and optional `event_date`.
 
+## Practice questions
+
+`domains/<id>/questions/<topic>.yaml` (`schemas/questions.schema.json`) holds scenario questions for retrieval practice: `id` (`<topic>-<n>`), `kind` (diagnose | predict | decide | explain), `scenario`, `question`, `answer`, `section` (an H2 in the topic's guide) and `refs` (reference ids of that guide). Validation checks the section and refs exist, not that the answer is right: every answer must be independently checked against the guide before merging. Each fact in an answer must already be in the guide; label derivations. Topics with questions get a Practice tab, and `/<domain>/review/` serves a spaced-review queue (1, 3, 7, 21 days) stored in the browser's localStorage only.
+
 ## Body syntax
 
 - Standard Markdown (GFM tables and fenced code). No H1; sections are H2, subsections H3.

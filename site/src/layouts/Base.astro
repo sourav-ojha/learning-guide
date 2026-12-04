@@ -29,6 +29,7 @@ const current = (href) => (path.startsWith(href) ? 'page' : undefined);
           {domains.length === 1 && (
             <>
               <a href={url(`${domains[0].id}/start/`)} aria-current={current(url(`${domains[0].id}/start/`))}>Start here</a>
+              <a href={url(`${domains[0].id}/review/`)} aria-current={current(url(`${domains[0].id}/review/`))}>Review</a>
               <a href={url(`${domains[0].id}/case-studies/`)} aria-current={current(url(`${domains[0].id}/case-studies/`))}>Case studies</a>
               <a href={url(`${domains[0].id}/glossary/`)} aria-current={current(url(`${domains[0].id}/glossary/`))}>Glossary</a>
             </>
