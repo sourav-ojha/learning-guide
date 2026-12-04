@@ -62,7 +62,7 @@ references:
 | Aspect | ALB | NLB |
 |---|---|---|
 | Idle timeout | 60 s default, 1 to 4000 s [@alb-attrs] | TCP 350 s default (60 to 6000 s), restarted by TCP keepalive packets; TLS 350 s fixed; UDP 120 s fixed [@nlb] |
-| Idle expiry | Closes connection | Next packet gets TCP RST [@nlb] |
+| Idle expiry | Closes connection | Client gets TCP RST if it sends data [@nlb] |
 | Cross-zone | Always on at LB level; per-target-group override [@alb-tg] | Off by default [@nlb] |
 | Client IP to target | Not covered here | Default depends on target type and protocol [@nlb-tg] |
 | Health fail-open | All targets unhealthy: send to all [@alb-health] | Zone removed from DNS when below threshold [@nlb-tg] |

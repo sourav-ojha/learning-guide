@@ -17,7 +17,7 @@ references:
     url: https://kubernetes.io/docs/concepts/services-networking/service/
     org: Kubernetes
     accessed: 2026-12-03
-    section: "Defining a Service; Virtual IP addressing mechanism"
+    section: "Defining a Service; Virtual IP mechanism for Services, using iptables mode"
     kind: official-docs
   - id: k8s-vips
     title: "Kubernetes documentation: Virtual IPs and Service Proxies"
