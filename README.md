@@ -8,7 +8,7 @@ It is not a bookmark collection, a news feed, or a textbook generated up front. 
 
 | Domain | Topics | With material | Case studies | Glossary |
 |---|---|---|---|---|
-| [Networking](domains/networking/curriculum.yaml) | 48 | 48 (all `draft`) | 1 | 67 terms |
+| [Networking](domains/networking/curriculum.yaml) | 48 | 48 (all `draft`) | 4 | 67 terms |
 
 All material is `draft`: written from cited sources, not yet human-reviewed. No topic is `reviewed` or `published`. See [docs/audits/](docs/audits/) for the V1 audit, including known defects and the plan to verify the core topics first.
 
