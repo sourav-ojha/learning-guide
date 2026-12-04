@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
+import { anchorProblems } from './anchors.mjs';
 import {
   ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
@@ -26,8 +27,11 @@ const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 export function validateDomains(domains, { registry } = {}) {
   const errors = [];
   const warnings = [];
+  // Machine-readable twin of `warnings` (same order): consumers such as the candidate selector
+  // branch on `code`, never on message text.
+  const structured = [];
   const err = (where, msg) => errors.push(`${where}: ${msg}`);
-  const warn = (where, msg) => warnings.push(`${where}: ${msg}`);
+  const warn = (where, msg, code = 'other') => { warnings.push(`${where}: ${msg}`); structured.push({ file: where, code, message: msg }); };
   const ajv = buildAjv();
   const schemaCheck = (schema, data, where) => {
     const validate = ajv.getSchema(schema);
@@ -95,6 +99,7 @@ export function validateDomains(domains, { registry } = {}) {
         if (p === t.id) err(tw, 'topic lists itself as prerequisite');
         else if (!byId.has(p)) err(tw, `unknown prerequisite "${p}"`);
         else if (position.get(p) > position.get(t.id)) err(tw, `prerequisite "${p}" appears later in the learning order; list order must respect prerequisites`);
+        if (t.core && byId.has(p) && !byId.get(p).core) err(tw, `core topic needs prerequisite "${p}", which is not core; add it to the core path or drop the prerequisite`);
       }
       for (const r of t.related) {
         if (r === t.id) err(tw, 'topic lists itself as related');
@@ -160,13 +165,13 @@ export function validateDomains(domains, { registry } = {}) {
         else if (idx < cursor) err(dw, `section "## ${required}" is out of order`);
         else cursor = idx;
       }
-      for (const rec of RECOMMENDED_SECTIONS[type] ?? []) if (!headings.includes(rec)) warn(dw, `missing recommended section "## ${rec}" (the few things to learn first, and what to defer)`);
+      for (const rec of RECOMMENDED_SECTIONS[type] ?? []) if (!headings.includes(rec)) warn(dw, `missing recommended section "## ${rec}" (the few things to learn first, and what to defer)`, 'missing-section');
       const dupes = headings.filter((h, i) => headings.indexOf(h) !== i);
       for (const h of new Set(dupes)) err(dw, `duplicate section "## ${h}"`);
       for (const s of sections) {
         if (s.text.trim().length < 40) err(dw, `section "## ${s.heading}" is empty or a stub`);
         if (CITED_SECTIONS[type].includes(s.heading) && extractCitations(s.text).length === 0) {
-          warn(dw, `section "## ${s.heading}" makes technical claims but has no citation`);
+          warn(dw, `section "## ${s.heading}" makes technical claims but has no citation`, 'uncited-section');
         }
       }
       if (/^#\s/m.test(doc.body.replace(/^(```|~~~)[\s\S]*?^\1\s*$/gm, ''))) err(dw, 'do not use an H1 in the body; the title comes from frontmatter');
@@ -190,6 +195,9 @@ export function validateDomains(domains, { registry } = {}) {
         refIds.add(r.id);
         refUrls.add(r.url);
         if (r.published && r.accessed && String(r.published).slice(0, 10) > r.accessed) err(dw, `reference "${r.id}" published after it was accessed`);
+        if (r.verify_by && r.accessed && String(r.verify_by).slice(0, 10) <= r.accessed) err(dw, `reference "${r.id}" verify_by must be after it was accessed`);
+        if (r.volatility === 'fast' && !r.verify_by) warn(dw, `reference "${r.id}" is volatility: fast but has no verify_by date`);
+        for (const a of r.anchors ?? []) for (const p of anchorProblems(a)) err(dw, `reference "${r.id}" anchor: ${p}`);
       }
       const cited = new Set(extractCitations(doc.body));
       for (const c of cited) if (!refIds.has(c)) err(dw, `citation [@${c}] has no matching reference`);
@@ -203,7 +211,7 @@ export function validateDomains(domains, { registry } = {}) {
         if (!target[link.scheme].has(link.id)) err(dw, `broken internal link ${link.scheme}:${link.domain ? link.domain + '/' : ''}${link.id}`);
       }
       const words = wordCount(doc.body);
-      if (words > WORD_BUDGET[type]) warn(dw, `${words} words exceeds the ${WORD_BUDGET[type]}-word budget for ${type}; tighten or split`);
+      if (words > WORD_BUDGET[type]) warn(dw, `${words} words exceeds the ${WORD_BUDGET[type]}-word budget for ${type}; tighten or split`, 'over-budget');
     };
 
     for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, deep-dive.md');
@@ -236,7 +244,7 @@ export function validateDomains(domains, { registry } = {}) {
       }
     }
   }
-  return { errors, warnings };
+  return { errors, warnings, structured };
 }
 
 // Compare the curriculum against a previous version (parsed YAML per domain id).

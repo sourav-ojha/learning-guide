@@ -43,6 +43,10 @@ references:
     accessed: 2026-12-03
     section: "new Agent([options]); http.globalAgent; server.keepAliveTimeout"
     kind: official-docs
+    volatility: slow
+    anchors:
+      - quote: "Default: 5000 (5 seconds)"
+        supports: "Node server.keepAliveTimeout default is 5000 ms"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html

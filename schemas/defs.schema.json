@@ -23,7 +23,22 @@
         "published": { "$ref": "#/definitions/partialDate" },
         "accessed": { "$ref": "#/definitions/date" },
         "section": { "type": "string" },
-        "kind": { "enum": ["spec", "official-docs", "engineering", "paper", "book", "other"] }
+        "kind": { "enum": ["spec", "official-docs", "engineering", "paper", "book", "other"] },
+        "volatility": { "enum": ["stable", "slow", "fast"], "description": "How quickly the facts taken from this source go out of date: stable (protocol specs), slow (kernel/man pages), fast (cloud limits, defaults, pricing)." },
+        "verify_by": { "$ref": "#/definitions/date" },
+        "anchors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["quote", "supports"],
+            "properties": {
+              "quote": { "type": "string", "description": "Short verbatim fragment of the source that carries the claim." },
+              "supports": { "type": "string", "description": "The claim in this document that the quote backs." }
+            }
+          }
+        }
       }
     }
   }

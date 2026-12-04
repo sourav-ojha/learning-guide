@@ -43,6 +43,8 @@ Schema: `schemas/curriculum.schema.json`. Three independent classifications:
 | `importance` | essential, most-used, good-to-know, rare, specialized | How often it matters in day-to-day engineering |
 | `status` | planned, researching, draft, reviewed, published | Maturity of the learning material, not of the curriculum entry |
 
+`core: true` marks the short path published at `/<domain>/start/`. It is a curation decision, separate from `importance`: a topic can be a prerequisite on the path without being essential day to day. Every prerequisite of a core topic must also be core (validated). Keep `essential` for the dozen or so topics that explain most incidents; reading time on the start page is derived from guide word count, not stored.
+
 `tier` (foundation, practice, advanced, specialized) places the topic in the roadmap. List order in `curriculum.yaml` is the recommended learning order; a prerequisite must appear before the topics that need it.
 
 Status rules:
@@ -76,8 +78,15 @@ references:
     accessed: 2026-11-30   # date you opened the URL and confirmed it supports the claims
     section: "3.5 Establishing a Connection"   # optional but encouraged
     kind: spec             # spec | official-docs | engineering | paper | book | other
+    volatility: fast       # optional: stable | slow | fast (cloud limits and defaults are fast)
+    verify_by: 2027-06-01  # optional, must be after accessed; required in practice for volatility: fast
+    anchors:               # optional: verbatim quotes that carry the claims you took from this source
+      - quote: "can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway 55,000 limit applies per unique destination"
 ---
 ```
+
+**Anchors.** `npm run validate` only checks that a citation resolves to a reference, not that the source supports the claim. An anchor records the sentence fragment that does (20 to 30 words max, copied verbatim, plus the claim it backs). `node scripts/check-anchors.mjs` fetches each page weekly and fails if a quote is gone, which means the source changed and the claim needs re-checking. It cannot judge whether a quote really supports a claim; a reviewer still does that. Add anchors for numbers, defaults, limits and "must/should" wording first. `check-anchors` also lists references past `verify_by`.
 
 Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `summary`, `topics` (topic ids), `organization`, `kind` (incident | migration | architecture | operations) and optional `event_date`.
 

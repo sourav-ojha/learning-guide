@@ -7,10 +7,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT, loadAll, loadRegistry, statusRank, wordCount } from '../lib/content.mjs';
 import { validateDomains } from '../lib/validate-core.mjs';
+import { staleReferences } from '../lib/anchors.mjs';
 
 const IMPORTANCE_WEIGHT = { essential: 50, 'most-used': 36, 'good-to-know': 20, rare: 8, specialized: 8 };
 const TIER_WEIGHT = { foundation: 20, practice: 14, advanced: 6, specialized: 0 };
+// A topic on the core path is what the learner reads first, so its accuracy and gaps matter more than an equally "important" topic off the path.
+const CORE_BONUS = 25;
+// Warning codes (from the validator) that mean a guide is hard to learn from, not just imperfect.
+const STRUCTURAL = new Set(['over-budget', 'missing-section']);
 
+// `warnings` are the validator's structured warnings: { file, code, message }.
 export function selectCandidates(domain, { today = new Date().toISOString().slice(0, 10), staleDays = 180, warnings = [] } = {}) {
   const byId = new Map(domain.topics.map((t) => [t.id, t]));
   const position = new Map(domain.topics.map((t, i) => [t.id, i]));
@@ -35,7 +41,7 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
   const candidates = [];
 
   for (const t of domain.topics) {
-    const base = IMPORTANCE_WEIGHT[t.importance] + TIER_WEIGHT[t.tier];
+    const base = IMPORTANCE_WEIGHT[t.importance] + TIER_WEIGHT[t.tier] + (t.core ? CORE_BONUS : 0);
     const topicDocs = docs.get(t.id) ?? new Map();
     const developed = statusRank(t.status) >= statusRank('draft');
 
@@ -73,10 +79,11 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
     }
 
     const problems = [];
+    let structural = false;
     for (const [type, doc] of topicDocs) {
       const refs = doc.data?.references ?? [];
-      const own = warnings.filter((w) => w.startsWith(doc.file + ':'));
-      for (const w of own) problems.push(w.slice(doc.file.length + 2));
+      const own = warnings.filter((w) => w.file === doc.file);
+      for (const w of own) { problems.push(w.message); if (STRUCTURAL.has(w.code)) structural = true; }
       if (type !== 'notes' && refs.length < 3) problems.push(`${type}.md rests on only ${refs.length} reference(s)`);
       if (doc.data?.updated && daysSince(doc.data.updated) > staleDays) problems.push(`${type}.md not updated for ${daysSince(doc.data.updated)} days; re-verify against sources`);
       if (type === 'guide' && wordCount(doc.body) < 600) problems.push('guide.md is thin (< 600 words)');
@@ -88,12 +95,27 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
         title: t.title,
         // Structural 80/20 problems (over budget, no "The 80/20" section) are worth fixing ahead of new topics:
         // a tight guide that exists beats a long one that is slow to learn from.
-        score: base * 0.6 + Math.min(problems.length, 5) * 4 + (problems.some((p) => /word budget|recommended section/.test(p)) ? 25 : 0),
+        score: base * 0.6 + Math.min(problems.length, 5) * 4 + (structural ? 25 : 0),
         blockedBy: [],
         reasons: problems,
         expected: [],
       });
     }
+  }
+  // References past their verify_by date: the facts taken from them may have changed.
+  const stale = staleReferences([domain], today);
+  for (const t of domain.topics) {
+    const due = stale.filter((r) => r.file.includes(`/topics/${t.id}/`));
+    if (!due.length) continue;
+    candidates.push({
+      kind: 'verify',
+      topic: t.id,
+      title: t.title,
+      score: 55 + (t.core ? CORE_BONUS : 0) + Math.min(due.length, 5) * 2,
+      blockedBy: [],
+      reasons: due.map((r) => `reference "${r.id}" in ${r.file.split('/').pop()} is past verify_by ${r.verify_by}${r.volatility ? ` (${r.volatility})` : ''}; re-open the source`),
+      expected: [],
+    });
   }
   // Anything that can be worked on now comes before anything waiting on a prerequisite.
   candidates.sort((a, b) => (a.blockedBy.length > 0) - (b.blockedBy.length > 0) || b.score - a.score);
@@ -109,7 +131,7 @@ function main() {
   const wanted = opt('--domain');
   const registry = loadRegistry();
   const all = loadAll();
-  const { warnings } = validateDomains(all, { registry });
+  const { structured: warnings } = validateDomains(all, { registry });
   const domains = all.filter((d) => (wanted ? d.id === wanted : d.research));
   if (!domains.length) {
     console.error(`no matching domain${wanted ? ` "${wanted}"` : ''}`);

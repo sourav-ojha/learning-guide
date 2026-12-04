@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
+    anchors:
+      - quote: "we also recommend that you configure the idle timeout of your application to be larger"
+        supports: "Application idle timeout should exceed the ALB idle timeout (recommendation, not requirement)"
   - id: alb-trouble
     title: "Troubleshoot your Application Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
@@ -19,6 +24,11 @@ references:
     accessed: 2026-12-03
     section: "The load balancer generates an HTTP error; A target generates an HTTP error"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
+    anchors:
+      - quote: "Sending a TCP keep-alive does not prevent this timeout"
+        supports: "ALB 408: TCP keepalive does not prevent the idle timeout"
   - id: alb-tg
     title: "Edit target group attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
@@ -40,6 +50,11 @@ references:
     accessed: 2026-12-03
     section: "Connection idle timeout; Cross-zone load balancing; DNS name"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
+    anchors:
+      - quote: "restart the idle timeout"
+        supports: "NLB TCP keepalive restarts the idle timer"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html
