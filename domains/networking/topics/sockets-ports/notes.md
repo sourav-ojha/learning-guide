@@ -3,21 +3,21 @@ domain: networking
 topic: sockets-ports
 type: notes
 title: Ports, sockets and the connection tuple
-updated: 2026-11-30
+updated: 2026-12-03
 references:
   - id: rfc6056
     title: "RFC 6056: Recommendations for Transport-Protocol Port Randomization"
     url: https://www.rfc-editor.org/rfc/rfc6056
     org: IETF
     published: 2011-01
-    accessed: 2026-11-30
-    section: "1 Introduction; 2.1 Traditional Port Selection; 2.2 Ephemeral Port Number Range; 2.3 Port Number Collisions; 3.2 Ephemeral Port Number Range"
+    accessed: 2026-12-03
+    section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
   - id: linux-ip7
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
     org: Linux man-pages
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
   - id: linux-socket7
@@ -52,7 +52,7 @@ references:
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
     org: Linux kernel
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
   - id: node-net
@@ -75,7 +75,7 @@ references:
 ## Key mechanisms
 
 - **Server side**: `socket` → `bind` → `listen` → `accept` (loop). Queue behaviour is in [TCP deep dive](topic:tcp).
-- **Client side**: `connect()` on an unbound socket gets a random free local port and the wildcard address [@linux-ip7].
+- **Client side**: `connect()` on an unbound socket gets a random free local port; ip(7) gives its local address as `INADDR_ANY` at that point [@linux-ip7].
 - **Port 0** in `bind` means "choose an ephemeral port"; if the whole range is taken, `bind` fails with `EADDRINUSE` [@linux-bind2].
 - **One socket per bound pair**: only one IP socket may be bound to a given local (address, port) [@linux-ip7]. `SO_REUSEADDR` and `SO_REUSEPORT` relax this differently.
 - **Descriptors**: each connection costs one descriptor; `RLIMIT_NOFILE` caps them and failures return `EMFILE` [@linux-getrlimit2].

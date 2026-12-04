@@ -3,7 +3,7 @@ domain: networking
 topic: nat
 type: guide
 title: NAT
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc3022
     title: "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)"
@@ -30,14 +30,32 @@ references:
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
     org: AWS
-    accessed: 2026-12-02
-    section: "Connection drops after 350 seconds; Cannot initiate more connections; TCP connection fails"
+    accessed: 2026-12-03
+    section: "Internet connection drops after 350 seconds; Cannot initiate more connections; TCP connection to a destination fails; IPsec connection cannot be established"
     kind: official-docs
   - id: aws-nat-metrics
     title: "NAT gateway metrics and dimensions"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
     org: AWS
     accessed: 2026-12-02
+    kind: official-docs
+  - id: aws-nat-basics
+    title: "NAT gateway basics (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
+  - id: natgw-regional
+    title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
+  - id: whatsnew-regional-nat
+    title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
+    url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
+    org: AWS
+    accessed: 2026-12-03
     kind: official-docs
 ---
 
@@ -49,7 +67,7 @@ Every private-subnet workload that calls the internet goes through a NAT device.
 
 - A NAT rewrites source address and port on the way out and keeps a table to reverse it on the way back [@rfc3022]. The table is the whole story: no entry, no forwarding.
 - Entries expire. A connection idle past the timeout is forgotten silently, and the next packet is dropped or reset. On AWS NAT gateways the idle timeout is 350 seconds [@aws-nat-troubleshoot].
-- Entries are bounded. The port space is finite; AWS documents 55,000 concurrent connections per address and an `ErrorPortAllocation` metric for exhaustion [@aws-nat-troubleshoot][@aws-nat-metrics].
+- Entries are bounded. The port space is finite; AWS documents up to 55,000 simultaneous connections per IPv4 address to each unique destination (IP, port, protocol) [@aws-nat-basics], and an `ErrorPortAllocation` metric for exhaustion [@aws-nat-metrics].
 - Inbound-initiated connections need a static mapping or a relay. Peer-to-peer traversal works by both sides sending first [@rfc4787].
 - Fix idle problems with keepalives shorter than the timeout; fix exhaustion with more addresses, fewer connections, or connection reuse.
 
@@ -83,7 +101,7 @@ A packet with no mapping has nothing to be translated to. RFC 5382 specifies tha
 
 ### Cloud NAT gateways
 
-An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 concurrent connections, and you add secondary addresses to raise that [@aws-nat-troubleshoot].
+An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Add addresses to raise that: a zonal gateway takes up to 8 (1 primary, 7 secondary), and a public gateway is limited to 2 Elastic IPs by default, which a quota request can raise [@aws-nat-basics]. That is the standard, zonal gateway, created in one Availability Zone [@aws-nat-basics]. Since November 2025 AWS also offers regional NAT gateways, which expand across zones with your workload, need no public subnet, support up to 32 addresses per zone, and do not support private NAT [@natgw-regional][@whatsnew-regional-nat]. The rest of this guide describes zonal gateways.
 
 ## Practical examples
 
@@ -96,7 +114,7 @@ Read the CloudWatch metrics that map to the failure modes [@aws-nat-metrics]:
 | `ActiveConnectionCount` (Max) | concurrent TCP connections |
 | `ConnectionAttemptCount` vs `ConnectionEstablishedCount` | established below attempted means SYNs got no response |
 
-Worked calculation (derivation): 55,000 connections per address, and a service that opens a new connection per request averaging 2 s, supports roughly 27,500 requests per second per address before it reaches the limit, ignoring teardown state. The 2 s figure is invented for the arithmetic.
+Worked calculation (derivation): the limit is per destination. If every request opens a new connection to one API endpoint and each lasts 2 s, one address sustains roughly 27,500 new requests per second to that endpoint (55,000 / 2), ignoring teardown state. Connections to other destinations count separately. The 2 s figure is invented for the arithmetic.
 
 Keepalive on Linux below the idle timeout (practice, tune to your stack):
 
@@ -118,7 +136,7 @@ Your application must also enable `SO_KEEPALIVE`; the sysctl only sets the defau
 
 ## Trade-offs
 
-- One NAT gateway per zone costs more but avoids cross-zone paths and spreads port capacity; one shared gateway is cheaper and a single point of failure (decision framing, derived from the per-zone limits in [@aws-nat-troubleshoot]).
+- One zonal NAT gateway per zone costs more but avoids cross-zone paths and spreads port capacity; one shared gateway is cheaper and a single point of failure (decision framing, derived from the per-zone limits in [@aws-nat-troubleshoot]). A regional gateway removes the per-zone bookkeeping [@natgw-regional].
 - Connection reuse and pooling cut port use but make idle timeouts matter; see [connection management](topic:connection-management).
 - More NAT addresses raise capacity but each is another address for remote allow-lists.
 - IPv6 removes the need for translation, though you still need stateful filtering; see [IPv6](topic:ipv6).

@@ -3,69 +3,76 @@ domain: networking
 topic: kubernetes-networking
 type: guide
 title: Kubernetes networking
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: k8s-net
     title: "Kubernetes documentation: Services, Load Balancing, and Networking"
     url: https://kubernetes.io/docs/concepts/services-networking/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "The Kubernetes network model"
     kind: official-docs
   - id: k8s-service
     title: "Kubernetes documentation: Service"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "Defining a Service; Virtual IP and cluster IP"
+    accessed: 2026-12-03
+    section: "Defining a Service; Virtual IP mechanism for Services, using iptables mode"
     kind: official-docs
   - id: k8s-vips
     title: "Kubernetes documentation: Virtual IPs and Service Proxies"
     url: https://kubernetes.io/docs/reference/networking/virtual-ips/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "iptables proxy mode"
     kind: official-docs
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Services; Pods"
     kind: official-docs
   - id: k8s-cni
     title: "Kubernetes documentation: Network Plugins"
     url: https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "Kubelet and Container Runtime; What the Plugin Does"
+    accessed: 2026-12-03
+    section: "Installation; Network Plugin Requirements"
     kind: official-docs
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
     org: Kubernetes
-    accessed: 2026-12-02
-    section: "The two sorts of pod isolation; Behavior of NetworkPolicy"
+    accessed: 2026-12-03
+    section: "The two sorts of pod isolation; The NetworkPolicy resource"
     kind: official-docs
   - id: k8s-ingress
     title: "Kubernetes documentation: Ingress"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
     org: Kubernetes
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "What is Ingress?"
+    kind: official-docs
+  - id: man-resolv
+    title: "resolv.conf(5) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
+    org: man7.org (Linux man-pages)
+    accessed: 2026-12-03
+    section: "search; options (ndots)"
     kind: official-docs
 ---
 
 ## Why it matters
 
-Kubernetes turns [container networking](topic:container-networking) into a cluster-wide contract. It explains why a Service IP answers no ping, why a DNS lookup for an external name is slow, why a policy silently does nothing, and why an Ingress with no controller routes nothing.
+Kubernetes turns [container networking](topic:container-networking) into a cluster-wide contract. It explains why a Service IP is a rule on nodes rather than a host, why a DNS lookup for an external name is slow, why a policy silently does nothing, and why an Ingress with no controller routes nothing.
 
 ## The 80/20
 
 - **Flat pod network.** Every pod has its own IP; pods talk without NAT [@k8s-net]. Pod IPs are ephemeral.
 - **CNI plugin builds it.** Kubernetes delegates the pod network to the plugin [@k8s-cni].
 - **Service = virtual IP + proxy rules.** Pods come and go behind a stable address [@k8s-service] [@k8s-vips].
-- **DNS names Services**, and search domains plus ndots shape every lookup [@k8s-dns].
+- **DNS names Services**, and search domains plus ndots shape every lookup [@k8s-dns] [@man-resolv].
 - **Exposure and policy are separate, optional layers** that each need an implementation [@k8s-ingress] [@k8s-netpol].
 
 Defer: IPVS and nftables internals, BGP-based plugins, Windows specifics, service topology and traffic policies.
@@ -78,13 +85,13 @@ Each pod gets a unique cluster-wide IP; pods reach each other across nodes witho
 
 ### CNI
 
-Kubernetes implements only part of the model: the runtime (via CRI) sets up the pod namespace, a plugin provides the pod network, and kube-proxy handles Services by default [@k8s-net]. The runtime loads CNI plugins; since 1.24 the kubelet no longer does, and the `cni-bin-dir` and `network-plugin` flags were removed [@k8s-cni]. The runtime must provide the loopback interface (reusable from the CNI loopback plugin); hostPort needs a plugin with portMappings support [@k8s-cni]. How a plugin meets the "no NAT between nodes" rule (routing, encapsulation) differs per plugin; the sources opened here do not say, so see [overlay networks](topic:overlay-networks).
+Kubernetes implements only part of the model: the runtime (via CRI) sets up the pod namespace, a plugin provides the pod network, and kube-proxy handles Services by default [@k8s-net]. The runtime loads CNI plugins; since 1.24 the kubelet no longer does, and the `cni-bin-dir` and `network-plugin` flags were removed [@k8s-cni]. The runtime must provide the loopback interface (reusable from the CNI loopback plugin); hostPort needs a plugin with portMappings support [@k8s-cni]. How a plugin meets the "no NAT between nodes" rule (routing, encapsulation) differs per plugin; see [overlay networks](topic:overlay-networks).
 
 ### Services and kube-proxy
 
 A Service has a selector, a `port` and a `targetPort` (defaults to `port`) [@k8s-service]. The controller keeps EndpointSlices matching the selector current [@k8s-service]. Each Service gets a cluster IP implemented by a virtual-IP mechanism [@k8s-service]. kube-proxy watches Services and EndpointSlices and programs each node to redirect traffic for the cluster IP and port to an endpoint [@k8s-vips].
 
-In iptables mode the VIP leads to per-Service rules, then per-endpoint rules using DNAT; a backend is chosen at random unless session affinity applies [@k8s-vips]. ClusterIP traffic keeps the client IP; NodePort and load-balancer traffic alters it [@k8s-vips]. The docs say DNS round-robin was not used because of TTL violations and clients that resolve once [@k8s-vips]. Practical consequence: the VIP exists only in rules on nodes; there is no process to connect to and no ICMP reply.
+In iptables mode the VIP leads to per-Service rules, then per-endpoint rules using DNAT; a backend is chosen at random unless session affinity applies [@k8s-vips]. ClusterIP traffic keeps the client IP; NodePort and load-balancer traffic alters it [@k8s-vips]. The docs say DNS round-robin was not used because of TTL violations and clients that resolve once [@k8s-vips]. Practical consequence: the VIP is matched by rules on the nodes for the Service's IP and port, not by a process listening on it [@k8s-vips].
 
 ```
 client pod -> 10.96.x.x:80 (virtual) -> node rules -> DNAT
@@ -95,7 +102,7 @@ Addresses are examples. Service types (ClusterIP default, NodePort, LoadBalancer
 
 ### Cluster DNS
 
-A Service resolves at `my-svc.my-namespace.svc.<cluster-domain>`; headless Services resolve to the pods' IPs [@k8s-dns]. kubelet writes each pod's resolv.conf; the docs' example has a cluster DNS nameserver, three search domains and `ndots:5` [@k8s-dns]. A bare `data` expands to `data.<own-namespace>.svc...`, not another namespace [@k8s-dns]. A name with fewer dots than ndots is tried against the search list before as an absolute name [@k8s-dns]. For an external name like `api.example.com` (2 dots), derivation: it is tried with each search suffix first, so extra queries (and NXDOMAIN answers) precede the real one. See [DNS](topic:dns).
+A Service resolves at `my-svc.my-namespace.svc.<cluster-domain>`; headless Services resolve to the pods' IPs [@k8s-dns]. kubelet writes each pod's resolv.conf; the docs' example has a cluster DNS nameserver, three search domains and `ndots:5` [@k8s-dns]. A bare `data` expands to `data.<own-namespace>.svc...`, not another namespace [@k8s-dns]. Per resolv.conf(5), a name with fewer dots than ndots is tried with each search-list entry in turn; with enough dots it is tried first as an absolute name [@man-resolv]. For an external name like `api.example.com` (2 dots, below ndots:5), derivation: it is tried with each search suffix first, so extra queries (and NXDOMAIN answers) precede the real one. See [DNS](topic:dns).
 
 ### Exposure
 

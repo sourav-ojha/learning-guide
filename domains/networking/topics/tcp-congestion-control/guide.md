@@ -3,38 +3,45 @@ domain: networking
 topic: tcp-congestion-control
 type: guide
 title: TCP congestion control
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
     org: IETF
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "3.1 Slow Start and Congestion Avoidance; 3.2 Fast Retransmit/Fast Recovery"
     kind: spec
   - id: rfc9438
     title: "RFC 9438: CUBIC for Fast and Long-Distance Networks"
     url: https://www.rfc-editor.org/rfc/rfc9438
     org: IETF
-    accessed: 2026-12-02
-    section: "3.3 RTT Independence; 4.2 Window Increase; 4.3 Reno-Friendly Region; 4.6 Multiplicative Decrease; 5.1 Fairness to Reno"
+    accessed: 2026-12-03
+    section: "3.3 Principle 3 for RTT-Fairness; 4.2 Window Increase; 4.3 Reno-Friendly Region; 4.6 Multiplicative Decrease; 5.1 Fairness to Reno"
     kind: spec
   - id: rfc6928
     title: "RFC 6928: Increasing TCP's Initial Window"
     url: https://www.rfc-editor.org/rfc/rfc6928
     org: IETF
     published: 2013-04
-    accessed: 2026-12-02
-    section: "2 TCP Modification; 5.1 Reducing Latency; 6 Mitigation of Negative Impact; 12 Monitoring"
+    accessed: 2026-12-03
+    section: "2 TCP Modification; 5.1 Reducing Latency; 8 Mitigation of Negative Impact; 12 Usage and Deployment Recommendations"
     kind: spec
   - id: bbr-draft
     title: "BBR Congestion Control (draft-ietf-ccwg-bbr-07, Internet-Draft)"
     url: https://datatracker.ietf.org/doc/html/draft-ietf-ccwg-bbr
     org: IETF
     author: N. Cardwell, I. Swett, J. Beshay
-    accessed: 2026-12-02
-    section: "Abstract; 1 Introduction; 2.9 Pacing and Volume Control; 5.3 State Machine"
+    accessed: 2026-12-03
+    section: "Abstract; 1 Introduction; 2.9 Network Path Model Parameters; 5.1 State Machine"
     kind: spec
+  - id: man-ss
+    title: "ss(8) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man8/ss.8.html
+    org: man7.org (Linux man-pages)
+    accessed: 2026-12-03
+    section: "-i, --info"
+    kind: official-docs
 ---
 
 ## Why it matters
@@ -81,7 +88,7 @@ round 2: 20           (cumulative 30)
 round 3: 40           (cumulative 70 = about 102 KB)
 ```
 
-A 100 KB response needs 3 data round trips (300 ms) plus 1 RTT for the handshake, whatever the link speed. With IW 3 (cumulative 3, 9, 21, 45, 93 segments) the same response needs 5 data rounds, so IW 10 saves 2 RTTs here; RFC 6928 describes savings of this kind [@rfc6928].
+A 100 KB response needs 3 data round trips (300 ms) plus 1 RTT for the handshake, whatever the link speed. With IW 3 (cumulative 3, 9, 21, 45, 93 segments) the same response needs 5 data rounds, so IW 10 saves 2 RTTs here. RFC 6928's own table assumes delayed ACKs, so its counts differ: 33 segments take 3 round trips at IW 10 and 5 at IW 3 [@rfc6928].
 
 BDP (derivation): 100 Mbit/s at 50 ms RTT is 12.5 MB/s x 0.05 s = 625 KB in flight to fill the pipe; a window cap or bad buffer sizing below that limits throughput.
 
@@ -89,11 +96,11 @@ Inspect on Linux (output shape only; field names are those of `ss`, values are e
 
 ```bash
 ss -ti dst 203.0.113.10
-# cubic wscale:7,7 rto:204 rtt:21.5/3 cwnd:10 ssthresh:... retrans:0/3 ...
+# cubic wscale:7,7 rto:204 rtt:21.5/3 cwnd:10 ssthresh:...
 sysctl net.ipv4.tcp_congestion_control   # which algorithm new connections use
 ```
 
-(I did not verify these Linux fields in this run; check `man ss` on your system.)
+Per ss(8), `-i` shows the congestion algorithm name, `wscale`, `rto` (milliseconds), `rtt:<rtt>/<rttvar>` (milliseconds), `cwnd` and `ssthresh` [@man-ss].
 
 ## Failure modes
 

@@ -3,7 +3,7 @@ domain: networking
 topic: latency-performance
 type: guide
 title: Network latency and performance
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: curl-manpage
     title: "curl.1 the man page"
@@ -18,8 +18,8 @@ references:
     org: IETF
     author: J. Chu, N. Dukkipati, Y. Cheng, M. Mathis
     published: 2013-04
-    accessed: 2026-12-02
-    section: "1 Introduction; 2 TCP Modification; 5.1 Reduced Latency"
+    accessed: 2026-12-03
+    section: "1 Introduction; 2 TCP Modification; 5.1 Reducing Latency"
     kind: spec
   - id: rfc8290
     title: "RFC 8290: The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm"
@@ -27,7 +27,7 @@ references:
     org: IETF
     author: T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, E. Dumazet
     published: 2018-01
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Abstract; 1 Introduction; 2 CoDel"
     kind: spec
   - id: tail-at-scale
@@ -79,7 +79,7 @@ Each sequential exchange costs about one RTT. A new HTTPS request pays DNS, a TC
 
 ### Slow start and transfer size
 
-A new connection cannot send a large body at once. With the initial window of up to 10 segments, a 32-segment response takes 2 round trips instead of the 5 needed with an initial window of 3, assuming no loss and unlimited bandwidth. [@rfc6928] So a response that is a few dozen kilobytes still costs several RTTs on a fresh connection, regardless of line rate. Initial-window size is a sender setting; the RFC makes the increase optional. [@rfc6928]
+A new connection cannot send a large body at once. With the initial window of up to 10 segments, RFC 6928's table gives 33 segments as 3 round trips instead of the 5 needed with an initial window of 3, assuming infinite bandwidth, no loss and standard delayed ACKs. [@rfc6928] So a response that is a few dozen kilobytes still costs several RTTs on a fresh connection, regardless of line rate. Initial-window size is a sender setting; the RFC makes the increase optional. [@rfc6928]
 
 ### Bandwidth versus latency
 
@@ -95,7 +95,7 @@ Loss costs a retransmission delay and usually shrinks the sending window, so a l
 
 ### Percentiles and the tail
 
-Report percentiles of per-request latency, not averages. At scale, rare slow events dominate: a request that waits on many backends is only as fast as its slowest, so a 1-in-100 slowness per backend becomes common per request (derivation from independence assumption: 1 - 0.99^100 is about 63 percent). [@tail-at-scale] Do not average percentiles across hosts; merge histograms.
+Report percentiles of per-request latency, not averages. At scale, rare slow events dominate: a request that waits on many backends is only as fast as its slowest, so a 1-in-100 slowness per backend becomes common per request (derivation, assuming independent backends: 1 - 0.99^100 is about 63 percent). Do not average percentiles across hosts; merge histograms.
 
 ## Practical examples
 

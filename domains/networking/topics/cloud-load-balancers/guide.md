@@ -3,27 +3,27 @@ domain: networking
 topic: cloud-load-balancers
 type: guide
 title: Cloud load balancers in practice
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: alb-attrs
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
   - id: alb-trouble
     title: "Troubleshoot your Application Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "The load balancer generates an HTTP error; A target generates an HTTP error"
     kind: official-docs
   - id: alb-tg
     title: "Edit target group attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Deregistration delay; Cross-zone load balancing"
     kind: official-docs
   - id: alb-health
@@ -37,8 +37,8 @@ references:
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
     org: AWS
-    accessed: 2026-12-02
-    section: "Connection idle timeout; Cross-zone load balancing"
+    accessed: 2026-12-03
+    section: "Connection idle timeout; Cross-zone load balancing; DNS name"
     kind: official-docs
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
@@ -47,16 +47,23 @@ references:
     accessed: 2026-12-02
     section: "Target group attributes; Target group health"
     kind: official-docs
+  - id: alb-logs
+    title: "Access logs for your Application Load Balancer"
+    url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html
+    org: AWS
+    accessed: 2026-12-03
+    section: "Access log entries; Syntax; Error reason codes"
+    kind: official-docs
 ---
 
 ## Why it matters
 
-Managed balancers remove the operations burden but keep the failure modes: idle-timeout races that surface as sporadic 502s, deploys that drop requests, and a zone failure that turns into a regional brownout. The reference here is AWS Elastic Load Balancing; other clouds differ in numbers, not in kind.
+Managed balancers remove the operations burden but keep the failure modes: idle-timeout races that surface as sporadic 502s, deploys that drop requests, and a zone failure that turns into a regional brownout. The reference here is AWS Elastic Load Balancing.
 
 ## The 80/20
 
 - **ALB is L7, NLB is L4.** Choose by protocol and by what you need to do per request, not by speed folklore.
-- **Timeouts must nest:** the target keep-alive must exceed the ALB idle timeout (60 s default) [@alb-attrs][@alb-trouble].
+- **Timeouts should nest:** AWS recommends the application idle timeout exceed the ALB idle timeout (60 s default); otherwise the ALB may return 502 [@alb-attrs][@alb-trouble].
 - **Attribute the error before debugging.** ELB-generated vs target-generated status counts tell you which side to inspect [@alb-trouble].
 - **Drain on deploy:** deregistration delay (300 s default) must cover your longest request [@alb-tg].
 - **Cross-zone is a capacity decision:** it spreads load but couples zones [@alb-tg].
@@ -67,15 +74,15 @@ Defer: ALB authentication actions, WAF integration, target optimizer, Lambda tar
 
 ### ALB versus NLB
 
-ALB terminates HTTP and routes per request using listener rules; NLB forwards TCP/TLS/UDP flows (also QUIC) to targets [@nlb-tg]. NLB tracks connection state and preserves the client IP by default, except that for `ip` target groups with TCP or TLS the default is disabled [@nlb-tg]. Choose NLB for non-HTTP protocols, UDP, or when you need L4 behaviour; ALB for host/path routing, per-request balancing and gRPC-aware handling. [Load balancing](topic:load-balancing) explains why per-request versus per-connection matters.
+ALB terminates HTTP and routes per request using listener rules; NLB forwards TCP/TLS/UDP flows (also QUIC) to targets [@nlb-tg]. NLB tracks connection state and preserves the client IP by default, except that for `ip` target groups with TCP or TLS the default is disabled [@nlb-tg]. Choose NLB for non-HTTP protocols, UDP, or when you need L4 behaviour; ALB for host/path routing, per-request balancing, and gRPC (a target-group protocol version) [@alb-tg]. [Load balancing](topic:load-balancing) explains why per-request versus per-connection matters.
 
 ### Nodes, zones and DNS
 
-Each balancer has one node and IP per enabled AZ, published via DNS [@nlb]. Cross-zone off: each node uses only targets in its own AZ; on: all enabled AZs. ALB has it always on at balancer level with a per-target-group override; NLB defaults to off [@alb-tg][@nlb]. With it off, an empty AZ yields 503s for requests entering that zone, so never leave a subnet without targets [@alb-tg].
+An NLB has one IP address per enabled AZ, and its DNS name resolves to them [@nlb]; an ALB likewise exposes zonal IP addresses through DNS, even for empty subnets [@alb-tg]. Cross-zone off: each node uses only targets in its own AZ; on: all enabled AZs. ALB has it always on at balancer level with a per-target-group override; NLB defaults to off [@alb-tg][@nlb]. With it off, an empty AZ yields 503s for requests entering that zone, so never leave a subnet without targets [@alb-tg].
 
 ### Idle timeouts
 
-ALB closes a connection idle past 60 s (default; 1 to 4000 s). AWS recommends the application idle timeout exceed the balancer's; otherwise the ALB may send a request on a connection the target just closed and return 502 [@alb-attrs]. HTTP/2 PING frames do not reset the timer [@alb-attrs]. A client that sends nothing before the timeout gets 408; TCP keepalive does not help [@alb-trouble]. NLB tracks TCP flows for 350 s by default; after expiry, data from either side draws a TCP RST [@nlb]. TLS listeners fixed at 350 s; UDP flows at 120 s [@nlb].
+ALB closes a connection idle past 60 s (default; 1 to 4000 s). AWS recommends the application idle timeout exceed the balancer's; otherwise the ALB may send a request on a connection the target just closed and return 502 [@alb-attrs]. HTTP/2 PING frames do not reset the timer [@alb-attrs]. On ALB, a client that sends nothing before the timeout gets 408, and TCP keepalive does not prevent it; send at least 1 byte of data [@alb-trouble]. NLB tracks TCP flows for 350 s by default (60 to 6000 s); after expiry, the client receives a TCP RST if it sends data, but TCP keepalive packets from the client or target restart the idle timeout [@nlb]. If you set it above 350 s, set the targets' ENI connection-tracking timeout (`TcpEstablishedTimeout`) to at least the same value; otherwise the target's network interface may drop the tracking entry and packets on the connection are dropped [@nlb]. TLS listeners are fixed at 350 s; UDP flows at 120 s [@nlb].
 
 ### Health checks and target group health
 
@@ -107,7 +114,7 @@ Worked rule (derivation): if the ALB idle timeout is 120 s, set the application 
 | 503 | No registered/usable targets; empty AZ with cross-zone off [@alb-trouble][@alb-tg] | Target group state |
 | 460 | Client gave up before balancer idle timeout [@alb-trouble] | Client timeout config |
 | Unhealthy targets, app fine | Security group/NACL, wrong path or success code, host header [@alb-trouble] | Reason code in target health |
-| NLB: RST after quiet period | Idle past 350 s [@nlb] | Long-idle flows |
+| NLB: RST after quiet period | Idle past the timeout (350 s default) with no keepalive [@nlb] | Long-idle flows |
 
 ## Trade-offs
 
@@ -125,6 +132,7 @@ Worked rule (derivation): if the ALB idle timeout is 120 s, set the application 
 3. Compare timestamps with deployments and idle gaps.
 4. Check target health reason codes, then security groups, NACLs and the health path.
 5. For client-facing timing, use access log processing-time fields; POST body time lands in a different field depending on whether WAF is attached [@alb-trouble].
+6. In ALB access logs, compare `elb_status_code` (balancer response) with `target_status_code` (target response, `-` if none was recorded); `error_reason` holds a code for failed authenticate, JWT, weighted target group, Lambda and WAF requests [@alb-logs].
 
 ## Related topics
 

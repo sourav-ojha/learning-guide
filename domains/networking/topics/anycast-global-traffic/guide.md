@@ -66,7 +66,7 @@ TCP services involve multi-packet transactions, so packets of one transaction mu
 
 ### DNS-based steering
 
-Route 53 policies: simple, failover (active-passive), geolocation, geoproximity, latency, IP-based, multivalue (up to eight healthy records), weighted, AZ-affinity [@r53-routing]. The client receives a concrete address, so steering is per DNS answer. Caching by resolvers and clients delays changes (general DNS behaviour; see [DNS operations](topic:dns-operations); not verified here against a source), whereas anycast reacts at routing speed (inference).
+Route 53 policies: simple, failover (active-passive), geolocation, geoproximity, latency, IP-based, multivalue (up to eight healthy records), weighted, AZ-affinity [@r53-routing]. The client receives a concrete address, so steering is per DNS answer. Caching by resolvers and clients delays changes (general DNS behaviour; see [DNS operations](topic:dns-operations); stated as general behaviour, not from a cited source), whereas anycast reacts at routing speed (inference).
 
 | | DNS steering | Anycast |
 |---|---|---|

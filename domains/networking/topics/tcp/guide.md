@@ -3,7 +3,7 @@ domain: networking
 topic: tcp
 type: guide
 title: TCP
-updated: 2026-11-30
+updated: 2026-12-03
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
@@ -11,7 +11,7 @@ references:
     org: IETF
     author: W. Eddy (Ed.)
     published: 2022-08
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "3.3.2 State Machine Overview; 3.4 Sequence Numbers; 3.5 Establishing a Connection; 3.5.1-3.5.3 Half-open connections and resets; 3.6 Closing a Connection; 3.7.4 Nagle Algorithm; 3.8 Data Communication; 3.9.2.2 ICMP Messages; Appendix A.3"
     kind: spec
   - id: rfc1122
@@ -63,7 +63,7 @@ references:
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
     org: Linux man-pages project
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "/proc interfaces (tcp_keepalive_*, tcp_retries2, tcp_syn_retries); Socket options (TCP_NODELAY, TCP_USER_TIMEOUT); ERRORS"
     kind: official-docs
   - id: linux-ip-sysctl
@@ -161,7 +161,7 @@ references:
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
     org: OpenJS Foundation
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "http.createServer() options (noDelay); http.request() event order"
     kind: official-docs
 ---
@@ -251,20 +251,20 @@ A timeout is the absence of an answer. A firewall that silently drops your SYN a
 
 ### Half-open connections and keepalive
 
-A connection is half-open when one end has dropped its state without the other knowing, for example after a crash or reboot [@rfc9293]. Operationally the same symptom appears when a NAT or load balancer forgets the flow or the path is cut, even though both endpoints still hold state. TCP sends nothing on an idle connection, so the surviving end cannot tell. It finds out only when it sends: a peer that rebooted answers with RST; a peer or path that is gone answers with nothing and the sender retransmits until it times out [@rfc9293].
+A connection is half-open when one end has dropped its state without the other knowing, for example after a crash or reboot [@rfc9293]. The same symptom appears when a NAT or load balancer forgets the flow or the path is cut, even though both endpoints still hold state. TCP sends nothing on an idle connection, so the surviving end cannot tell. It finds out only when it sends: a peer that rebooted answers with RST; a peer or path that is gone answers with nothing and the sender retransmits until it times out [@rfc9293].
 
-Keepalive is the optional fix for the idle case: after a quiet period the kernel sends an empty probe that the peer must acknowledge. The standard requires it to be off by default and the default idle interval to be no less than two hours [@rfc1122]. Linux defaults are 7200 s idle, then 9 probes 75 s apart, and it applies only to sockets that set `SO_KEEPALIVE` [@linux-tcp7] [@linux-socket7]. Those defaults are useless against middleboxes that forget idle flows in minutes, so override them per socket: Node's `socket.setKeepAlive(true, initialDelay)` sets the idle time and uses 10 probes at 1 s intervals [@node-net].
+Keepalive is the optional idle-case fix: after a quiet period the kernel sends an empty probe that the peer must acknowledge. The standard requires it to be off by default and the default idle interval to be no less than two hours [@rfc1122]. Linux defaults are 7200 s idle, then 9 probes 75 s apart, and it applies only to sockets that set `SO_KEEPALIVE` [@linux-tcp7] [@linux-socket7]. Those defaults are useless against middleboxes that forget idle flows in minutes, so override them per socket: Node's `socket.setKeepAlive(true, initialDelay)` sets the idle time and uses 10 probes at 1 s intervals [@node-net].
 
-Keepalive probes are sent only when nothing is outstanding [@rfc9293]. If you have written data to a dead peer, the retransmission timer governs, and that is the 15-minute case above unless you set `TCP_USER_TIMEOUT`, which caps how long sent data may stay unacknowledged [@linux-tcp7].
+Keepalive probes are sent only when nothing is outstanding [@rfc9293]. If you have written data to a dead peer, the retransmission timer governs, and that is the 15-minute case above unless you set `TCP_USER_TIMEOUT`, which caps how long transmitted data may stay unacknowledged before the kernel closes the connection with `ETIMEDOUT`. It does not change when retransmissions or probes are sent, and with `SO_KEEPALIVE` also set it overrides keepalive for deciding when to close after keepalive failure [@linux-tcp7].
 
 ### Nagle's algorithm and delayed ACK
 
-Two packet-saving optimisations that combine badly.
+Two optimisations that combine badly.
 
 - **Nagle (sender):** while any sent data is unacknowledged, hold back small writes until the outstanding data is ACKed or a full-sized segment has accumulated [@rfc9293].
 - **Delayed ACK (receiver):** do not ACK every segment immediately; wait briefly for a second segment or for outgoing data to piggyback on. The delay must be under 500 ms and there should be an ACK at least every second full-sized segment [@rfc9293]. Linux's delayed-ACK timer ranges from 40 ms to 200 ms [@linux-tcp-h].
 
-The failure pattern is write-write-read: an application sends a request as two small writes (header, then body). The first goes out at once. The second is held by Nagle until the first is ACKed; the receiver is delaying that ACK because it has only seen one small segment and has no response to send until the body arrives. Each side waits for the other until the delayed-ACK timer fires. RFC 9293 acknowledges the interaction and notes that many applications simply disable Nagle [@rfc9293].
+The failure pattern is write-write-read: an application sends a request as two small writes (header, then body). The first goes out at once. The second is held by Nagle until the first is ACKed; the receiver is delaying that ACK because it has only seen one small segment and has no response to send until the body arrives. Each side waits for the other until the delayed-ACK timer fires. RFC 9293 calls the interaction problematic, notes that some implementations use minor variations, and requires a per-connection way to disable Nagle [@rfc9293].
 
 `TCP_NODELAY` disables Nagle on a socket [@linux-tcp7]. Node's HTTP server has set it on incoming connections by default since v18 [@node-http]; for raw `net` sockets Nagle is on unless you pass `noDelay: true` or call `socket.setNoDelay()` [@node-net].
 
@@ -288,8 +288,6 @@ IP 10.0.1.5.51324 > 10.0.2.9.8080: Flags [F.], seq 79, ack 213
 IP 10.0.2.9.8080 > 10.0.1.5.51324: Flags [F.], seq 213, ack 80
 IP 10.0.1.5.51324 > 10.0.2.9.8080: Flags [.], ack 214
 ```
-
-`ack 80` after a 78-byte request is the FIN consuming a sequence number. Here the server's ACK and FIN were merged, so the close took three segments.
 
 To watch only connection lifecycle events on a busy host, filter on flags [@pcap-filter7]:
 
@@ -356,13 +354,11 @@ Illustrative output; fields per ss(8): `timer:(name,expires,retrans)` where name
 
 **Nagle on or off.** Off (`TCP_NODELAY`) is the right default for request/response and interactive protocols. The cost: an application making many tiny writes now emits many tiny packets, so batch in user space (one write per message).
 
-**How to detect a dead peer.** TCP keepalive costs nothing in the application but only covers idle connections, and its probes are invisible to L7 proxies. Application-level heartbeats (HTTP/2 PING, WebSocket ping, a `SELECT 1`) verify the whole path including the peer application. `TCP_USER_TIMEOUT` covers the case keepalive does not: data sent and never acknowledged [@linux-tcp7]. Robust clients combine an idle check with a per-request deadline.
+**How to detect a dead peer.** TCP keepalive costs nothing in the application but only covers idle connections, and its probes are invisible to L7 proxies. Application-level heartbeats (HTTP/2 PING, WebSocket ping, a `SELECT 1`) verify the whole path including the peer application. For dead-peer detection, use keepalive for idle connections and `TCP_USER_TIMEOUT` as the bound on unacknowledged data; as it overrides keepalive, keep it no shorter than the probe schedule (our inference) [@linux-tcp7]. Robust clients combine an idle check with a per-request deadline.
 
-**Kernel timers versus application deadlines.** Kernel defaults are tuned to survive outages lasting minutes, not to answer callers quickly. Sysctls change every socket on the host; a connect timeout and request deadline in the client are scoped and visible.
+**Kernel timers versus application deadlines.** Kernel defaults survive outages lasting minutes. Sysctls change every socket on the host; a connect timeout and request deadline in the client are scoped and visible.
 
 **Graceful versus abortive close.** FIN delivers everything sent and costs the closer a TIME-WAIT entry. RST frees state at once and discards undelivered data; the peer sees `ECONNRESET`. Reserve it for connections you already consider broken (see the deep dive).
-
-**Who closes first.** The active closer holds TIME-WAIT, so under connection churn that side accumulates the entries; reusing connections avoids the question.
 
 ## Troubleshooting
 

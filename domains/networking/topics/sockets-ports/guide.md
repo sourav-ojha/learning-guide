@@ -3,21 +3,21 @@ domain: networking
 topic: sockets-ports
 type: guide
 title: Ports, sockets and the connection tuple
-updated: 2026-11-30
+updated: 2026-12-03
 references:
   - id: rfc6056
     title: "RFC 6056: Recommendations for Transport-Protocol Port Randomization"
     url: https://www.rfc-editor.org/rfc/rfc6056
     org: IETF
     published: 2011-01
-    accessed: 2026-11-30
-    section: "1 Introduction; 2.1 Traditional Port Selection; 2.2 Ephemeral Port Number Range; 2.3 Port Number Collisions; 3.2 Ephemeral Port Number Range"
+    accessed: 2026-12-03
+    section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
   - id: linux-ip7
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
     org: Linux man-pages
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
   - id: linux-socket7
@@ -52,7 +52,7 @@ references:
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
     org: Linux kernel
-    accessed: 2026-11-30
+    accessed: 2026-12-03
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
   - id: node-net
@@ -80,7 +80,7 @@ client A 10.0.0.5:51001 -----+--> server 10.0.1.9:443   (3 tuples)
 client B 10.0.0.6:51000 ----/
 ```
 
-Listening and connected sockets are separate. `accept()` returns a new descriptor for the connected socket; the listener is unaffected and keeps accepting [@linux-accept2]. Hence a service holding 10 000 clients has 10 001 descriptors on one port.
+Listening and connected sockets are separate. `accept()` returns a new descriptor for the connected socket; the listener is unaffected and keeps accepting [@linux-accept2].
 
 ### Binding: which address and port you receive on
 
@@ -98,9 +98,9 @@ If you bind to port 0 the kernel picks an ephemeral port; Node exposes it as `se
 
 ### Ephemeral ports on the client
 
-A client that calls `connect()` without binding gets a random free local port and the wildcard address [@linux-ip7]. On Linux the pool is `net.ipv4.ip_local_port_range`, default 32768–60999 [@linux-ip-sysctl]. The kernel documentation recommends the two ends have different parity; it also requires the range's start to be at or above `ip_unprivileged_port_start`, and `ip_local_reserved_ports` removes ports from automatic assignment, which is how you keep a service's fixed port from being handed out to a client socket [@linux-ip-sysctl].
+A client that calls `connect()` without binding gets a random free local port, and ip(7) gives its local address as `INADDR_ANY` at that point [@linux-ip7]. `ss` shows a concrete source IP once connected (below). On Linux the pool is `net.ipv4.ip_local_port_range`, default 32768–60999 [@linux-ip-sysctl]. The kernel documentation requires the range's start to be at or above `ip_unprivileged_port_start`, and `ip_local_reserved_ports` removes ports from automatic assignment, which is how you keep a service's fixed port from being handed out to a client socket [@linux-ip-sysctl].
 
-Port selection must produce a **unique 5-tuple** [@rfc6056]. So the pool is not 28 232 ports per host; it is 28 232 per (source IP, destination IP, destination port). Connections to different destinations can reuse the same local port.
+Port selection must produce a **unique 5-tuple** [@rfc6056]. By that rule (our inference, not an RFC statement) the pool is not 28 232 ports per host but per (source IP, destination IP, destination port): connections to different destinations can reuse the same local port.
 
 RFC 6056 explains why assignment is randomised: an off-path attacker must guess the client's port, so predictable sequential ports make blind attacks easier. The RFC calls this obfuscation, not cryptographic protection [@rfc6056]. That is also why you should not "fix" exhaustion by pinning source ports.
 
@@ -144,7 +144,7 @@ State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
 LISTEN 2      511        127.0.0.1:38507      0.0.0.0:*
 ```
 
-Note the listener: `Send-Q` 511 is the backlog Node passed to `listen`. `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. That is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept. It is the same mechanism a busy event loop produces in production.
+Note the listener: `Send-Q` 511 is the backlog Node passed to `listen`. `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. That is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept.
 
 A second bind to the same address, and `reusePort` set only on the second socket:
 
@@ -155,7 +155,7 @@ s3 EADDRINUSE
 
 The second line shows the `socket(7)` rule: `SO_REUSEPORT` must be set on the first socket too, so the late joiner is refused [@linux-socket7].
 
-**Worked capacity calculation.** Suppose a service makes calls to one upstream (one IP, port 443) from one source IP. Usable ports: 60999 − 32768 + 1 = 28 232. If each closed connection occupies its tuple for T seconds in TIME-WAIT (see the [TCP guide](topic:tcp) for the value on your kernel), the sustainable rate of *new* connections to that upstream is about 28 232 / T per second. With T = 60 that is roughly 470/s, with every port consumed. Both numbers are arithmetic from the stated assumption, not a measurement. Keep-alive pooling removes the problem; widening the range multiplies it only by a small factor.
+**Worked capacity calculation.** Suppose one source IP calls one upstream (one IP, port 443). Usable ports: 60999 − 32768 + 1 = 28 232. If each closed connection occupies its tuple for T seconds in TIME-WAIT (see the [TCP guide](topic:tcp) for the value on your kernel), the sustainable rate of *new* connections to that upstream is about 28 232 / T per second. With T = 60 that is roughly 470/s, with every port consumed. Both numbers are arithmetic, not a measurement. `tcp_tw_reuse` defaults to 2 (loopback traffic only), so it does not help off-host [@linux-ip-sysctl]. Keep-alive pooling removes the problem; widening the range multiplies it only by a small factor.
 
 ## Failure modes
 

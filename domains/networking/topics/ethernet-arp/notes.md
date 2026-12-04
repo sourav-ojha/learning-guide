@@ -81,7 +81,7 @@ references:
 - Check the neighbour table first: `ip neigh show`; `FAILED`/`INCOMPLETE` means no ARP answer [@ip-neighbour].
 - After moving an IP between hosts, stale caches break traffic until aging or an announcement.
 - `ip neigh flush dev eth0` clears dynamic entries; with no arguments it does nothing [@ip-neighbour].
-- Cloud virtual networks: whether L2 behaviour such as broadcast or gratuitous ARP is honoured is provider-specific and was not verified here.
+- Cloud virtual networks: whether L2 behaviour such as broadcast or gratuitous ARP is honoured is provider-specific; check your provider's documentation.
 
 ## Terminology
 

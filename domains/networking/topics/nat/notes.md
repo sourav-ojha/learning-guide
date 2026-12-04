@@ -3,7 +3,7 @@ domain: networking
 topic: nat
 type: notes
 title: NAT
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc3022
     title: "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)"
@@ -30,14 +30,32 @@ references:
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
     org: AWS
-    accessed: 2026-12-02
-    section: "Connection drops after 350 seconds; Cannot initiate more connections; TCP connection fails"
+    accessed: 2026-12-03
+    section: "Internet connection drops after 350 seconds; Cannot initiate more connections; TCP connection to a destination fails"
     kind: official-docs
   - id: aws-nat-metrics
     title: "NAT gateway metrics and dimensions"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
     org: AWS
     accessed: 2026-12-02
+    kind: official-docs
+  - id: aws-nat-basics
+    title: "NAT gateway basics (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
+  - id: natgw-regional
+    title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
+    org: AWS
+    accessed: 2026-12-03
+    kind: official-docs
+  - id: whatsnew-regional-nat
+    title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
+    url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
+    org: AWS
+    accessed: 2026-12-03
     kind: official-docs
 ---
 
@@ -66,7 +84,9 @@ references:
 | TCP established idle timeout minimum | 2 h 4 min (RFC 5382; updated by RFC 7857) | [@rfc5382] |
 | TCP transitory idle timeout minimum | 4 min | [@rfc5382] |
 | AWS NAT gateway idle timeout | 350 s, then RST to the sender on later packets | [@aws-nat-troubleshoot] |
-| AWS NAT gateway connections | each IPv4 address supports up to 55,000 concurrent connections | [@aws-nat-troubleshoot] |
+| AWS NAT gateway connections | each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (IP, port, protocol) | [@aws-nat-basics] |
+| AWS NAT gateway addresses | zonal: up to 8 per gateway; default quota 2 Elastic IPs on a public gateway; regional: up to 32 per zone | [@aws-nat-basics][@natgw-regional] |
+| AWS NAT gateway scope | standard gateways are zonal; regional gateways (announced Nov 2025) span zones, need no public subnet, no private NAT | [@natgw-regional][@whatsnew-regional-nat] |
 | Fragments through AWS NAT gateway | not supported for TCP or ICMP | [@aws-nat-troubleshoot] |
 
 ## Common misconceptions
@@ -79,7 +99,7 @@ references:
 
 - Set TCP keepalive or application heartbeats below the NAT idle timeout; set connection-pool max idle below it too [@aws-nat-troubleshoot].
 - Watch ErrorPortAllocation (non-zero means source ports were exhausted) and IdleTimeoutCount [@aws-nat-metrics].
-- Add NAT addresses or spread clients across gateways to raise connection capacity [@aws-nat-troubleshoot].
+- Add NAT addresses or spread clients across gateways to raise per-destination connection capacity [@aws-nat-troubleshoot].
 - Do not ping or connect to a NAT gateway as a target; it only passes traffic from private subnets outward [@aws-nat-troubleshoot].
 
 ## Terminology

@@ -3,7 +3,7 @@ domain: networking
 topic: connection-management
 type: guide
 title: Connection management, pooling and keep-alive
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
@@ -26,22 +26,36 @@ references:
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
     org: AWS
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Internet connection drops after 350 seconds; Cannot initiate more connections"
     kind: official-docs
   - id: node-http-agent
-    title: "Node.js documentation: HTTP, class http.Agent"
-    url: https://nodejs.org/api/http.html#class-httpagent
+    title: "Node.js v22 documentation: HTTP"
+    url: https://nodejs.org/docs/latest-v22.x/api/http.html
     org: OpenJS Foundation
-    accessed: 2026-12-02
-    section: "new Agent([options])"
+    accessed: 2026-12-03
+    section: "new Agent([options]); http.globalAgent; server.keepAliveTimeout"
+    kind: official-docs
+  - id: aws-nat-basics
+    title: "NAT gateway basics (Amazon VPC User Guide)"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
+    org: AWS
+    accessed: 2026-12-03
+    section: "Characteristics and rules"
+    kind: official-docs
+  - id: aws-nat-metrics
+    title: "NAT gateway metrics and dimensions"
+    url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
+    org: AWS
+    accessed: 2026-12-03
+    section: "ErrorPortAllocation; IdleTimeoutCount"
     kind: official-docs
   - id: hikari-sizing
     title: "HikariCP: About Pool Sizing"
@@ -92,13 +106,14 @@ RFC 1122 makes keepalives optional, requires an application-level on/off switch 
 |---|---|
 | ALB | Closes after 60 s idle by default (1 to 4000 s). HTTP/2 PING frames do not reset it. Separately closes gracefully after the client keepalive duration (default 3600 s) regardless of activity [@aws-alb-attributes] |
 | NAT gateway | Drops flow after 350 s idle; the next packet gets RST, not FIN [@aws-nat-troubleshoot] |
-| Your server, proxy, client library | Own settings; library defaults vary and must be checked in its documentation |
+| Node `http` server | `server.keepAliveTimeout` defaults to 5000 ms in v22, so a stock server closes idle connections far sooner than an ALB's 60 s [@node-http-agent] |
+| Other servers, proxies, client libraries | Own settings; check each default in its documentation |
 
 A client that sleeps between calls for longer than the shortest timeout will find its pooled socket dead on the next use. The failure shows as a reset or timeout on the first request after a quiet period.
 
 ### Pools
 
-Node's `http.Agent` illustrates the knobs: `keepAlive` (default false), `maxSockets` per origin (default Infinity), `maxTotalSockets`, `maxFreeSockets` (default 256), and a `timeout` [@node-http-agent]. Without `keepAlive: true` each request opens a new connection, so a hot path hits the handshake cost and ephemeral port churn every time.
+Node's `http.Agent` illustrates the knobs: `keepAlive` (default false), `maxSockets` per origin (default Infinity), `maxTotalSockets`, `maxFreeSockets` (default 256), and a `timeout` [@node-http-agent]. Since v19 the default `http.globalAgent` differs: keep-alive enabled, 5 s timeout [@node-http-agent]. So default `http.request` calls reuse sockets, but a `new http.Agent()` leaves `keepAlive` false, keeps no idle sockets, and pays the handshake and port churn per request.
 
 Database pools are different: the pool is the concurrency limiter. HikariCP's guidance is a small pool, starting near cores x 2 plus effective spindles and then load testing; it reports that more threads than that only help when blocking leaves CPU idle [@hikari-sizing]. Treat the formula as a start, not a rule: the page itself says SSD behaviour was not analysed.
 
@@ -116,7 +131,7 @@ const agent = new http.Agent({
 
 **Fleet arithmetic (derivation, example numbers).** 40 pods x pool of 10 = 400 database connections. If the database allows 200, the fleet cannot fully scale; either shrink pools or add a pooling proxy. Autoscaling to 80 pods doubles the demand.
 
-**NAT port arithmetic.** One NAT gateway IPv4 address supports up to 55,000 concurrent connections [@aws-nat-troubleshoot]. Clients that open a connection per request and abandon it consume that budget; pooling and closing idle sockets release it.
+**NAT port arithmetic.** Each NAT gateway IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Clients that open a connection per request and abandon it consume that budget; pooling and closing idle sockets release it.
 
 **Ordering timeouts (derivation).** Client idle 30 s < ALB idle 60 s < app idle 75 s. Anything the client holds is dropped by the client first, so it never reuses a socket another hop has already closed.
 
@@ -124,10 +139,10 @@ const agent = new http.Agent({
 
 | Symptom | Cause | Confirm |
 |---|---|---|
-| Intermittent 502 from ALB after quiet periods | App idle timeout shorter than ALB's [@aws-alb-attributes] | Compare timeouts; packet capture on target shows FIN before request |
+| Intermittent 502 from ALB after quiet periods | App idle timeout shorter than ALB's; a stock Node server's 5 s `keepAliveTimeout` is the classic case [@aws-alb-attributes] [@node-http-agent] | Compare timeouts; packet capture on target shows FIN before request |
 | `ECONNRESET` on first call after idle | NAT/LB dropped state, RST on next packet [@aws-nat-troubleshoot] | Failure correlates with idle time near 350 s or 60 s |
 | Long uploads cut off | Idle timeout while no bytes flow | Send data before the timeout [@aws-alb-attributes] |
-| New connections fail, existing work | NAT concurrent connection limit | CloudWatch `IdleTimeoutCount`, connection counters [@aws-nat-troubleshoot] |
+| New connections fail, existing work | NAT connection limit for a destination | CloudWatch `ErrorPortAllocation` above zero (no source port could be allocated); rising `IdleTimeoutCount` suggests clients reusing stale connections [@aws-nat-metrics] |
 | Requests queue while database is idle | Pool too small or leaked connections | Pool wait metric versus active count |
 | Database refuses connections after scale-out | Sum of pools above server limit | Count clients x pool size (derivation) |
 

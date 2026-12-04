@@ -3,7 +3,7 @@ domain: networking
 topic: timeouts-retries
 type: guide
 title: Timeouts, retries and backoff
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: aws-timeouts-retries
     title: "Timeouts, retries and backoff with jitter (Amazon Builders' Library)"
@@ -11,7 +11,7 @@ references:
     org: AWS
     author: Marc Brooker
     published: 2019-12
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     kind: engineering
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
@@ -84,10 +84,10 @@ For scheduled work the article suggests a consistent per-host offset rather than
 
 ```
 client -> edge -> service -> backend -> database
- x3       x3       x3         x3         x3
+ 3 attempts at each layer: 3^5 = 243
 ```
 
-Three retries at each of five stacked layers means a failing database sees about 243x the load, which makes recovery unlikely [@aws-timeouts-retries]. Mitigations:
+The AWS article says that with three retries at each of five layers the database load rises 243x, making recovery unlikely [@aws-timeouts-retries]. Derivation: 243 is 3^5, which counts 3 attempts per layer; 3 retries is 4 attempts per layer, so the worst case is 4^5 = 1024x. Mitigations:
 
 - Retry at a single point in the stack [@aws-timeouts-retries]; Google's rule is the layer directly above the one that is failing [@sre-overload].
 - Per-request cap (3 attempts) plus per-client budget (retries under 10% of requests), reducing the worst case from just under 3x to about 1.1x [@sre-overload].

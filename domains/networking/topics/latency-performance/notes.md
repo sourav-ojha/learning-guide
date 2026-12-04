@@ -3,7 +3,7 @@ domain: networking
 topic: latency-performance
 type: notes
 title: Network latency and performance
-updated: 2026-12-02
+updated: 2026-12-03
 references:
   - id: curl-manpage
     title: "curl.1 the man page"
@@ -18,8 +18,8 @@ references:
     org: IETF
     author: J. Chu, N. Dukkipati, Y. Cheng, M. Mathis
     published: 2013-04
-    accessed: 2026-12-02
-    section: "1 Introduction; 2 TCP Modification; 5.1 Reduced Latency"
+    accessed: 2026-12-03
+    section: "1 Introduction; 2 TCP Modification; 5.1 Reducing Latency"
     kind: spec
   - id: rfc8290
     title: "RFC 8290: The Flow Queue CoDel Packet Scheduler and Active Queue Management Algorithm"
@@ -27,7 +27,7 @@ references:
     org: IETF
     author: T. Hoeiland-Joergensen, P. McKenney, D. Taht, J. Gettys, E. Dumazet
     published: 2018-01
-    accessed: 2026-12-02
+    accessed: 2026-12-03
     section: "Abstract; 1 Introduction; 2 CoDel"
     kind: spec
   - id: tail-at-scale
@@ -64,7 +64,7 @@ references:
 - curl timing variables are cumulative from the start of the transfer: namelookup, connect, appconnect, pretransfer, starttransfer (first byte), total. [@curl-manpage]
 - Per-stage cost is therefore a difference: TCP connect = time_connect - time_namelookup (derivation from the cumulative definitions).
 - The standard initial window is up to 10 segments (max 14600 bytes); raising it from 3 to 10 saves up to 4 round trips for transfers over about 4 KB. [@rfc6928]
-- A 32-segment response needs 2 round trips with IW10 versus 5 with IW3, assuming no loss and unlimited bandwidth. [@rfc6928]
+- RFC 6928's table: 33 segments need 3 round trips with IW10 versus 5 with IW3, assuming infinite bandwidth, no loss and standard delayed ACKs. [@rfc6928]
 - FQ-CoDel keeps queues short and separates flows so small flows (DNS, web) are not stuck behind bulk transfers. [@rfc8290]
 - Tail latency matters more as systems grow; rare slow episodes can dominate overall service latency. [@tail-at-scale]
 
