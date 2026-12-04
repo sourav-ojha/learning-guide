@@ -10,6 +10,7 @@ topics:
     tier: foundation
     difficulty: basic
     importance: essential
+    core: true
     status: draft
     objectives:
       - Map the TCP/IP layers to the OSI numbering engineers use in practice (L2, L3, L4, L7)
@@ -28,6 +29,7 @@ topics:
     tier: foundation
     difficulty: basic
     importance: essential
+    core: true
     status: draft
     objectives:
       - Read CIDR notation and compute network, broadcast and usable host range without a calculator
@@ -63,6 +65,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Read a route table and predict the next hop for a destination using longest-prefix match
@@ -80,7 +83,8 @@ topics:
     track: transport
     tier: foundation
     difficulty: basic
-    importance: essential
+    importance: most-used
+    core: true
     status: draft
     objectives:
       - State exactly what UDP adds to IP and what it leaves to the application
@@ -97,6 +101,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Explain the three-way handshake, the four-segment close and the states you see in ss or netstat
@@ -115,6 +120,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Explain the 5-tuple and why one server port can hold many thousands of connections
@@ -132,6 +138,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Trace a lookup from the stub resolver through a recursive resolver to the root, TLD and authoritative servers
@@ -150,6 +157,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Distinguish HTTP semantics from the wire formats of HTTP/1.1, HTTP/2 and HTTP/3
@@ -168,6 +176,7 @@ topics:
     tier: foundation
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - State the security properties TLS provides and what it does not hide
@@ -187,6 +196,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
+    core: true
     status: draft
     objectives:
       - Explain source NAT with port translation and the state a NAT device keeps
@@ -204,6 +214,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
+    core: true
     status: draft
     objectives:
       - Explain what ping and traceroute measure and how to read misleading output
@@ -220,6 +231,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Turn a vague symptom into a testable hypothesis about one layer or hop
@@ -237,6 +249,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
+    core: true
     status: draft
     objectives:
       - Explain what a new connection costs and how pooling amortises it
@@ -254,6 +267,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Set connect, read and total deadlines deliberately and propagate them across calls
@@ -319,7 +333,8 @@ topics:
     track: traffic
     tier: practice
     difficulty: intermediate
-    importance: essential
+    importance: most-used
+    core: true
     status: draft
     objectives:
       - Distinguish forward, reverse and transparent proxies and L4 from L7 operation
@@ -336,6 +351,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Choose between L4 and L7 balancing for a workload
@@ -353,6 +369,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: essential
+    core: true
     status: draft
     objectives:
       - Explain what makes a subnet public or private in terms of routes and addresses
@@ -370,6 +387,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
+    core: true
     status: draft
     objectives:
       - Explain stateful versus stateless filtering and where each applies
@@ -386,6 +404,7 @@ topics:
     tier: practice
     difficulty: intermediate
     importance: most-used
+    core: true
     status: draft
     objectives:
       - Choose between an application and a network load balancer for a workload

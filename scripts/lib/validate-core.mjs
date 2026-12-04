@@ -96,6 +96,7 @@ export function validateDomains(domains, { registry } = {}) {
         if (p === t.id) err(tw, 'topic lists itself as prerequisite');
         else if (!byId.has(p)) err(tw, `unknown prerequisite "${p}"`);
         else if (position.get(p) > position.get(t.id)) err(tw, `prerequisite "${p}" appears later in the learning order; list order must respect prerequisites`);
+        if (t.core && byId.has(p) && !byId.get(p).core) err(tw, `core topic needs prerequisite "${p}", which is not core; add it to the core path or drop the prerequisite`);
       }
       for (const r of t.related) {
         if (r === t.id) err(tw, 'topic lists itself as related');

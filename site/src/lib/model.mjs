@@ -1,5 +1,5 @@
 // View model for the frontend, derived from the repository content on every build (and every request in dev).
-import { loadAll, statusRank, STATUS, TIERS, DIFFICULTY, IMPORTANCE, LABELS, TIER_LABELS } from '../../../scripts/lib/content.mjs';
+import { loadAll, statusRank, wordCount, STATUS, TIERS, DIFFICULTY, IMPORTANCE, LABELS, TIER_LABELS } from '../../../scripts/lib/content.mjs';
 
 export { STATUS, TIERS, DIFFICULTY, IMPORTANCE, LABELS, TIER_LABELS };
 
@@ -13,6 +13,9 @@ export function loadSite() {
   cached = build();
   return cached;
 }
+
+// Reading time only: guide words at 150 wpm (technical prose with code), rounded to 5 minutes. Labs and questions are not included.
+const readMinutes = (body) => Math.max(5, Math.round(wordCount(body) / 150 / 5) * 5);
 
 function build() {
   return loadAll().map((d) => {
@@ -37,6 +40,7 @@ function build() {
         available: ['notes', 'guide', 'deep-dive'].filter((x) => docs.has(x)),
         developed: statusRank(t.status) >= statusRank('draft') && docs.size > 0,
         updated,
+        readMinutes: docs.has('guide') ? readMinutes(docs.get('guide').body) : null,
         trackTitle: d.meta.tracks.find((x) => x.id === t.track)?.title ?? t.track,
         requiredBy: d.topics.filter((o) => o.prerequisites.includes(t.id)).map((o) => o.id),
         caseStudies: caseStudies.filter((c) => c.topics.includes(t.id)),
@@ -57,6 +61,8 @@ function build() {
       glossary: [...(d.glossary?.terms ?? [])].sort((a, b) => a.term.localeCompare(b.term, 'en', { sensitivity: 'base' })),
       counts,
       developedCount: topics.filter((t) => t.developed).length,
+      core: topics.filter((t) => t.core),
+      coreMinutes: topics.filter((t) => t.core).reduce((n, t) => n + (t.readMinutes ?? 0), 0),
       recent,
     };
   });
