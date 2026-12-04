@@ -3,28 +3,28 @@ domain: networking
 topic: sockets-ports
 type: guide
 title: Ports, sockets and the connection tuple
-updated: 2026-12-03
+updated: 2026-12-04
 references:
   - id: rfc6056
     title: "RFC 6056: Recommendations for Transport-Protocol Port Randomization"
     url: https://www.rfc-editor.org/rfc/rfc6056
     org: IETF
     published: 2011-01
-    accessed: 2026-12-03
+    accessed: 2026-12-04
     section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
   - id: linux-ip7
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
     org: Linux man-pages
-    accessed: 2026-12-03
+    accessed: 2026-12-04
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
     org: Linux man-pages
-    accessed: 2026-11-30
+    accessed: 2026-12-04
     section: "SO_REUSEADDR; SO_REUSEPORT"
     kind: official-docs
   - id: linux-bind2
@@ -38,21 +38,21 @@ references:
     title: "accept(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/accept.2.html
     org: Linux man-pages
-    accessed: 2026-11-30
+    accessed: 2026-12-04
     section: "Return value; Errors; accept4()"
     kind: official-docs
   - id: linux-getrlimit2
     title: "getrlimit(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
     org: Linux man-pages
-    accessed: 2026-11-30
+    accessed: 2026-12-04
     section: "RLIMIT_NOFILE; prlimit"
     kind: official-docs
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
     org: Linux kernel
-    accessed: 2026-12-03
+    accessed: 2026-12-04
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
   - id: node-net
@@ -67,6 +67,16 @@ references:
 ## Why it matters
 
 Two production incidents trace back here. A client service that opens a new connection per request starts failing with `EADDRNOTAVAIL` or `EADDRINUSE` at a few hundred requests per second. A server that is idle on CPU stops accepting with `EMFILE` because it ran out of descriptors. Both are limits on the **connection tuple** and on **file descriptors**, not on bandwidth. Queue overflow on the listener is covered in the [TCP deep dive](topic:tcp); this guide covers identity, binding, ports and descriptors.
+
+## The 80/20
+
+- A connection is identified by its 5-tuple (protocol, source and destination address and port), so one server port can hold many connections as long as each tuple is unique [@rfc6056].
+- `accept()` returns a new descriptor for each connection and leaves the listener unaffected [@linux-accept2]. Every connection therefore costs a file descriptor, and hitting the per-process limit gives `EMFILE` [@linux-getrlimit2] [@linux-accept2].
+- Only one IP socket may bind a given local (address, port); a second bind fails with `EADDRINUSE` [@linux-ip7]. The bind address decides who can reach you: the wildcard binds all local interfaces [@linux-ip7], loopback only the host.
+- Clients get ephemeral ports from `ip_local_port_range` (default 32768 to 60999 on Linux) [@linux-ip-sysctl]. Port selection must yield a unique 5-tuple [@rfc6056], so a client opening many short connections to one destination can run out.
+- `SO_REUSEPORT` lets several sockets share one address and port, but it must be set on every socket including the first [@linux-socket7].
+
+Defer: `SO_REUSEADDR` details, `ip_local_reserved_ports` and per-namespace sysctls.
 
 ## How it works
 
