@@ -155,7 +155,15 @@ export function loadDomain(id) {
       caseStudies.push({ ...readDoc(path.join(csDir, f)), slug: f.replace(/\.md$/, ''), type: 'case-study' });
     }
   }
-  return { id, dir, meta, curriculum, topics: curriculum?.topics ?? [], glossary, documents, caseStudies, strayFiles };
+  const questions = [];
+  const qDir = path.join(dir, 'questions');
+  if (fs.existsSync(qDir)) {
+    for (const f of fs.readdirSync(qDir)) {
+      if (!f.endsWith('.yaml')) continue;
+      questions.push({ file: path.relative(ROOT, path.join(qDir, f)), topicDir: f.replace(/\.yaml$/, ''), data: readYaml(path.join(qDir, f)) });
+    }
+  }
+  return { id, dir, meta, curriculum, topics: curriculum?.topics ?? [], glossary, documents, caseStudies, questions, strayFiles };
 }
 
 export function loadAll() {

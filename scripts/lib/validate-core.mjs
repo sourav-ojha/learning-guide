@@ -233,6 +233,27 @@ export function validateDomains(domains, { registry } = {}) {
       checkBody(cs, 'case-study');
     }
 
+    // Practice questions: structure, plus every question must point at a real guide section and real references.
+    const questionIds = new Set();
+    for (const qf of d.questions ?? []) {
+      if (!schemaCheck('questions.schema.json', qf.data, qf.file)) continue;
+      if (qf.data.topic !== qf.topicDir) err(qf.file, `topic "${qf.data.topic}" != file name "${qf.topicDir}.yaml"`);
+      if (!byId.has(qf.data.topic)) { err(qf.file, `unknown topic "${qf.data.topic}"`); continue; }
+      const guide = d.documents.find((x) => x.topicDir === qf.data.topic && x.type === 'guide');
+      if (!guide) { err(qf.file, 'questions need a guide.md to anchor to'); continue; }
+      const headings = new Set(extractSections(guide.body).map((s) => s.heading));
+      const refIds = new Set((guide.data?.references ?? []).map((r) => r.id));
+      for (const q of qf.data.questions) {
+        const qw = `${qf.file} [${q.id}]`;
+        if (questionIds.has(q.id)) err(qw, 'duplicate question id');
+        questionIds.add(q.id);
+        if (!q.id.startsWith(`${qf.data.topic}-`)) err(qw, `id must start with "${qf.data.topic}-"`);
+        if (!headings.has(q.section)) err(qw, `section "${q.section}" is not a heading in ${guide.file}`);
+        for (const r of q.refs) if (!refIds.has(r)) err(qw, `ref "${r}" is not a reference of ${guide.file}`);
+        if (q.answer.includes(q.question)) warn(qw, 'answer repeats the question text');
+      }
+    }
+
     // Same source cited under different metadata across documents is a sign of sloppy attribution.
     const urlTitles = new Map();
     for (const doc of [...d.documents, ...d.caseStudies]) {

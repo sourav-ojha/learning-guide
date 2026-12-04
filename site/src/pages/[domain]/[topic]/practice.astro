@@ -1,0 +1,35 @@
+---
+import TopicShell from '../../../components/TopicShell.astro';
+import { loadSite, url } from '../../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().flatMap((d) => d.topics.filter((t) => t.questions.length).map((t) => ({ params: { domain: d.id, topic: t.id } })));
+}
+const { domain: domainId, topic: topicId } = Astro.params;
+const domain = loadSite().find((d) => d.id === domainId);
+const topic = domain.topic(topicId);
+---
+<TopicShell domain={domain} topic={topic} active="practice">
+  <div class="prose" data-pagefind-ignore>
+    <p>Answer from memory before you reveal the model answer, then mark how it went. Rated questions join your <a href={url(`${domain.id}/review/`)}>review queue</a>, which resurfaces them on a schedule. Your ratings stay in this browser only.</p>
+    <ol class="qs">
+      {topic.questions.map((q) => (
+        <li class="q" data-qid={q.id}>
+          <p class="small muted">{q.kind}</p>
+          <p>{q.scenario}</p>
+          <p><b>{q.question}</b></p>
+          <details>
+            <summary>Reveal model answer</summary>
+            <p>{q.answer}</p>
+            <p class="small muted">Source: <a href={url(`${domain.id}/${topic.id}/guide/`)}>learning guide, "{q.section}"</a>.</p>
+            <p class="rate" role="group" aria-label="How did you do?">
+              <button type="button" data-rate="again">Missed it</button>
+              <button type="button" data-rate="good">Got it</button>
+            </p>
+            <p class="small muted rated" aria-live="polite"></p>
+          </details>
+        </li>
+      ))}
+    </ol>
+  </div>
+</TopicShell>
+<script is:inline src={url('review.js')}></script>

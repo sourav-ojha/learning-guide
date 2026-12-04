@@ -1,0 +1,30 @@
+topic: connection-management
+questions:
+  - id: connection-management-1
+    kind: decide
+    scenario: "A client pool talks to an ALB left at its default idle timeout, which fronts a stock Node server whose keep-alive setting was never touched. After quiet periods the client intermittently sees 502s and resets. You can adjust the client pool and the Node server."
+    question: "How should the idle timeouts be ordered across the three hops, and which settings are out of line?"
+    answer: "Order them so the client's idle timeout is shortest and the origin's longest, so the side that closes first is the one that cannot be surprised, for example client 30 s < ALB 60 s < app 75 s (a derivation with example numbers). The stock Node server's keepAliveTimeout defaults to 5000 ms, far below the ALB's 60 s, so it must be raised above the ALB's timeout."
+    section: "How it works"
+    refs: [rfc9112, aws-alb-attributes, node-http-agent]
+  - id: connection-management-2
+    kind: diagnose
+    scenario: "A service on Node 22 made plain http.request calls to one partner API and was fine. A refactor switched to a custom agent created with new http.Agent and a maxSockets cap. Across the fleet's many instances, which reach the partner through a NAT gateway, per-call latency rose afterwards and the NAT gateway's ErrorPortAllocation metric went above zero."
+    question: "What did the refactor change about connection reuse, and why does it hit the NAT gateway?"
+    answer: "The default global agent has keep-alive enabled since v19, but a new Agent leaves keepAlive false, so no idle sockets are kept and every request pays a new handshake and port churn. Fleet-wide, clients opening a connection per request consume the NAT gateway address's per-destination budget (55,000 per address and destination). The maxSockets cap alone would not exhaust NAT ports; the missing keep-alive does. Set keepAlive: true on the custom agent."
+    section: "How it works"
+    refs: [node-http-agent, aws-nat-basics, aws-nat-metrics]
+  - id: connection-management-3
+    kind: predict
+    scenario: "Each of 40 pods keeps a database pool of 10 connections, and the database allows 200 connections. The deployment is configured to autoscale to 80 pods under load."
+    question: "What happens as the fleet scales, and what are your options?"
+    answer: "Maximum demand is 40 x 10 = 400 connections against a limit of 200, so the database refuses new connections once 200 are open (only 20 pods' full pools fit) and some pods fail to get connections; at 80 pods demand is 800 (derivation, example numbers). Size pools from the downstream's capacity rather than the client's thread count: shrink the pools or add a pooling proxy."
+    section: "Practical examples"
+    refs: [hikari-sizing]
+  - id: connection-management-4
+    kind: explain
+    scenario: "A gRPC-style client behind an ALB sends HTTP/2 PING frames every 20 seconds on an otherwise idle connection, assuming this keeps the connection alive. The ALB idle timeout is the default, and the connection still gets closed."
+    question: "Why does the ping not keep the connection open?"
+    answer: "The ALB does not count HTTP/2 PING frames as activity, so they do not reset its idle timer, which defaults to 60 s; only actual data does. Send real data before the timeout, or raise the timeout, and note that the ALB also closes gracefully after the client keepalive duration regardless of activity."
+    section: "How it works"
+    refs: [aws-alb-attributes]

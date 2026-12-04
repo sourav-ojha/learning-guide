@@ -1,0 +1,30 @@
+topic: cloud-load-balancers
+questions:
+  - id: cloud-load-balancers-1
+    kind: diagnose
+    scenario: "An ALB with default settings fronts an application whose server closes idle keep-alive connections after 30 seconds. Users see sporadic 502s, mostly on requests that follow a quiet period. The target's own access logs contain no entry for the failed requests."
+    question: "What is happening, and what rule should the timeouts follow?"
+    answer: "The ALB's idle timeout (60 s by default) outlasts the target's, so the ALB may send a request on a connection the target has just closed and return 502, which is why the target never logs it. AWS recommends configuring the application's idle timeout to be larger than the load balancer's."
+    section: "How it works"
+    refs: [alb-attrs, alb-trouble]
+  - id: cloud-load-balancers-2
+    kind: predict
+    scenario: "To support clients that stay quiet for several minutes, you raise the idle timeout on an NLB TCP listener to 600 seconds. You change nothing on the target instances. Clients go idle for about 8 minutes and then send data on the same connection."
+    question: "What might you see, and what else must be configured?"
+    answer: "At 8 minutes (480 s) the NLB still holds the flow, because its timeout is now 600 s. What you can see is dropped data if the targets' ENI connection-tracking timeout (TcpEstablishedTimeout) is lower than 480 s. Above 350 s, the targets' ENI connection-tracking timeout (TcpEstablishedTimeout) must be at least the NLB idle timeout; if it is lower, the target's interface can drop the tracking entry while the NLB still treats the flow as live. Set the targets' value to at least 600 s. TCP keepalive packets from the client or target restart the NLB idle timeout."
+    section: "How it works"
+    refs: [nlb]
+  - id: cloud-load-balancers-3
+    kind: diagnose
+    scenario: "An ALB is enabled in three Availability Zones, but the target group has instances in only two of them and cross-zone load balancing is turned off for that target group. Targets are healthy and the application is fine, yet roughly a third of requests get 503."
+    question: "Why do those requests fail, and how do you fix it?"
+    answer: "With cross-zone off, each balancer node sends only to targets in its own zone, and DNS still exposes a zonal address for the empty zone, so requests entering it get 503. Never leave an enabled subnet without targets: register targets in every enabled zone or enable cross-zone."
+    section: "How it works"
+    refs: [alb-tg, alb-trouble]
+  - id: cloud-load-balancers-4
+    kind: decide
+    scenario: "Rolling deploys behind an ALB deregister targets with the default deregistration delay. Some requests are long exports lasting up to 8 minutes, and during each deploy a few of them end in 502."
+    question: "Why do these requests fail, and what should you change?"
+    answer: "A deregistering target drains for the delay (default 300 s) and then becomes unused; requests still running when the delay elapses are cut and surface as 502. The delay must cover your longest request, so set it above 8 minutes, and make sure the target does not close connections early, which also causes 5xx."
+    section: "How it works"
+    refs: [alb-tg, alb-trouble]

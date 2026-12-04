@@ -11,7 +11,7 @@ const next = domain.topics[topic.index + 1];
 const link = (id) => domain.topic(id);
 const toc = headings.filter((h) => h.depth === 2);
 ---
-<Base title={`${topic.title}${active !== 'notes' ? ` · ${docLabel[active]}` : ''}`} description={topic.summary}>
+<Base title={`${topic.title}${active !== 'notes' ? ` · ${docLabel[active] ?? 'Practice'}` : ''}`} description={topic.summary}>
   <article data-pagefind-body>
     <header class="topic-head">
       <p class="eyebrow">
@@ -33,6 +33,7 @@ const toc = headings.filter((h) => h.depth === 2);
                 : <span title="Expected, not written yet">{docLabel[t]} · not written yet</span>}
           </li>
         ))}
+        {topic.questions.length > 0 && <li><a href={url(`${domain.id}/${topic.id}/practice/`)} aria-current={active === 'practice' ? 'page' : undefined}>Practice · {topic.questions.length}</a></li>}
       </ul>
     </header>
     <div class="layout">
