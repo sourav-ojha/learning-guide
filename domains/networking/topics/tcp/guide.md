@@ -66,6 +66,10 @@ references:
     accessed: 2026-12-03
     section: "/proc interfaces (tcp_keepalive_*, tcp_retries2, tcp_syn_retries); Socket options (TCP_NODELAY, TCP_USER_TIMEOUT); ERRORS"
     kind: official-docs
+    volatility: slow
+    anchors:
+      - quote: "will override keepalive"
+        supports: "TCP_USER_TIMEOUT overrides keepalive when both are set"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html

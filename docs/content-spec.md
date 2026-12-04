@@ -76,8 +76,15 @@ references:
     accessed: 2026-11-30   # date you opened the URL and confirmed it supports the claims
     section: "3.5 Establishing a Connection"   # optional but encouraged
     kind: spec             # spec | official-docs | engineering | paper | book | other
+    volatility: fast       # optional: stable | slow | fast (cloud limits and defaults are fast)
+    verify_by: 2027-06-01  # optional, must be after accessed; required in practice for volatility: fast
+    anchors:               # optional: verbatim quotes that carry the claims you took from this source
+      - quote: "can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway 55,000 limit applies per unique destination"
 ---
 ```
+
+**Anchors.** `npm run validate` only checks that a citation resolves to a reference, not that the source supports the claim. An anchor records the sentence fragment that does (20 to 30 words max, copied verbatim, plus the claim it backs). `node scripts/check-anchors.mjs` fetches each page weekly and fails if a quote is gone, which means the source changed and the claim needs re-checking. It cannot judge whether a quote really supports a claim; a reviewer still does that. Add anchors for numbers, defaults, limits and "must/should" wording first. `check-anchors` also lists references past `verify_by`.
 
 Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `summary`, `topics` (topic ids), `organization`, `kind` (incident | migration | architecture | operations) and optional `event_date`.
 

@@ -45,6 +45,13 @@ references:
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
+    anchors:
+      - quote: "can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway 55,000 limit applies per unique destination, not per gateway"
+      - quote: "up to 8 IPv4 addresses"
+        supports: "Zonal NAT gateway address limit"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html

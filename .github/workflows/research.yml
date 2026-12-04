@@ -135,6 +135,11 @@ jobs:
         continue-on-error: true
         run: node scripts/check-references.mjs --out research/out/references.json
 
+      - name: Check claim anchors and verify_by dates
+        if: env.RUN_MODE == 'weekly'
+        continue-on-error: true
+        run: node scripts/check-anchors.mjs --out research/out/anchors.json
+
       - name: Render prompt
         id: prompt
         env:

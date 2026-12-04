@@ -46,6 +46,10 @@ references:
     accessed: 2026-12-03
     section: "tcp_syncookies"
     kind: official-docs
+    volatility: slow
+    anchors:
+      - quote: "It MUST NOT be used to help highly loaded servers"
+        supports: "tcp_syncookies is a fallback, not for coping with legitimate load"
 ---
 
 ## Why it matters
