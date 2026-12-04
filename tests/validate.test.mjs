@@ -205,3 +205,11 @@ test('reference anchors and verify_by are validated', () => {
   assert.ok(run({ volatility: 'fast' }).warnings.some((w) => /no verify_by/.test(w)));
   assert.ok(run({ volatility: 'bogus' }).errors.length > 0);
 });
+
+test('a core topic may not depend on a non-core prerequisite', () => {
+  const a = topic('a');
+  const b = topic('b', { prerequisites: ['a'] });
+  assert.deepEqual(run(domain([{ ...a, core: true }, { ...b, core: true }])).errors, []);
+  assert.ok(run(domain([a, { ...b, core: true }])).errors.some((e) => /core topic needs prerequisite "a"/.test(e)));
+  assert.deepEqual(run(domain([{ ...a, core: true }, b])).errors, []);
+});

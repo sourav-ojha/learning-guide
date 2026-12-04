@@ -43,6 +43,8 @@ Schema: `schemas/curriculum.schema.json`. Three independent classifications:
 | `importance` | essential, most-used, good-to-know, rare, specialized | How often it matters in day-to-day engineering |
 | `status` | planned, researching, draft, reviewed, published | Maturity of the learning material, not of the curriculum entry |
 
+`core: true` marks the short path published at `/<domain>/start/`. It is a curation decision, separate from `importance`: a topic can be a prerequisite on the path without being essential day to day. Every prerequisite of a core topic must also be core (validated). Keep `essential` for the dozen or so topics that explain most incidents; reading time on the start page is derived from guide word count, not stored.
+
 `tier` (foundation, practice, advanced, specialized) places the topic in the roadmap. List order in `curriculum.yaml` is the recommended learning order; a prerequisite must appear before the topics that need it.
 
 Status rules:

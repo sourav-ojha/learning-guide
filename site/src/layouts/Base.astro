@@ -28,6 +28,7 @@ const current = (href) => (path.startsWith(href) ? 'page' : undefined);
           {domains.map((d) => <a href={url(`${d.id}/`)} aria-current={current(url(`${d.id}/`)) && !path.includes('/glossary/') && !path.includes('/case-studies/') ? 'page' : undefined}>{d.meta.title}</a>)}
           {domains.length === 1 && (
             <>
+              <a href={url(`${domains[0].id}/start/`)} aria-current={current(url(`${domains[0].id}/start/`))}>Start here</a>
               <a href={url(`${domains[0].id}/case-studies/`)} aria-current={current(url(`${domains[0].id}/case-studies/`))}>Case studies</a>
               <a href={url(`${domains[0].id}/glossary/`)} aria-current={current(url(`${domains[0].id}/glossary/`))}>Glossary</a>
             </>

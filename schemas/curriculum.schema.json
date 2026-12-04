@@ -34,6 +34,7 @@
           "tier": { "$ref": "defs.schema.json#/definitions/tier" },
           "difficulty": { "$ref": "defs.schema.json#/definitions/difficulty" },
           "importance": { "$ref": "defs.schema.json#/definitions/importance" },
+          "core": { "type": "boolean", "description": "On the short core path: read these first; the rest are on-demand. Every prerequisite of a core topic must also be core." },
           "status": { "$ref": "defs.schema.json#/definitions/status" },
           "objectives": { "type": "array", "minItems": 2, "maxItems": 6, "items": { "type": "string", "minLength": 10 } },
           "prerequisites": { "type": "array", "uniqueItems": true, "items": { "$ref": "defs.schema.json#/definitions/id" } },

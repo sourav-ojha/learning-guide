@@ -1,0 +1,40 @@
+---
+import Base from '../../layouts/Base.astro';
+import Badges from '../../components/Badges.astro';
+import { loadSite, url, docLabel } from '../../lib/model.mjs';
+export function getStaticPaths() {
+  return loadSite().map((d) => ({ params: { domain: d.id } }));
+}
+const domain = loadSite().find((d) => d.id === Astro.params.domain);
+let running = 0;
+const path = domain.core.map((t) => ({ ...t, startsAt: running, endsAt: (running += t.readMinutes ?? 0) }));
+const hours = (m) => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+const rest = domain.topics.length - domain.core.length;
+---
+<Base title={`Start here: ${domain.meta.title}`} description="The short path through the curriculum, in learning order.">
+  <p class="eyebrow">Start here</p>
+  <h1>The core path</h1>
+  <p class="lede">{path.length} topics, in order, chosen for engineers who build and operate backend services on a public cloud. Read these first. The other {rest} topics are on-demand: open one when an incident or a design decision calls for it.</p>
+  <p class="small muted">
+    Reading the guides once takes about {hours(domain.coreMinutes)} (estimate: 150 words per minute, guides only). Labs and practice questions would add to that and are not written yet.
+    The path is a judgement for this audience, not a measured result; a prerequisite of a core topic is always core.
+  </p>
+  <ol class="topics">
+    {path.map((t, i) => (
+      <li class="topic">
+        <span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        <div>
+          <h3><a href={url(`${domain.id}/${t.id}/guide/`)}>{t.title}</a></h3>
+          <p>{t.summary}</p>
+          {t.defer && <p class="small"><b>Skip on a first pass:</b> {t.defer}</p>}
+          <Badges topic={t} />
+          <p class="material">
+            {t.readMinutes ? <>About {t.readMinutes} min · running total {hours(t.endsAt)} · </> : null}
+            {t.developed ? t.available.map((type) => <a href={url(`${domain.id}/${t.id}/${type === 'notes' ? '' : type + '/'}`)}>{docLabel[type]}</a>) : 'No material yet'}
+          </p>
+        </div>
+      </li>
+    ))}
+  </ol>
+  <p class="small"><a href={url(`${domain.id}/`)}>Full curriculum ({domain.topics.length} topics)</a></p>
+</Base>
