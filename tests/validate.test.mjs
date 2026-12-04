@@ -194,3 +194,14 @@ test('documents: a guide without "The 80/20" is a warning, not an error', () => 
   assert.deepEqual(r.errors, []);
   assert.ok(has(r.warnings, /missing recommended section "## The 80\/20"/));
 });
+
+test('reference anchors and verify_by are validated', () => {
+  const t = topic('a', { expected_material: ['notes'], status: 'draft' });
+  const run = (over) => validateDomains([domain([t], [doc('a', 'notes', { data: { domain: 't', topic: 'a', type: 'notes', title: 'Test doc', updated: '2026-01-02', references: [{ ...ref, ...over }] } })])]);
+  const good = { quote: 'a verbatim fragment of the source text', supports: 'the claim this quote backs' };
+  assert.deepEqual(run({ anchors: [good], volatility: 'fast', verify_by: '2026-07-01' }).errors, []);
+  assert.ok(run({ anchors: [{ ...good, quote: 'too short' }] }).errors.some((e) => /anchor/.test(e)));
+  assert.ok(run({ verify_by: '2026-01-02' }).errors.some((e) => /verify_by must be after/.test(e)));
+  assert.ok(run({ volatility: 'fast' }).warnings.some((w) => /no verify_by/.test(w)));
+  assert.ok(run({ volatility: 'bogus' }).errors.length > 0);
+});

@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
+import { anchorProblems } from './anchors.mjs';
 import {
   ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
@@ -190,6 +191,9 @@ export function validateDomains(domains, { registry } = {}) {
         refIds.add(r.id);
         refUrls.add(r.url);
         if (r.published && r.accessed && String(r.published).slice(0, 10) > r.accessed) err(dw, `reference "${r.id}" published after it was accessed`);
+        if (r.verify_by && r.accessed && String(r.verify_by).slice(0, 10) <= r.accessed) err(dw, `reference "${r.id}" verify_by must be after it was accessed`);
+        if (r.volatility === 'fast' && !r.verify_by) warn(dw, `reference "${r.id}" is volatility: fast but has no verify_by date`);
+        for (const a of r.anchors ?? []) for (const p of anchorProblems(a)) err(dw, `reference "${r.id}" anchor: ${p}`);
       }
       const cited = new Set(extractCitations(doc.body));
       for (const c of cited) if (!refIds.has(c)) err(dw, `citation [@${c}] has no matching reference`);
