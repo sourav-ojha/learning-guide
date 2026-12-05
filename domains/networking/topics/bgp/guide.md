@@ -14,6 +14,17 @@ references:
     accessed: 2026-12-02
     section: "3.1 Routes: Advertisement and Storage; 5.1.2 AS_PATH; 9.1.2 Phase 2: Route Selection"
     kind: spec
+    anchors:
+      - quote: "BGP listens on TCP port 179."
+        supports: "BGP sessions use TCP port 179"
+      - quote: "The Hold Time MUST be either zero or at least three seconds."
+        supports: "Hold time is zero or at least 3 s"
+      - quote: "A reasonable maximum time between KEEPALIVE messages would be one third of the Hold Time interval."
+        supports: "KEEPALIVE interval: a reasonable maximum is one third of hold time"
+      - quote: "the BGP speaker connection can be closed, which implicitly removes all routes"
+        supports: "closing a session removes every route learned over it"
+      - quote: "Remove from consideration all routes that are not tied for having the smallest number of AS numbers present in their AS_PATH"
+        supports: "after degree of preference, fewest ASes in AS_PATH wins tie-break"
   - id: rfc6811
     title: "RFC 6811: BGP Prefix Origin Validation"
     url: https://www.rfc-editor.org/rfc/rfc6811
@@ -23,6 +34,13 @@ references:
     accessed: 2026-12-02
     section: "2 Prefix-to-AS Mapping; 6 Security Considerations"
     kind: spec
+    anchors:
+      - quote: "Invalid: At least one VRP Covers the Route Prefix, but no VRP Matches it."
+        supports: "Invalid = covered but not matched"
+      - quote: "the attacker need only prepend the \"valid\" source AS to a forged BGP route announcement in order to defeat the protection"
+        supports: "origin validation does not stop forged paths with the valid origin"
+      - quote: "more as a protection against misconfiguration than as true \"security\" in the strong sense"
+        supports: "ROV is protection against misconfiguration more than strong security"
   - id: rfc7454
     title: "RFC 7454: BGP Operations and Security"
     url: https://www.rfc-editor.org/rfc/rfc7454
@@ -32,6 +50,11 @@ references:
     accessed: 2026-12-02
     section: "6 Filtering; 8 Maximum Prefixes on a Peering"
     kind: spec
+    anchors:
+      - quote: "It is RECOMMENDED to configure a limit on the number of routes to be accepted from a peer."
+        supports: "max-prefix limit per peer is recommended"
+      - quote: "only customer prefixes SHOULD be accepted, all others SHOULD be discarded"
+        supports: "customer inbound filtering: accept only customer prefixes"
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
     url: https://www.rfc-editor.org/rfc/rfc7908
@@ -41,6 +64,15 @@ references:
     accessed: 2026-12-02
     section: "2 Working Definition of Route Leaks; 3 Classification of Route Leaks Based on Documented Events"
     kind: spec
+    anchors:
+      - quote: "A route leak is the propagation of routing announcement(s) beyond their intended scope."
+        supports: "definition of route leak"
+      - quote: "Route leaks can be accidental or malicious but most often arise from accidental misconfigurations."
+        supports: "leaks mostly accidental"
+      - quote: "the leaked update is accepted and propagated) because the second ISP prefers customer announcement over peer announcement"
+        supports: "customer-learned leaked route often wins"
+      - quote: "strips the received AS path and re-originates the prefix"
+        supports: "type 5 re-origination"
 ---
 
 ## Why it matters
@@ -52,8 +84,8 @@ BGP stitches the internet's networks together, and also connects your cloud VPN 
 - An AS announces prefixes to neighbours; neighbours choose among candidates and re-announce, prepending their AS [@rfc4271].
 - Selection is policy first (local preference), then shortest AS_PATH, then tie-breaks [@rfc4271].
 - The most specific prefix wins at forwarding time ([longest-prefix match](glossary:longest-prefix-match)), regardless of which route BGP preferred for the covering prefix. This is why hijacks use more-specifics (derived from forwarding rules).
-- Hijacks and leaks are accepted because neighbours do not filter. Prefix filters, max-prefix limits and origin validation are the defences [@rfc7454] [@rfc6811].
-- Withdrawing your prefixes (or losing sessions) makes you unreachable globally within the time updates propagate [@rfc4271].
+- Leaks mostly arise from accidental misconfiguration [@rfc7908]. Prefix filters, max-prefix limits and origin validation are the recommended defences [@rfc7454] [@rfc6811]; none stops a forged path that keeps the valid origin AS.
+- Closing a session removes every route learned over it [@rfc4271]. Inference: if you withdraw your prefixes or lose all sessions, others lose their route to you once the updates propagate.
 
 Defer: iBGP design, route reflectors, communities, MED tuning, confederations, BGPsec.
 
@@ -61,7 +93,7 @@ Defer: iBGP design, route reflectors, communities, MED tuning, confederations, B
 
 ### Sessions and routes
 
-Two routers open a TCP connection to port 179 and exchange UPDATE messages carrying prefixes and attributes [@rfc4271]. KEEPALIVEs at about a third of the negotiated hold time; if nothing arrives in the hold time the session is torn down with a notification, and every route learned over it is invalid [@rfc4271]. A route stops being usable when it is explicitly withdrawn, replaced, or its session closes [@rfc4271]. In cloud, the same machinery appears at small scale: Direct Connect requires your device to speak BGP [see [cloud connectivity](topic:cloud-connectivity)].
+Two routers open a TCP connection to port 179 and exchange UPDATE messages carrying prefixes and attributes [@rfc4271]. A reasonable maximum interval between KEEPALIVEs is one third of the negotiated hold time; if nothing arrives in the hold time the session is torn down with a notification, and every route learned over it is invalid [@rfc4271]. A route stops being usable when it is explicitly withdrawn, replaced, or its session closes [@rfc4271]. In cloud, the same machinery appears at small scale: Direct Connect requires your device to speak BGP [see [cloud connectivity](topic:cloud-connectivity)].
 
 ### Selection
 
