@@ -14,7 +14,7 @@ references:
     anchors:
       - quote: "Network namespaces provide isolation of the system resources associated with networking: network devices, IPv4 and IPv6 protocol stacks, IP routing tables, firewall rules"
         supports: "A network namespace owns its devices, IP stacks, routing tables and firewall rules"
-      - quote: "various files under /proc/sys/net, port numbers (sockets), and so on"
+      - quote: "port numbers (sockets), and so on. In addition, network namespaces isolate the UNIX domain abstract socket namespace"
         supports: "a network namespace isolates port numbers (sockets)"
       - quote: "When a network namespace is freed (i.e., when the last process in the namespace terminates)"
         supports: "a namespace is freed when its last process terminates"

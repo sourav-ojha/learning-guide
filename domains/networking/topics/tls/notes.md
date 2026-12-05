@@ -261,8 +261,8 @@ S -> C  [NewSessionTicket] ...                               later
 - **"HTTPS hides which site I visit."** The hostname is visible in SNI (and usually DNS) unless ECH is in use [@rfc9849].
 - **"Resumption makes TLS 1.3 faster by a round trip."** It saves the certificate and signature; only 0-RTT removes the round trip [@rfc8446].
 - **"0-RTT is free speed."** Early data can be replayed; send no unsafe methods in it [@rfc8470] [@rfc8446].
-- **"It works in my browser."** Trust is per client. A server that omits its intermediate can fail in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE`, documented there as "Unable to verify the first certificate" (the missing-intermediate cause is inference) [@node-tls].
-- **"`*.example.com` covers everything under example.com."** One label only, so not `a.b.example.com` [@rfc9525]. Inference: it needs a label to match, so not the apex.
+- **"It works in my browser."** Trust is per client. A server that omits its intermediate can fail in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (cause: inference) [@node-tls].
+- **"`*.example.com` covers everything under example.com."** One label only, so not `a.b.example.com` [@rfc9525]; not the apex (inference).
 - **"s_client connected, so the certificate is fine."** `s_client` continues after verification errors by design [@openssl-s-client].
 
 ## Practical implications
