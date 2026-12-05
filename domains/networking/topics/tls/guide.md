@@ -225,6 +225,8 @@ references:
         supports: "Node default minimum TLS version is 1.2"
       - quote: "verified against the list of supplied CAs. An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
         supports: "tls.connect rejectUnauthorized default true; on failure the error event carries err.code"
+      - quote: "unable to verify the first certificate"
+        supports: "Verify error code UNABLE_TO_VERIFY_LEAF_SIGNATURE means the first certificate could not be verified"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html

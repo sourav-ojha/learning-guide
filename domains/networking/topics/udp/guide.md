@@ -411,7 +411,7 @@ UNCONN 0 0 0.0.0.0:8125 0.0.0.0:* users:(("statsd",pid=812,fd=6))
 
 ## Troubleshooting
 
-1. **Prove the datagram left.** `tcpdump -ni any udp port <port>` on the sender [@tcpdump1]. Nothing there: the application is not sending, or name resolution failed first. A send callback error in Node is always local [@node-dgram].
+1. **Prove the datagram left.** `tcpdump -ni any udp port <port>` on the sender [@tcpdump1]. Nothing there: the application is not sending, or name resolution failed first. A send callback error means the local send failed; the remote side never reports back over UDP, so its absence proves nothing about delivery (inference: the Node page documents silent drops, not the callback's error cases) [@node-dgram].
 2. **Prove it arrived.** The same capture on the receiver. Seen on the sender but not the receiver: a device between them dropped it. Check security groups, network ACLs and route tables for UDP specifically; a rule that allows TCP on a port does not allow UDP.
 3. **Arrived but the application did not see it.** Check that something is bound to the port and address (`ss -uanp`), then check the drop counter with `ss -uam` [@ss8]. A socket bound to `127.0.0.1` receives nothing from the network.
 4. **Look for ICMP.** `tcpdump -ni any 'icmp[icmptype] = icmp-unreach'` on the sender [@pcap-filter7]. A port unreachable names the host that rejected the datagram [@rfc1122]. Its absence proves nothing [@rfc8085].

@@ -51,6 +51,8 @@ references:
     accessed: 2026-12-02
     section: "Encapsulation; Native-Routing"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
     anchors:
       - quote: "(50 bytes per network packet for VXLAN)"
         supports: "VXLAN costs 50 bytes of MTU in Cilium's accounting"

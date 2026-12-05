@@ -34,6 +34,8 @@ references:
     accessed: 2026-12-02
     section: "XDP; tc (traffic control)"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
     anchors:
       - quote: "It runs the BPF program at the earliest possible point in software, namely at the moment the network driver receives the packet"
         supports: "XDP is the earliest driver hook"
@@ -51,6 +53,8 @@ references:
     org: Cilium
     accessed: 2026-12-02
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-01
     anchors:
       - quote: "When no configuration is provided, Cilium automatically runs in this mode as it is the mode with the fewest requirements"
         supports: "Tunnel (VXLAN or Geneve) is the Cilium default mode"
