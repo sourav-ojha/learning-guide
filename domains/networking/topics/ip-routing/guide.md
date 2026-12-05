@@ -41,6 +41,12 @@ references:
     anchors:
       - quote: "Packets are discarded silently. The local senders get an EINVAL error"
         supports: "blackhole route drops silently"
+      - quote: "kernel - the route was installed by the kernel during autoconfiguration."
+        supports: "proto kernel marks a route the kernel created itself (e.g. on address assignment)"
+      - quote: "this command gets a single route to a destination and prints its contents exactly as the kernel sees it"
+        supports: "ip route get asks the kernel for the route a destination would use"
+      - quote: "The rest of the values are not reserved and the administrator is free to assign"
+        supports: "Protocol labels other than the reserved ones (such as dhcp) are assigned by whoever installs the route"
   - id: kernel-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -53,6 +59,10 @@ references:
         supports: "Kernel docs recommend loose rp_filter for asymmetric routing"
       - quote: "Default value is 0. Note that some distributions enable it in startup scripts"
         supports: "rp_filter kernel default 0, some distributions enable it"
+      - quote: "1 - Strict mode as defined in RFC3704 Strict Reverse Path Each incoming packet is tested against the FIB"
+        supports: "Strict rp_filter drops packets that arrive on an interface that is not the best reverse path (asymmetric paths break)"
+      - quote: "Forward Packets between interfaces."
+        supports: "ip_forward enables forwarding between interfaces; default 0 (disabled)"
   - id: traceroute-man
     title: "traceroute(8) (Linux man-pages)"
     url: https://man7.org/linux/man-pages/man8/traceroute.8.html
@@ -101,6 +111,8 @@ references:
         supports: "Middlebox appliance needs source/destination check disabled"
       - quote: "The appliance must be configured in a separate subnet to the source or destination traffic"
         supports: "Appliance cannot share a subnet with inspected traffic"
+      - quote: "We prioritize the most specific route"
+        supports: "The more specific routes beat the default"
   - id: aws-tgw
     title: "Amazon VPC Transit Gateways: How AWS Transit Gateway works"
     url: https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html
@@ -111,6 +123,8 @@ references:
     anchors:
       - quote: "uses the same Availability Zone for that VPC attachment for the lifetime of a flow of traffic"
         supports: "Appliance mode pins a flow to one AZ"
+      - quote: "This ensures that the transit gateway uses the same Availability Zone for that VPC attachment for the lifetime of a flow of traffic between source and destination."
+        supports: "Without appliance mode a transit gateway can send the response to an appliance that never saw the request; appliance mode pins the flow to one AZ"
 ---
 
 ## Why it matters
@@ -177,7 +191,7 @@ $ ip route get 127.0.0.1
 local 127.0.0.1 dev lo src 127.0.0.1
 ```
 
-(Some routes and a `cache` line omitted.) `proto dhcp` marks the default as learned from DHCP; `proto kernel scope link` marks a prefix created by assigning the address. `ip route get` queries the kernel as if sending, without sending a packet [@iproute2-route]. The `via` form means hand to a gateway; its absence means on-link.
+(Some routes and a `cache` line omitted.) `proto dhcp` is a label the DHCP client puts on the route it installs (the man page leaves unreserved protocol values to whoever adds the route); `proto kernel scope link` marks a prefix the kernel created when the address was assigned. `ip route get` queries the kernel as if sending, without sending a packet [@iproute2-route]. The `via` form means hand to a gateway; its absence means on-link.
 
 A cloud example, a private subnet that reaches S3 through an endpoint, a peer VPC through peering, and everything else through NAT. The more specific routes beat the default [@aws-route-options]:
 

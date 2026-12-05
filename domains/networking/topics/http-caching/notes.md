@@ -35,6 +35,16 @@ references:
         supports: 'a cache must invalidate the target URI on a non-error response to an unsafe method'
       - quote: 'A cache MUST NOT use heuristics to determine freshness when an explicit expiration time is present in the stored response.'
         supports: 'heuristic freshness must not be used when an explicit expiration time exists'
+      - quote: "the stored response does not contain the no-cache directive"
+        supports: "no-cache: a stored response may be stored but must be successfully validated before reuse"
+      - quote: "the no-store cache directive is not present in the response"
+        supports: "no-store: a response carrying it must not be stored"
+      - quote: "the private response directive is either not present or allows a shared cache to store a modified response"
+        supports: "private: a shared cache must not store the response"
+      - quote: "The public response directive indicates that a cache MAY store the response even if it would otherwise be prohibited"
+        supports: "public explicitly marks the response cacheable"
+      - quote: "intervening caches are required to invalidate stored responses to keep their contents up to date"
+        supports: "A non-error response to an unsafe method (PUT, POST, DELETE) requires caches on the request path to invalidate the target URI"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -45,6 +55,8 @@ references:
     anchors:
       - quote: 'The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response'
         supports: 'a 304 must carry the Cache-Control, Expires, ETag, Vary, Date and Content-Location fields a 200 would have had'
+      - quote: "The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response to the same request"
+        supports: "A 304 must repeat Content-Location, Date, ETag, Vary, Cache-Control and Expires if they would have been sent in a 200"
   - id: rfc8246
     title: "RFC 8246: HTTP Immutable Responses"
     url: https://www.rfc-editor.org/rfc/rfc8246

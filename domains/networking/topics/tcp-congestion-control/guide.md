@@ -21,6 +21,12 @@ references:
         supports: "After a retransmission timeout cwnd is set to no more than one full-sized segment"
       - quote: "ssthresh MUST be set to no more than the value given in equation (4): ssthresh = max (FlightSize / 2, 2*SMSS)"
         supports: "ssthresh on loss detection is at most max(FlightSize/2, 2*SMSS)"
+      - quote: "IW, the initial value of cwnd, MUST be set using the following guidelines as an upper bound."
+        supports: "Initial window is 2 to 4 segments depending on SMSS"
+      - quote: "During slow start, a TCP increments cwnd by at most SMSS bytes for each ACK received that cumulatively acknowledges new data."
+        supports: "While cwnd < ssthresh each ACK grows cwnd by at most one SMSS"
+      - quote: "During congestion avoidance, cwnd is incremented by roughly 1 full- sized segment per round-trip time (RTT)."
+        supports: "Above ssthresh growth is about one SMSS per RTT"
   - id: rfc9438
     title: "RFC 9438: CUBIC for Fast and Long-Distance Networks"
     url: https://www.rfc-editor.org/rfc/rfc9438
@@ -31,6 +37,10 @@ references:
     anchors:
       - quote: "CUBIC sets the multiplicative window decrease factor to 0.7, whereas Reno uses 0.5"
         supports: "CUBIC decrease factor 0.7 vs Reno 0.5"
+      - quote: "CUBIC maintains a window increase rate that is independent of RTTs outside the Reno-friendly region"
+        supports: "CUBIC growth does not depend on RTT outside the Reno-friendly region"
+      - quote: "achieves at least the same throughput as Reno in small-BDP networks"
+        supports: "The Reno-friendly region ensures CUBIC gets at least Reno's throughput on small-BDP paths"
   - id: rfc6928
     title: "RFC 6928: Increasing TCP's Initial Window"
     url: https://www.rfc-editor.org/rfc/rfc6928
@@ -44,6 +54,8 @@ references:
         supports: "Larger initial window must not be on by default without monitoring"
       - quote: "reduces the total transfer time for data sets greater than 4 KB by up to 4 round trips"
         supports: "IW10 vs IW3 saves up to 4 round trips for transfers over 4 KB"
+      - quote: "assuming infinite bandwidth, no packet loss, and the standard delayed ACKs with large delayed-ACK timer"
+        supports: "RFC 6928's table assumes delayed ACKs, so its round-trip counts differ from an every-segment-ACKed model"
   - id: bbr-draft
     title: "BBR Congestion Control (draft-ietf-ccwg-bbr-07, Internet-Draft)"
     url: https://datatracker.ietf.org/doc/html/draft-ietf-ccwg-bbr
