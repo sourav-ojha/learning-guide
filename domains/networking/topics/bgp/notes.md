@@ -14,6 +14,21 @@ references:
     accessed: 2026-12-02
     section: "3.1 Routes: Advertisement and Storage; 5.1.2 AS_PATH; 9.1.2 Phase 2: Route Selection"
     kind: spec
+    anchors:
+      - quote: "BGP listens on TCP port 179."
+        supports: "BGP sessions use TCP port 179"
+      - quote: "The Hold Time MUST be either zero or at least three seconds."
+        supports: "Hold time is zero or at least 3 s"
+      - quote: "A reasonable maximum time between KEEPALIVE messages would be one third of the Hold Time interval."
+        supports: "KEEPALIVE interval: a reasonable maximum is one third of hold time"
+      - quote: "the BGP speaker connection can be closed, which implicitly removes all routes"
+        supports: "closing a session removes every route learned over it"
+      - quote: "the local system prepends its own AS number as the last element of the sequence"
+        supports: "AS prepended to AS_PATH when advertising to an external peer"
+      - quote: "the BGP route should be excluded from the Phase 2 decision function"
+        supports: "routes whose AS_PATH contains the local AS should be excluded"
+      - quote: "Remove from consideration all routes that are not tied for having the smallest number of AS numbers present in their AS_PATH"
+        supports: "after degree of preference, fewest ASes in AS_PATH wins tie-break"
   - id: rfc6811
     title: "RFC 6811: BGP Prefix Origin Validation"
     url: https://www.rfc-editor.org/rfc/rfc6811
@@ -23,6 +38,13 @@ references:
     accessed: 2026-12-02
     section: "2 Prefix-to-AS Mapping; 6 Security Considerations"
     kind: spec
+    anchors:
+      - quote: "Invalid: At least one VRP Covers the Route Prefix, but no VRP Matches it."
+        supports: "Invalid = covered but not matched"
+      - quote: "the attacker need only prepend the \"valid\" source AS to a forged BGP route announcement in order to defeat the protection"
+        supports: "origin validation does not stop forged paths with the valid origin"
+      - quote: "more as a protection against misconfiguration than as true \"security\" in the strong sense"
+        supports: "ROV is protection against misconfiguration more than strong security"
   - id: rfc7454
     title: "RFC 7454: BGP Operations and Security"
     url: https://www.rfc-editor.org/rfc/rfc7454
@@ -32,6 +54,15 @@ references:
     accessed: 2026-12-02
     section: "6 Filtering; 8 Maximum Prefixes on a Peering"
     kind: spec
+    anchors:
+      - quote: "IPv4 prefixes longer than /24 and IPv6 prefixes longer than /48 are generally neither announced nor accepted in the Internet"
+        supports: "/24 and /48 length limits as common practice, per RIPE, at time of writing"
+      - quote: "It is RECOMMENDED to configure a limit on the number of routes to be accepted from a peer."
+        supports: "max-prefix limit per peer is recommended"
+      - quote: "only customer prefixes SHOULD be accepted, all others SHOULD be discarded"
+        supports: "customer inbound filtering: accept only customer prefixes"
+      - quote: "general filtering outside of these is RECOMMENDED"
+        supports: "default route not normally accepted or advertised"
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
     url: https://www.rfc-editor.org/rfc/rfc7908
@@ -41,6 +72,15 @@ references:
     accessed: 2026-12-02
     section: "2 Working Definition of Route Leaks; 3 Classification of Route Leaks Based on Documented Events"
     kind: spec
+    anchors:
+      - quote: "A route leak is the propagation of routing announcement(s) beyond their intended scope."
+        supports: "definition of route leak"
+      - quote: "Route leaks can be accidental or malicious but most often arise from accidental misconfigurations."
+        supports: "leaks mostly accidental"
+      - quote: "the leaked update is accepted and propagated) because the second ISP prefers customer announcement over peer announcement"
+        supports: "customer-learned leaked route often wins"
+      - quote: "strips the received AS path and re-originates the prefix"
+        supports: "type 5 re-origination"
 ---
 
 ## Core ideas
@@ -62,7 +102,7 @@ references:
 | Fact | Value |
 |---|---|
 | Transport | TCP 179 [@rfc4271] |
-| Hold time | Negotiated minimum of both sides, zero or at least 3 s; keepalive about one third [@rfc4271] |
+| Hold time | Negotiated minimum of both sides, zero or at least 3 s; a reasonable maximum KEEPALIVE interval is one third of it [@rfc4271] |
 | Customary length limits | Not accepting IPv4 longer than /24 or IPv6 longer than /48 is common practice [@rfc7454] |
 | Leak types | RFC 7908 lists six (hairpin, lateral ISP, provider to peer, peer to provider, re-origination, internal/more-specific) [@rfc7908] |
 
@@ -75,7 +115,7 @@ references:
 
 ## Practical implications
 
-- A /24 announcement is the practical floor for IPv4 reachability [@rfc7454].
+- IPv4 prefixes longer than /24 are generally neither announced nor accepted (as of RFC 7454, 2015; may change), so /24 is the practical floor [@rfc7454].
 - Limit prefixes per session so a leak from a peer shuts the session down instead of filling your table [@rfc7454].
 - Accept only a customer's own prefixes from them; towards customers, filter non-globally-routable prefixes, overly specific routes and (unless they want it) the default route [@rfc7454].
 - Publish ROAs matching what you announce, and reject Invalid on your edge [@rfc6811] [@rfc7454].
