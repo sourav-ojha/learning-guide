@@ -23,6 +23,13 @@ references:
     accessed: 2026-12-02
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
+    anchors:
+      - quote: "the change from Class A/B/C network numbers to classless prefixes is to make explicit which bits in a 32-bit IPv4 address are interpreted as the network number"
+        supports: "CIDR makes the network/host bit split explicit, replacing class A/B/C"
+      - quote: "Forwarding in the Internet is done on a longest-match basis"
+        supports: "longest prefix wins in forwarding"
+      - quote: "A classless route to this block would be described as 10.24.0.0 with a mask of 255.248.0.0 and the prefix 10.24.0.0/13"
+        supports: "/13 corresponds to netmask 255.248.0.0"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -173,6 +180,13 @@ references:
     accessed: 2026-11-30
     section: "Subnet allocation"
     kind: official-docs
+    anchors:
+      - quote: "Docker's built-in default is equivalent to: { \"default-address-pools\" : [ { \"base\" : \"172.17.0.0/16\""
+        supports: "Docker default address pools start at 172.17.0.0/16"
+      - quote: "{ \"base\" : \"192.168.0.0/16\" , \"size\" : 20 }"
+        supports: "Docker default pools include 192.168.0.0/16"
+      - quote: "These pools can be configured in /etc/docker/daemon.json"
+        supports: "default pools are configurable via default-address-pools"
   - id: man-ip-route
     title: "ip-route(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
@@ -180,6 +194,13 @@ references:
     accessed: 2026-11-30
     section: "ip route get"
     kind: official-docs
+    anchors:
+      - quote: "this command gets a single route to a destination and prints its contents exactly as the kernel sees it"
+        supports: "ip route get shows the route the kernel would use"
+      - quote: "Route types: unicast - the route entry describes real paths to the destinations covered by the route prefix"
+        supports: "man page documents route types"
+      - quote: "the scope of the destinations covered by the route prefix"
+        supports: "man page documents route scope"
 ---
 
 ## Why it matters
@@ -316,7 +337,7 @@ A mask that is too long (/25 on a /24 network) makes the host send traffic for t
 
 **VPC size.** A /16 per VPC rarely runs out, but a /13 holds only eight. Smaller VPCs conserve space at the cost of secondary blocks, which the platform restricts [@aws-vpc-cidr]. Pod addressing changes sizing; see [Kubernetes networking](topic:kubernetes-networking).
 
-**Which private block.** `10.0.0.0/8` has room for a hierarchical plan; `172.16.0.0/12` and `192.168.0.0/16` collide with Docker's defaults [@docker-networking]. RFC 1918 suggests choosing at random within private space to lower collision odds [@rfc1918]: in practice, not `10.0.0.0/16`, the first thing everyone picks.
+**Which private block.** `10.0.0.0/8` has room for a hierarchical plan; `172.16.0.0/12` and `192.168.0.0/16` collide with Docker's defaults [@docker-networking]. RFC 1918 strongly recommends choosing randomly from the private pool when allocating sub-blocks, to lower collision odds [@rfc1918]: in practice, not `10.0.0.0/16`, the first thing everyone picks.
 
 **Subnet size.** Few large subnets are easier to operate; exhaustion is an outage. Use small ones when the prefix is a security boundary ([security groups and network ACLs](topic:cloud-firewalls)).
 
