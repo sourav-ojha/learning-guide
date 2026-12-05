@@ -8,6 +8,17 @@ references:
   - id: rfc4987
     title: "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations"
     url: https://www.rfc-editor.org/rfc/rfc4987
+    anchors:
+      - quote: "exhaust the backlog of half-open connections associated with a port number"
+        supports: "SYN flood exhausts the half-open backlog of one port, not bandwidth"
+      - quote: "SYN cookies typically are not used by default on systems that implement them"
+        supports: "SYN cookies typically not used by default"
+      - quote: "end hosts should not rely on filtering policies to prevent attacks from spoofed segments"
+        supports: "hosts should not rely on filtering to stop spoofed segments"
+      - quote: "This can fail when the attacking packet rate is high and/or the backlog size is small"
+        supports: "recycling the oldest half-open entry fails at high attack rates or small backlogs"
+      - quote: "it can prevent some fraction of legitimate connections from becoming fully established"
+        supports: "shorter SYN-RECEIVED timer can stop some legitimate connections completing"
     org: IETF
     accessed: 2026-12-02
     section: "2 Attack Description; 3 Common Defenses"
@@ -22,6 +33,13 @@ references:
   - id: rfc3833
     title: "RFC 3833: Threat Analysis of the Domain Name System (DNS)"
     url: https://www.rfc-editor.org/rfc/rfc3833
+    anchors:
+      - quote: "The ID field in the DNS header is only a 16-bit field"
+        supports: "DNS ID is 16 bits; guessing is feasible"
+      - quote: "a properly paranoid resolver must always perform its own signature checking, and that this rule even applies to stub resolvers"
+        supports: "resolver must do its own signature checking, even a stub"
+      - quote: "DNSSEC does not help this, and may in fact make the problem worse for resolvers that check signatures"
+        supports: "DNSSEC does not help against DoS and may make it worse"
     org: IETF
     accessed: 2026-12-02
     section: "2 Known Threats"
@@ -86,7 +104,7 @@ Defences listed in [@rfc4987], with their costs:
 
 | Defence | Cost stated |
 |---|---|
-| Larger backlog | Poor scaling in some implementations [@rfc4987] |
+| Larger backlog | Scaling problems shown in FreeBSD 4.4; the RFC assumes other stacks are similar [@rfc4987] |
 | Shorter SYN-RECEIVED timer | Can stop some legitimate connections from completing [@rfc4987] |
 | Recycle oldest half-open entry | Fails at high attack rates or small backlogs [@rfc4987] |
 | [SYN cookies](glossary:syn-cookie) | Incompatible with some TCP options; if the final ACK is lost the server application is never told; RFC 4987 says they are typically not used by default and are enabled under attack conditions or by administrators [@rfc4987]; Linux defaults to 1, active only when the SYN backlog overflows [@linux-ip-sysctl] |

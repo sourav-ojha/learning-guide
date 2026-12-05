@@ -44,6 +44,13 @@ references:
   - id: kernel-net-sysctl
     title: "/proc/sys/net/ (Linux kernel documentation)"
     url: https://www.kernel.org/doc/html/latest/admin-guide/sysctl/net.html
+    anchors:
+      - quote: "a polling cycle may not exceed netdev_budget_usecs microseconds, even if netdev_budget has not been exhausted"
+        supports: "netdev_budget and netdev_budget_usecs bound one polling cycle"
+      - quote: "Maximum number of packets, queued on the INPUT side, when the interface receives packets faster than kernel can process them"
+        supports: "netdev_max_backlog caps the input-side queue"
+      - quote: "Will increase power usage. Default: 0 (off)"
+        supports: "busy_poll default 0, higher power use"
     org: Linux kernel
     accessed: 2026-12-02
     section: "core"

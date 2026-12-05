@@ -35,6 +35,13 @@ references:
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
+    anchors:
+      - quote: "Field names MUST be converted to lowercase when constructing an HTTP/2 message"
+        supports: "HTTP/2 field names must be lowercase"
+      - quote: "or their messages will be treated by other HTTP/2 endpoints as malformed"
+        supports: "connection-specific fields make an HTTP/2 message malformed"
+      - quote: "The recipient of an HTTP/2 request MUST NOT use the Host header field to determine the target URI"
+        supports: ":authority wins over Host in HTTP/2"
     org: IETF
     author: M. Thomson (Ed.), C. Benfield (Ed.)
     published: 2022-06
@@ -44,6 +51,13 @@ references:
   - id: rfc9111
     title: "RFC 9111: HTTP Caching"
     url: https://www.rfc-editor.org/rfc/rfc9111
+    anchors:
+      - quote: "the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match"
+        supports: "Vary: cache must not use stored response without revalidation unless nominated request fields match"
+      - quote: "intervening caches are required to invalidate stored responses to keep their contents up to date"
+        supports: "unsafe methods such as PUT and DELETE require invalidation of stored responses"
+      - quote: "A cache MUST invalidate the target URI"
+        supports: "cache must invalidate the target URI on non-error response to unsafe method"
     org: IETF
     author: R. Fielding (Ed.), M. Nottingham (Ed.), J. Reschke (Ed.)
     published: 2022-06
@@ -53,6 +67,11 @@ references:
   - id: rfc6585
     title: "RFC 6585: Additional HTTP Status Codes"
     url: https://www.rfc-editor.org/rfc/rfc6585
+    anchors:
+      - quote: "Responses with the 429 status code MUST NOT be stored by a cache"
+        supports: "a 429 must not be stored by a cache"
+      - quote: "MAY include a Retry-After header indicating how long to wait before making a new request"
+        supports: "429 may carry Retry-After"
     org: IETF
     author: M. Nottingham, R. Fielding
     published: 2012-04
@@ -96,7 +115,7 @@ Method properties (§9.2 [@rfc9110]; PATCH from [@rfc5789]):
 - **Preconditions** are evaluated in a fixed order: `If-Match`, then `If-Unmodified-Since`, then `If-None-Match`, then `If-Modified-Since`. Failure gives 412, except a failed `If-None-Match`/`If-Modified-Since` on GET/HEAD gives 304 [@rfc9110].
 - **`Connection`** lists hop-by-hop field names; an intermediary must delete every field it names, then `Connection` itself, before forwarding [@rfc9110]. HTTP/2 forbids these fields outright; a message carrying them is malformed [@rfc9113].
 - **HTTP/1.1 body length:** `Transfer-Encoding` overrides `Content-Length`; a server may reject a request with both and must close the connection after responding; a forwarder must strip `Content-Length` first [@rfc9112].
-- **`Vary`** names the request fields that selected the representation; a cache must not reuse the response for a request whose values for those fields differ [@rfc9111].
+- **`Vary`** names the request fields that selected the representation; a cache must not use the stored response without revalidation unless the request values for those fields match [@rfc9111].
 
 ## Facts worth remembering
 

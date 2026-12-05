@@ -51,6 +51,11 @@ references:
   - id: aws-dx
     title: "AWS Direct Connect User Guide: What is Direct Connect"
     url: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
+    anchors:
+      - quote: "Your device must support Border Gateway Protocol (BGP) and BGP MD5 authentication"
+        supports: "Direct Connect device must speak BGP"
+      - quote: "AWS Direct Connect supports the following three virtual interface (VIF) types"
+        supports: "Direct Connect has private, public and transit virtual interfaces"
     org: AWS
     accessed: 2026-12-02
     section: "Network requirements; Supported virtual interface types"
