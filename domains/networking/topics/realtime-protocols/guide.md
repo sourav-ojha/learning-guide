@@ -33,7 +33,7 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "GRPC_ARG_KEEPALIVE_TIME_MS|INT_MAX (disabled)|7200000 (2 hours)"
+      - quote: "GRPC_ARG_KEEPALIVE_TIME_MS INT_MAX (disabled) 7200000 (2 hours)"
         supports: "Client keepalive disabled by default, server default 2 hours"
   - id: whatwg-sse
     title: "HTML Standard: Server-sent events"

@@ -19,8 +19,6 @@ references:
         supports: "Gateways must support tunnel mode"
       - quote: "the Security Parameters Index (SPI) by itself suffices to specify an SA"
         supports: "for unicast the SPI identifies the SA"
-      - quote: "IPsec security services are offered at the IP layer"
-        supports: "IPsec provides its security services at the IP layer"
   - id: rfc3948
     title: "RFC 3948: UDP Encapsulation of IPsec ESP Packets"
     url: https://www.rfc-editor.org/rfc/rfc3948

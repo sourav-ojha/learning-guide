@@ -28,9 +28,9 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "GRPC_ARG_HTTP2_MIN_RECV_PING_INTERVAL_WITHOUT_DATA_MS|N/A|300000 (5 minutes)"
+      - quote: "GRPC_ARG_HTTP2_MIN_RECV_PING_INTERVAL_WITHOUT_DATA_MS N/A 300000 (5 minutes)"
         supports: "Server minimum ping interval without data is 5 minutes by default"
-      - quote: "GRPC_ARG_HTTP2_MAX_PING_STRIKES|N/A|2"
+      - quote: "GRPC_ARG_HTTP2_MAX_PING_STRIKES N/A 2"
         supports: "Server max ping strikes default 2"
   - id: whatwg-sse
     title: "HTML Standard: Server-sent events"
