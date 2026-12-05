@@ -140,6 +140,11 @@ jobs:
         continue-on-error: true
         run: node scripts/check-anchors.mjs --out research/out/anchors.json
 
+      - name: Check reference section titles
+        if: env.RUN_MODE == 'weekly'
+        continue-on-error: true
+        run: node scripts/check-sections.mjs --out research/out/sections.json
+
       - name: Render prompt
         id: prompt
         env:
