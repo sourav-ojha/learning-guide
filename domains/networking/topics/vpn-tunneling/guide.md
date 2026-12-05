@@ -17,8 +17,6 @@ references:
     anchors:
       - quote: "a security gateway MUST support tunnel mode"
         supports: "Gateways must support tunnel mode"
-      - quote: "An SA is a simplex \"connection\" that affords security services"
-        supports: "each SA is one-way, so a session uses a pair"
       - quote: "The SPD contains an ordered list of these entries"
         supports: "SPD is an ordered list of entries with action BYPASS, DISCARD or PROTECT"
   - id: rfc3948
@@ -42,10 +40,10 @@ references:
     section: "1 Introduction; 3.2 Signalling the Lower MTU to the Sources"
     kind: spec
     anchors:
-      - quote: "this is highly problematic for at least three reasons"
-        supports: "fragmenting the encapsulated packet is highly problematic (overhead, computation, reassembly buffering)"
       - quote: "there is ample evidence that in IPv4, PMTUD is far from reliable due to, for example firewalls"
         supports: "PMTUD is far from reliable in IPv4 (firewalls dropping ICMP)"
+      - quote: "or rather a \"hack\", the TCP packets' Maximum Segment Size (MSS) is reduced by tunnel endpoints"
+        supports: "MSS clamping is called a hack"
   - id: wg-protocol
     title: "WireGuard: Protocol and Cryptography"
     url: https://www.wireguard.com/protocol/
@@ -78,8 +76,6 @@ references:
     anchors:
       - quote: "Site-to-Site VPN supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
         supports: "AWS Site-to-Site VPN MTU 1446 and MSS 1406"
-      - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery"
-        supports: "AWS Site-to-Site VPN has no PMTUD"
 ---
 
 ## Why it matters

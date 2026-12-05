@@ -16,7 +16,7 @@ references:
       - quote: "rather than the default of 262144 bytes"
         supports: "Default snap length is 262144 bytes"
       - quote: "dropped, due to a lack of buffer space, by the packet capture mechanism in the OS"
-        supports: ""dropped by kernel" counts packets lost for lack of buffer space"
+        supports: "dropped-by-kernel counts packets lost for lack of buffer space"
       - quote: "The default unit of file_size is millions of bytes (1,000,000 bytes, not 1,048,576 bytes)"
         supports: "-C default unit is millions of bytes"
   - id: pcap-filter
@@ -110,7 +110,7 @@ Capture at A and at B for the same flow. Packet seen at A, missing at B: lost or
 - **Handshake:** SYN, SYN-ACK, ACK. Repeated SYNs with no SYN-ACK means the server or path is silent.
 - **Reset:** RST is sent when a segment arrives that is not for the current connection; a segment hitting a CLOSED port gets one, unless it is itself a RST [@rfc9293]. A RST after data on an established flow from a middlebox needs the source and TTL examined (practice).
 - **Retransmission:** TCP resends using a dynamically computed retransmission timeout [@rfc9293]. Wireshark marks resent sequence space as retransmission, and a retransmission inferred from duplicate ACKs as fast retransmission [@wireshark-tcp-analysis]. Dup ACK is a zero-length segment repeating the last acknowledgment number with an unchanged non-zero window, or carrying valid SACK data [@wireshark-tcp-analysis].
-- **Zero window:** the receiver advertises no space; the sender MUST probe the closed window; it SHOULD send the first probe after the retransmission timeout and SHOULD increase the interval exponentially [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Wireshark says that in most cases this indicates a performance or capacity problem on the receiving end [@wireshark-tcp-analysis]; an application not draining its socket is one possible cause (inference).
+- **Zero window:** the receiver advertises no space; the sender MUST probe the closed window; it SHOULD send the first probe after the retransmission timeout and SHOULD increase the interval exponentially [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Wireshark says a zero window in most cases indicates a performance or capacity problem on the receiving end [@wireshark-tcp-analysis]; an application not draining its socket is one possible cause (inference).
 - **Window full:** the segment size exceeds the window size last advertised in the reverse direction [@wireshark-tcp-analysis].
 - **Previous segment not captured:** the sequence is ahead of expected, which Wireshark flags; that the capture missed data is an inference [@wireshark-tcp-analysis]. Check kernel drops before blaming the network.
 

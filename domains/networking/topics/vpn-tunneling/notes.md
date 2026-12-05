@@ -44,8 +44,6 @@ references:
     anchors:
       - quote: "there is ample evidence that in IPv4, PMTUD is far from reliable due to, for example firewalls"
         supports: "PMTUD is far from reliable in IPv4 (firewalls dropping ICMP)"
-      - quote: "Obviously, this does not work for UDP or other protocols that have no MSS"
-        supports: "MSS clamping does nothing for UDP"
   - id: wg-protocol
     title: "WireGuard: Protocol and Cryptography"
     url: https://www.wireguard.com/protocol/

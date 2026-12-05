@@ -16,7 +16,7 @@ references:
       - quote: "rather than the default of 262144 bytes"
         supports: "Default snap length is 262144 bytes"
       - quote: "dropped, due to a lack of buffer space, by the packet capture mechanism in the OS"
-        supports: ""dropped by kernel" counts packets lost for lack of buffer space"
+        supports: "dropped-by-kernel counts packets lost for lack of buffer space"
       - quote: "The default unit of file_size is millions of bytes (1,000,000 bytes, not 1,048,576 bytes)"
         supports: "-C default unit is millions of bytes"
   - id: pcap-filter

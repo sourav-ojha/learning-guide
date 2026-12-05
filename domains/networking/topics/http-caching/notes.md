@@ -67,7 +67,7 @@ references:
 - Lifetime precedence: `s-maxage` (shared only), then `max-age`, then `Expires` minus `Date`, else heuristic [@rfc9111].
 - `response_is_fresh = freshness_lifetime > current_age`; `Age` header reports time in caches [@rfc9111].
 - Revalidation: send `If-None-Match` / `If-Modified-Since`; a 304 updates the stored entry [@rfc9111].
-- Unsafe methods (PUT, POST, DELETE) with a 2xx/3xx response invalidate the target URI in caches that see them [@rfc9111].
+- A non-error (2xx/3xx) response to an unsafe method (e.g. PUT, POST, DELETE) requires the cache to invalidate the target URI; only caches on that request path see it [@rfc9111].
 
 ## Facts worth remembering
 
@@ -75,7 +75,7 @@ references:
 - `private`: shared caches must not store it. `public`: explicitly cacheable [@rfc9111].
 - Heuristic freshness, when only `Last-Modified` exists, is a fraction of its age; 10% is typical (not mandated) [@rfc9111].
 - A shared cache must not reuse a response to an `Authorization` request unless it has `must-revalidate`, `public` or `s-maxage` [@rfc9111].
-- `Vary: *` never matches, so such a response always needs revalidation [@rfc9111].
+- `Vary: *` always fails to match, so a cache cannot satisfy a request from such a response; the request is typically forwarded to the origin [@rfc9111].
 - ETag is strong unless prefixed `W/` [@rfc9110].
 - `stale-while-revalidate` and `stale-if-error` are RFC 5861 extensions, not in RFC 9111 [@rfc5861].
 

@@ -104,7 +104,7 @@ Worked example (derived): `Cache-Control: max-age=60, s-maxage=600`, `Age: 590` 
 | `must-revalidate` | once stale, must validate; if disconnected, error (504 recommended) [@rfc9111] |
 | `immutable` | will not change during freshness; clients should not revalidate even on reload [@rfc8246] |
 | `stale-while-revalidate=N` | serve stale up to N s while refreshing in background [@rfc5861] |
-| `stale-if-error=N` | serve stale on 500/502/503/504 [@rfc5861] |
+| `stale-if-error=N` | may serve stale when an error (500, 502, 503 or 504) is encountered [@rfc5861] |
 
 ### Validation
 
@@ -112,7 +112,7 @@ A stale entry is revalidated with `If-None-Match` (ETag) or `If-Modified-Since`;
 
 ### Invalidation
 
-A cache must invalidate the target URI after a 2xx or 3xx response to PUT, POST or DELETE passing through it [@rfc9111]. That reaches only caches on that path: your CDN will not learn of a change made by another route (derived). Use versioned URLs, or the CDN's purge API (see [CDN](topic:cdn)).
+A cache must invalidate the target URI when it receives a non-error (2xx or 3xx) response to an unsafe request method such as PUT, POST or DELETE [@rfc9111]. That reaches only caches on that path: your CDN will not learn of a change made by another route (derived). Use versioned URLs, or the CDN's purge API (see [CDN](topic:cdn)).
 
 ## Practical examples
 
