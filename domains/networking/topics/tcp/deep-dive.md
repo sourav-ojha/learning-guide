@@ -49,6 +49,8 @@ references:
         supports: "One implementation (FreeBSD) uses the Timestamp option bits, in addition to sequence number bits, to store cookie state"
       - quote: "it is possible to explicitly store state bits for things like send and receive window scales, SACK-allowed, and TCP-MD5-enabled"
         supports: "Window scale and SACK-allowed state can be stored this way because a typical SYN cookie has no room"
+      - quote: "By keeping the backlog full of bogus half-opened connections, legitimate requests will be rejected"
+        supports: "A SYN flood fills the backlog with bogus half-open entries until legitimate SYNs find no room"
   - id: rfc6191
     title: "RFC 6191: Reducing the TIME-WAIT State Using TCP Timestamps"
     url: https://www.rfc-editor.org/rfc/rfc6191
@@ -96,7 +98,7 @@ references:
       - quote: "if a RST is received in TIME_WAIT state, we close the socket immediately"
         supports: "Without tcp_rfc1337 a RST in TIME-WAIT closes the socket at once"
       - quote: "strictly a violation of the TCP specification, but required to prevent denial-of-service attacks"
-        supports: "tcp_fin_timeout is a spec violation required against DoS"
+        supports: "The man page notes tcp_fin_timeout is strictly a violation of the TCP specification, but required to prevent denial-of-service attacks"
       - quote: "tcp_tw_recycle (Boolean; default: disabled; Linux 2.4 to Linux 4.11)"
         supports: "tcp_tw_recycle is listed for Linux 2.4 to 4.11 only"
       - quote: "Enabling this option is not recommended as the remote IP may not use monotonically increasing timestamps (devices behind NAT"
@@ -105,6 +107,10 @@ references:
         supports: "tcp(7) describes tcp_tw_reuse as Boolean defaulting to disabled"
       - quote: "tcp_syncookies (integer; default: 1; since Linux 2.2)"
         supports: "tcp_syncookies defaults to 1"
+      - quote: "tcp_tw_reuse (Boolean; default: disabled; since Linux 2.4.19/2.6)"
+        supports: "tcp(7) describes tcp_tw_reuse as a Boolean that defaults to disabled"
+      - quote: "This option can be used to override the system-wide setting in the file /proc/sys/net/ipv4/tcp_fin_timeout for this socket"
+        supports: "TCP_LINGER2 overrides tcp_fin_timeout per socket"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -175,15 +181,23 @@ references:
       - quote: "If this number is exceeded time-wait socket is immediately destroyed and warning is printed."
         supports: "tcp_max_tw_buckets: beyond the cap, new TIME-WAIT sockets are destroyed with a warning"
       - quote: "you _must_ not lower the limit artificially"
-        supports: "tcp_max_tw_buckets must not be lowered artificially"
+        supports: "The documentation says the tcp_max_tw_buckets limit exists only to stop simple denial-of-service attacks and must not be lowered artificially"
       - quote: "It MUST NOT be used to help highly loaded servers to stand against legal connection rate."
         supports: "SYN cookies are a fallback for attacks, not a capacity feature"
       - quote: "Send out syncookies when the syn backlog queue of a socket overflows."
         supports: "tcp_syncookies=1 sends cookies when the SYN queue overflows"
       - quote: "2 - enable for loopback traffic only It should not be changed without advice/request of technical experts. Default: 2"
-        supports: "tcp_tw_reuse default 2 (loopback only); should not be changed without expert advice"
+        supports: "The kernel documentation gives the tcp_tw_reuse default as 2 (loopback only) and warns against changing it without expert advice"
       - quote: "work correctly for the reused connection. Default: 1000 (milliseconds)"
-        supports: "tcp_tw_reuse_delay default 1000 ms"
+        supports: "Newer kernels expose the one-second TIME-WAIT reuse wait as tcp_tw_reuse_delay (default 1000 ms)"
+      - quote: "Number of times initial SYNs for an active TCP connection attempt will be retransmitted"
+        supports: "A dropped SYN is retried: initial SYNs of an active TCP connection attempt are retransmitted"
+      - quote: "with the current initial RTO of 1second"
+        supports: "The SYN retransmission timer starts at an initial RTO of 1 second on Linux"
+      - quote: "Cf. tcp_max_orphans Default: 60 seconds"
+        supports: "tcp_fin_timeout defaults to 60 s, after which the orphan in FIN_WAIT_2 is discarded"
+      - quote: "could otherwise wait forever for the remote to close its end of the connection"
+        supports: "Without tcp_fin_timeout an orphan in FIN_WAIT_2 could wait forever for the peer to close"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -336,7 +350,7 @@ Entries here are connections that have been sent a SYN-ACK and have not yet retu
 
 The v6.12 source shows the listen backlog bounding this queue too. A SYN is first checked against "request queue length >= the socket's backlog"; if that is true, or if `tcp_syncookies` is 2, the kernel takes its SYN-flood action: send a cookie when cookies are enabled, otherwise drop the SYN [@linux-tcp-input] [@linux-icsk-h]. Separately, with cookies disabled, once the queue is within a quarter of `tcp_max_syn_backlog` of full, SYNs are dropped unless the peer is already known to be alive [@linux-tcp-input]. The practical consequence is that raising `tcp_max_syn_backlog` alone does little: the application's `listen()` backlog and `somaxconn` have to rise with it, which the documentation hints at by telling you to check `somaxconn` as well [@linux-ip-sysctl].
 
-A request leaves the SYN queue when the ACK arrives or when SYN-ACK retransmissions run out. The default `tcp_synack_retries` of 5 means the last retransmission goes out at 31 seconds and the entry is discarded at 63 seconds [@linux-ip-sysctl]. A SYN flood exploits exactly this: spoofed SYNs whose ACK never comes hold entries for a minute each until legitimate SYNs find no room [@rfc4987].
+A request leaves the SYN queue when the ACK arrives or when SYN-ACK retransmissions run out. The default `tcp_synack_retries` of 5 means the last retransmission goes out at 31 seconds and the entry is discarded at 63 seconds [@linux-ip-sysctl]. A SYN flood exploits exactly this: spoofed SYNs whose ACK never comes hold entries until the SYN-ACK retries run out (63 seconds at the default above), and while the queue is full legitimate SYNs find no room [@rfc4987].
 
 ### SYN cookies
 

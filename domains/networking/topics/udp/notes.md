@@ -18,6 +18,10 @@ references:
     anchors:
       - quote: "the minimum value of the length is eight"
         supports: "UDP length field minimum is 8"
+      - quote: "Length is the length in octets of this user datagram including this header and the data"
+        supports: "The UDP header is source port, destination port, length and checksum; length counts header plus data, minimum 8 bytes"
+      - quote: "An all zero transmitted checksum value means that the transmitter generated no checksum"
+        supports: "IPv4 checksum may be zero, meaning not computed"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -33,7 +37,7 @@ references:
       - quote: "UDP SHOULD send an ICMP Port Unreachable message"
         supports: "No listener: host should send ICMP Port Unreachable"
       - quote: "should use a source address for the response that is the same as the specific destination address of the request"
-        supports: "Replies should use the request destination address as source (should, not must)"
+        supports: "A request/response application should reply from the address the request was sent to: the response source address is the request's specific destination address (should, not must)"
   - id: rfc8085
     title: "RFC 8085: UDP Usage Guidelines"
     url: https://www.rfc-editor.org/rfc/rfc8085
@@ -48,6 +52,12 @@ references:
         supports: "At most one datagram per 3 s with no RTT estimate"
       - quote: "UDP applications SHOULD similarly use an initial latency estimate of 1 second"
         supports: "Initial timeout 1 s with no RTT estimate"
+      - quote: "For IPv4, EMTU_S is the smaller of 576 bytes and the first-hop MTU"
+        supports: "Safe size when the path is unknown: 576-byte packets on IPv4 (the 548-byte payload subtracts the 20-byte IP and 8-byte UDP headers)"
+      - quote: "For IPv6, EMTU_S is 1280 bytes"
+        supports: "Safe size when the path is unknown: 1280-byte packets on IPv6 (the 1,232-byte payload subtracts the 40-byte IPv6 and 8-byte UDP headers)"
+      - quote: "SHOULD NOT transmit them more frequently than once every 15 seconds"
+        supports: "Keepalives through middleboxes: no more often than every 15 s"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -60,7 +70,9 @@ references:
       - quote: "the fragment offset field tells the receiver the position of a fragment in the original datagram"
         supports: "IP fragmentation and reassembly use the fragment offset"
       - quote: "note that the minimum value for a correct header is 5"
-        supports: "Minimum IPv4 header is 5 words (20 bytes), used in the 1,472-byte payload arithmetic"
+        supports: "Minimum IPv4 header is 5 words (20 bytes); with the 8-byte UDP header, one packet on a 1500-byte MTU carries 1,472 bytes of payload over IPv4"
+      - quote: "This field allows the length of a datagram to be up to 65,535 octets"
+        supports: "A 64 KB datagram is the IP maximum (65,535 octets)"
   - id: rfc8200
     title: "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification"
     url: https://www.rfc-editor.org/rfc/rfc8200
@@ -73,6 +85,10 @@ references:
     anchors:
       - quote: "within 60 seconds of the reception of the first"
         supports: "IPv6 reassembly gives up after 60 s"
+      - quote: "IPv6 receivers must discard UDP packets containing a zero checksum and should log the error"
+        supports: "IPv6 requires the checksum and receivers discard a zero checksum"
+      - quote: "the minimum-length IPv6 header (i.e., an IPv6 header with no extension headers) is 20 octets longer than a minimum-length IPv4 header"
+        supports: "The IPv6 header is 40 bytes (20 more than IPv4's 20), so a 1500-byte MTU leaves 1,452 bytes of UDP payload over IPv6"
   - id: rfc8900
     title: "RFC 8900: IP Fragmentation Considered Fragile"
     url: https://www.rfc-editor.org/rfc/rfc8900
@@ -99,6 +115,8 @@ references:
         supports: "Reassembly state is an attack surface"
       - quote: "Developers SHOULD NOT develop new protocols or applications that rely on IP fragmentation"
         supports: "New protocols should not rely on IP fragmentation"
+      - quote: "with one fragment missing from each packet so that the reassembly is impossible"
+        supports: "Any one missing fragment makes reassembly of the datagram impossible, so one lost fragment sinks it"
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
     url: https://www.rfc-editor.org/rfc/rfc4787
@@ -231,7 +249,7 @@ references:
 - NAT UDP mapping: at least 2 minutes required, 5 minutes or more recommended as default; many devices use less [@rfc4787] [@rfc8085].
 - AWS security group UDP tracking defaults: 30 s (one direction or one exchange), 180 s (stream); both configurable [@aws-sg-conntrack].
 - AWS NLB UDP flow idle timeout: 120 s, fixed [@aws-nlb].
-- Keepalives: no more often than every 15 s [@rfc8085].
+- Keepalives through middleboxes: no more often than every 15 s [@rfc8085].
 - No RTT estimate: initial timeout 1 s, at most one datagram per 3 s to a destination [@rfc8085].
 - Linux ephemeral ports: 32768 to 60999 [@linux-ip-sysctl].
 - Linux doubles the `SO_RCVBUF` value you set; the cap is `net.core.rmem_max` [@linux-socket7].
