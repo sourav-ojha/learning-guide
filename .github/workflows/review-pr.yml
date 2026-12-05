@@ -130,7 +130,9 @@ jobs:
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           set -euo pipefail
-          jq -r '[.[] | select(.type=="result")] | last | .result // ""' "$EXEC_FILE" > research/out/review.md
+          # The agent sometimes opens with a sentence before the VERDICT line (a run was lost to this on 2026-12-05).
+          # Drop anything before the first VERDICT line; the check below still requires it to be valid.
+          jq -r '[.[] | select(.type=="result")] | last | .result // ""' "$EXEC_FILE" | sed -n '/^VERDICT:/,$p' > research/out/review.md
 
       - name: Check output
         id: out
