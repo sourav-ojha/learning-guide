@@ -32,6 +32,11 @@ references:
     accessed: 2026-12-02
     section: "3.2.1.3 Addressing; 3.3.1 Routing Outbound Datagrams"
     kind: spec
+    anchors:
+      - quote: "Internal host loopback address. Addresses of this form MUST NOT appear outside a host"
+        supports: "127/8 loopback must never appear outside a host"
+      - quote: "It MUST NOT be sent, except as a source address as part of an initialization procedure"
+        supports: "0.0.0.0 valid only as a source while learning an address"
   - id: rfc1918
     title: "RFC 1918: Address Allocation for Private Internets"
     url: https://www.rfc-editor.org/rfc/rfc1918
@@ -41,6 +46,11 @@ references:
     accessed: 2026-12-02
     section: "3 Private Address Space; 4 Advantages and Disadvantages; 5 Operational Considerations"
     kind: spec
+    anchors:
+      - quote: "it is strongly recommended that an organization using private IP addresses choose randomly from the reserved pool of private addresses"
+        supports: "Choose randomly within private space to lower collision odds"
+      - quote: "are expected to be configured to reject (filter out) routing information about private networks"
+        supports: "ISP routers expected to filter private-network routing information"
   - id: rfc3021
     title: "RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links"
     url: https://www.rfc-editor.org/rfc/rfc3021
@@ -50,6 +60,9 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction and Motivation; 2.1 Addressing"
     kind: spec
+    anchors:
+      - quote: "In a point-to-point link with a 31-bit subnet mask, the two addresses above MUST be interpreted as host addresses"
+        supports: "/31 on point-to-point link: both addresses are hosts"
   - id: rfc6598
     title: "RFC 6598: IANA-Reserved IPv4 Prefix for Shared Address Space"
     url: https://www.rfc-editor.org/rfc/rfc6598
@@ -59,6 +72,9 @@ references:
     accessed: 2026-11-30
     section: "4 Use of Shared CGN Space; 7 IANA Considerations"
     kind: spec
+    anchors:
+      - quote: "The Shared Address Space address range is 100.64.0.0/10"
+        supports: "Shared Address Space is 100.64.0.0/10"
   - id: rfc3927
     title: "RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses"
     url: https://www.rfc-editor.org/rfc/rfc3927
@@ -68,6 +84,11 @@ references:
     accessed: 2026-11-30
     section: "2.1 Link-Local Address Selection; 2.7 Link-Local Packets Are Not Forwarded"
     kind: spec
+    anchors:
+      - quote: "uniform distribution in the range from 169.254.1.0 to 169.254.254.255"
+        supports: "Link-local self-assignment range"
+      - quote: "A router MUST NOT forward a packet with an IPv4 Link-Local source or destination address"
+        supports: "Routers must not forward link-local"
   - id: rfc6890
     title: "RFC 6890: Special-Purpose IP Address Registries"
     url: https://www.rfc-editor.org/rfc/rfc6890
@@ -108,6 +129,11 @@ references:
     accessed: 2026-11-30
     section: "Subnet sizing for IPv4"
     kind: official-docs
+    anchors:
+      - quote: "The allowed IPv4 CIDR block size for a subnet is between a /28 netmask and /16 netmask"
+        supports: "AWS subnets must be between /16 and /28"
+      - quote: "The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use"
+        supports: "Five addresses reserved per subnet"
   - id: aws-vpc-cidr
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
@@ -115,6 +141,11 @@ references:
     accessed: 2026-12-02
     section: "IPv4 VPC CIDR blocks; Manage IPv4 CIDR blocks for a VPC; IPv4 CIDR block association restrictions"
     kind: official-docs
+    anchors:
+      - quote: "You cannot increase or decrease the size of an existing CIDR block"
+        supports: "VPC CIDR block cannot be resized"
+      - quote: "the CIDR block is automatically modified to its canonical form"
+        supports: "API rewrites non-canonical CIDR input"
   - id: aws-peering-basics
     title: "Amazon VPC Peering Guide: How VPC peering connections work"
     url: https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html
@@ -122,6 +153,9 @@ references:
     accessed: 2026-11-30
     section: "VPC peering limitations"
     kind: official-docs
+    anchors:
+      - quote: "You cannot create a VPC peering connection between VPCs that have matching or overlapping IPv4 or IPv6 CIDR blocks"
+        supports: "Peering refused for overlapping CIDRs"
   - id: aws-ec2-addressing
     title: "Amazon EC2 User Guide: Amazon EC2 instance IP addressing"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html
@@ -129,6 +163,9 @@ references:
     accessed: 2026-11-30
     section: "Link-local addresses"
     kind: official-docs
+    anchors:
+      - quote: "Amazon Route 53 Resolver (also known as the Amazon DNS server) – 169.254.169.253"
+        supports: "VPC resolver at 169.254.169.253"
   - id: docker-networking
     title: "Docker Engine documentation: Networking overview"
     url: https://docs.docker.com/engine/network/

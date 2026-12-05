@@ -21,6 +21,9 @@ references:
     accessed: 2026-12-02
     section: "2 Protocol overview; 3 Host specification"
     kind: spec
+    anchors:
+      - quote: "must be able to forward a datagram of 68 octets"
+        supports: "Minimum IPv4 PMTU estimate is 68 octets"
   - id: rfc8201
     title: "RFC 8201: Path MTU Discovery for IP version 6"
     url: https://www.rfc-editor.org/rfc/rfc8201
@@ -28,6 +31,9 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 3 Protocol Overview; 4 Protocol Requirements; 6 Security"
     kind: spec
+    anchors:
+      - quote: "The recommended setting for this timer is twice its minimum value (10 minutes)"
+        supports: "Probe for larger PMTU after 5 min minimum, 10 min recommended"
   - id: rfc4821
     title: "RFC 4821: Packetization Layer Path MTU Discovery"
     url: https://www.rfc-editor.org/rfc/rfc4821

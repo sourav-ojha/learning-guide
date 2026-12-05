@@ -22,6 +22,9 @@ references:
     accessed: 2026-11-30
     section: "3.1 Internet Header Format"
     kind: spec
+    anchors:
+      - quote: "internet header consists of five 32 bit words"
+        supports: "IPv4 header is five 32-bit words (20 bytes) without options"
   - id: rfc826
     title: "RFC 826: An Ethernet Address Resolution Protocol"
     url: https://www.rfc-editor.org/rfc/rfc826
@@ -135,6 +138,11 @@ references:
     accessed: 2026-11-30
     section: "-w, --write-out; EXIT CODES"
     kind: official-docs
+    anchors:
+      - quote: "6 Could not resolve host"
+        supports: "curl exit code 6 is DNS"
+      - quote: "7 Failed to connect to host"
+        supports: "curl exit code 7 is failed connect"
 ---
 
 ## Core ideas

@@ -14,6 +14,11 @@ references:
     accessed: 2026-12-02
     section: "Echo or Echo Reply; Time Exceeded; Destination Unreachable"
     kind: spec
+    anchors:
+      - quote: "The internet header plus the first 64 bits of the original datagram's data"
+        supports: "ICMP errors carry the original IP header plus first 64 bits of the datagram"
+      - quote: "no ICMP messages are sent about ICMP messages"
+        supports: "No ICMP error is generated about another ICMP error"
   - id: rfc1191
     title: "RFC 1191: Path MTU Discovery"
     url: https://www.rfc-editor.org/rfc/rfc1191
@@ -21,6 +26,11 @@ references:
     accessed: 2026-12-02
     section: "2 Protocol overview; 3 Host specification"
     kind: spec
+    anchors:
+      - quote: "MUST NOT be done less than 5 minutes after a Datagram Too Big message"
+        supports: "PMTU increase probe no sooner than 5 minutes after a too-big message"
+      - quote: "We recommend setting these timers at twice their minimum values (10 minutes and 2 minutes, respectively)"
+        supports: "10 minutes recommended before probing upward"
   - id: rfc8201
     title: "RFC 8201: Path MTU Discovery for IP version 6"
     url: https://www.rfc-editor.org/rfc/rfc8201
@@ -28,6 +38,11 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 3 Protocol Overview; 4 Protocol Requirements; 6 Security"
     kind: spec
+    anchors:
+      - quote: "correctly but then hang when data is transferred"
+        supports: "Black hole: handshake works, data transfer hangs when ICMPv6 is blocked"
+      - quote: "must not be done less than 5 minutes after a Packet Too Big message has been received"
+        supports: "IPv6 PMTU increase probe no sooner than 5 minutes after Packet Too Big"
   - id: rfc4821
     title: "RFC 4821: Packetization Layer Path MTU Discovery"
     url: https://www.rfc-editor.org/rfc/rfc4821
@@ -35,6 +50,9 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2 Overview"
     kind: spec
+    anchors:
+      - quote: "it does not depend on the delivery of ICMP messages"
+        supports: "PLPMTUD does not depend on ICMP delivery"
   - id: rfc6691
     title: "RFC 6691: TCP Options and Maximum Segment Size (MSS)"
     url: https://www.rfc-editor.org/rfc/rfc6691
@@ -42,6 +60,9 @@ references:
     accessed: 2026-12-02
     section: "2 The Short Statement"
     kind: spec
+    anchors:
+      - quote: "where FixedTCPhdrsize is 20, and FixedIPhdrsize is 20 for IPv4 and 40 for IPv6"
+        supports: "MSS = MTU minus fixed headers: 40 bytes IPv4, 60 bytes IPv6"
 ---
 
 ## Why it matters
