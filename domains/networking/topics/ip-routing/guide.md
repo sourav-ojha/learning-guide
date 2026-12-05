@@ -3,7 +3,7 @@ domain: networking
 topic: ip-routing
 type: guide
 title: IP routing and forwarding
-updated: 2026-12-01
+updated: 2026-12-05
 references:
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"
@@ -110,6 +110,16 @@ references:
 ## Why it matters
 
 Every "connection timed out" that is not a DNS or TLS problem ends in one question: does each device on the path have a route to the destination, and one back? Hosts, containers, VPC subnets and physical routers all answer it the same way: a table lookup, longest prefix wins [@rfc1812]. Learning to read that table explains public versus private subnets, why a peering connection "doesn't work", and why a stateful firewall sees half a flow.
+
+## The 80/20
+
+- The longest matching prefix wins; the default route is just the shortest prefix [@rfc1812]. To predict where a packet goes, list every route that contains the destination.
+- In AWS, equal prefixes are tie-broken: a static route beats a propagated one with the identical destination, but a more specific route wins regardless [@aws-route-priority].
+- Routing needs a route in both directions. A one-way timeout is usually a missing return route (Inference: from the forward and return decisions being separate).
+- Stateful devices break on asymmetric paths: a transit gateway without appliance mode keeps traffic in its originating Availability Zone, so the response can reach an appliance that never saw the request [@aws-tgw]. Linux strict `rp_filter` has a similar effect, and the kernel documentation recommends loose mode for asymmetric routing [@kernel-ip-sysctl].
+- `ip route get <dst>` shows what the kernel would do without sending a packet [@iproute2-route].
+
+Defer: TTL and traceroute internals, Linux route types, appliance routing details.
 
 ## How it works
 
