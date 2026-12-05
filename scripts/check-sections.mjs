@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import { ROOT, loadAll } from './lib/content.mjs';
 import { htmlToText } from './lib/anchors.mjs';
+import { getPage } from './lib/page-cache.mjs';
 
 const args = process.argv.slice(2);
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : null;
@@ -36,30 +37,24 @@ for (const d of loadAll()) {
 }
 
 async function fetchPage(url) {
-  try {
-    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; learning-guide-sectioncheck/0.1)' } });
-    if (!res.ok) return { error: `HTTP ${res.status}` };
-    const type = res.headers.get('content-type') ?? '';
-    if (!/text|html|xml/.test(type)) return { error: `unsupported content-type ${type}` };
-    const body = await res.text();
-    const isHtml = /html|xml/.test(type);
-    // Heading-like elements: <h1>-<h6>, RFC <span class="hN">, and the <b>/<strong>/<dt>/<summary> sub-headings
-    // that man pages and reference docs use. A title must equal one of these (number prefix ignored), or be
-    // its leading words, so a phrase that merely occurs in running text no longer passes.
-    const headings = isHtml ? [...body.matchAll(/<((?:h[1-6]|b|strong|dt|summary)\b[^>]*|span[^>]*class="h[1-6]"[^>]*)>((?:[^<]|<(?!\/?(?:h[1-6]|dt|dd|summary|pre|p|li|tr|div)\b)[^>]*>)*?)<\/(?:h[1-6]|b|strong|dt|summary|span)>/gi)]
-      .flatMap((m) => { const raw = htmlToText(m[2]); return [raw, ...(raw.includes(', ') ? raw.split(', ') : [])].map((x) => stripNum(norm(x))); }).filter((h) => h && h.length <= 140) : [];
-    // Plain-text RFCs and man pages: body text is indented, so a line starting in column 0 is a heading, and
-    // so is a numbered line at any indentation ("   4.2.3.6  TCP Keep-Alives").
-    if (!isHtml || /<pre\b/i.test(body)) {
-      const plain = isHtml ? htmlToText(body.replace(/<(?:pre|hr|br|p|div)\b[^>]*>/gi, '\n')) : body;
-      for (const line of plain.split('\n')) if (/^\S.{2,90}$/.test(line) || /^\s{1,12}\d+(\.\d+)*\.?\s{1,3}[A-Z]\S.{2,90}$/.test(line)) headings.push(stripNum(norm(line)));
-    }
-    const names = new Set([...body.matchAll(/\b(?:name|id)="([^"]+)"|class="nroffip">(-[^<\s]+)/g)].map((m) => m[1] ?? m[2]));
-    const anchors = new Set([...body.matchAll(/\bid="section-([\d.]+?)"/g)].map((m) => m[1]));
-    return { text: norm(isHtml ? htmlToText(body) : body), headings, anchors, names };
-  } catch (e) {
-    return { error: String(e.cause?.code ?? e.name) };
+  const fetched = await getPage(url);
+  if (fetched.error) return fetched;
+  const { type, body } = fetched;
+  const isHtml = /html|xml/.test(type);
+  // Heading-like elements: <h1>-<h6>, RFC <span class="hN">, and the <b>/<strong>/<dt>/<summary> sub-headings
+  // that man pages and reference docs use. A title must equal one of these (number prefix ignored), or be
+  // its leading words, so a phrase that merely occurs in running text no longer passes.
+  const headings = isHtml ? [...body.matchAll(/<((?:h[1-6]|b|strong|dt|summary)\b[^>]*|span[^>]*class="h[1-6]"[^>]*)>((?:[^<]|<(?!\/?(?:h[1-6]|dt|dd|summary|pre|p|li|tr|div)\b)[^>]*>)*?)<\/(?:h[1-6]|b|strong|dt|summary|span)>/gi)]
+    .flatMap((m) => { const raw = htmlToText(m[2]); return [raw, ...(raw.includes(', ') ? raw.split(', ') : [])].map((x) => stripNum(norm(x))); }).filter((h) => h && h.length <= 140) : [];
+  // Plain-text RFCs and man pages: body text is indented, so a line starting in column 0 is a heading, and
+  // so is a numbered line at any indentation ("   4.2.3.6  TCP Keep-Alives").
+  if (!isHtml || /<pre\b/i.test(body)) {
+    const plain = isHtml ? htmlToText(body.replace(/<(?:pre|hr|br|p|div)\b[^>]*>/gi, '\n')) : body;
+    for (const line of plain.split('\n')) if (/^\S.{2,90}$/.test(line) || /^\s{1,12}\d+(\.\d+)*\.?\s{1,3}[A-Z]\S.{2,90}$/.test(line)) headings.push(stripNum(norm(line)));
   }
+  const names = new Set([...body.matchAll(/\b(?:name|id)="([^"]+)"|class="nroffip">(-[^<\s]+)/g)].map((m) => m[1] ?? m[2]));
+  const anchors = new Set([...body.matchAll(/\bid="section-([\d.]+?)"/g)].map((m) => m[1]));
+  return { text: norm(isHtml ? htmlToText(body) : body), headings, anchors, names };
 }
 
 const queue = [...byUrl.keys()];
