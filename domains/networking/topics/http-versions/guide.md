@@ -12,6 +12,9 @@ references:
     accessed: 2026-12-02
     section: "9.3 Persistence; 9.3.2 Pipelining; 9.4 Concurrency"
     kind: spec
+    anchors:
+      - quote: "a user agent should not pipeline requests after a non-idempotent method, until the final response status code for that method has been received"
+        supports: "client should not pipeline after a non-idempotent method until its response arrives"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -19,6 +22,13 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 3 Starting HTTP/2; 4.3 Field Compression; 5.2 Flow Control; 6.5.2 Defined Settings"
     kind: spec
+    anchors:
+      - quote: "the initial value for the flow-control window is 65,535 octets for both new streams and the overall connection"
+        supports: "initial flow-control window is 65,535 octets for each stream and the connection"
+      - quote: "initially, there is no limit to this value. it is recommended that this value be no smaller than 100"
+        supports: "SETTINGS_MAX_CONCURRENT_STREAMS initially unlimited; recommended no lower than 100"
+      - quote: "note, however, that tcp head-of-line blocking is not addressed by this protocol"
+        supports: "TCP head-of-line blocking is not addressed by HTTP/2"
   - id: rfc9114
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114
@@ -26,6 +36,15 @@ references:
     accessed: 2026-12-02
     section: "3.1 Discovering an HTTP/3 Endpoint; 3.3 Connection Reuse; 4.2 HTTP Fields; 6.1 Bidirectional Streams"
     kind: spec
+    anchors:
+      - quote: "streams are independent of each other, so one stream that is blocked or suffers packet loss does not prevent progress on other streams"
+        supports: "loss on one QUIC stream does not stall other streams"
+      - quote: "at least 100 request streams should be permitted at a time"
+        supports: "servers should permit at least 100 request streams"
+      - quote: "clients should attempt to use tcp-based versions of http in this case"
+        supports: "clients should fall back to TCP-based versions when UDP is blocked"
+      - quote: "any message containing connection- specific fields must be treated as malformed"
+        supports: "HTTP/3 forbids connection-specific fields"
 ---
 
 ## Why it matters
@@ -46,7 +65,7 @@ Defer: HPACK/QPACK table mechanics, stream prioritisation, server push, QUIC int
 
 ### HTTP/1.1: one exchange at a time
 
-Connections are persistent by default, so a connection is reused for successive requests until `Connection: close` [@rfc9112]. Pipelining lets a client send several requests without waiting, but the server MUST answer in order, and a client should not pipeline after a non-idempotent method until its response arrives [@rfc9112]. Because a slow response delays everything queued behind it, the spec notes that clients use multiple connections, each of which costs the server resources [@rfc9112]. In practice that means N parallel fetches need N TCP (and TLS) handshakes.
+Connections are persistent by default, so a connection is reused for successive requests until `Connection: close` [@rfc9112]. Pipelining lets a client send several requests without waiting, but the server MUST answer in order, and a client should not pipeline after a non-idempotent method until its response arrives [@rfc9112]. Because a slow response delays everything queued behind it, the spec notes that clients use multiple connections, each of which costs the server resources [@rfc9112]. Inference: N parallel fetches then need N TCP (and TLS) handshakes.
 
 ### HTTP/2: streams, frames, flow control
 

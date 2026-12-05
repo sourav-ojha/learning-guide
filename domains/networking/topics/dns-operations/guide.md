@@ -12,6 +12,13 @@ references:
     accessed: 2026-12-02
     section: "3 Secondary servers; 5 How many secondaries?; 7 Serial number maintenance"
     kind: spec
+    anchors:
+      - quote: "It is recommended that three servers be provided for most organisation level zones, with at least one which must be well removed from the others"
+        supports: "Three authoritative servers recommended for most organisation zones, at least one well removed from the others"
+      - quote: "are not included in the count of servers"
+        supports: "Stealth servers (authoritative but not listed in NS records) do not count toward the number of servers"
+      - quote: "Never simply decrease the serial number."
+        supports: "Serial number must not simply be decreased; increment stepwise to wrap it"
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"
     url: https://www.rfc-editor.org/rfc/rfc9364
@@ -19,6 +26,9 @@ references:
     accessed: 2026-12-02
     section: "Abstract; 1 Introduction"
     kind: spec
+    anchors:
+      - quote: "describes a set of protocols that provide origin authentication of DNS data"
+        supports: "DNSSEC provides origin authentication of DNS data"
   - id: rfc6781
     title: "RFC 6781: DNSSEC Operational Practices, Version 2"
     url: https://www.rfc-editor.org/rfc/rfc6781
@@ -26,12 +36,22 @@ references:
     accessed: 2026-12-02
     section: "2 Keeping the Chain of Trust Intact; 3.3 Key Effectivity Period; 4.1 Key Rollovers"
     kind: spec
+    anchors:
+      - quote: "broken chains of trust will result in data being marked as Bogus"
+        supports: "A broken chain of trust makes data Bogus"
+      - quote: "a reasonable key effectivity period for KSKs that have a parent zone is one year"
+        supports: "KSK about a year when regularly rolled"
+      - quote: "an intended key effectivity period of a month is reasonable for Zone Signing Keys"
+        supports: "Online ZSK about a month where exposure is fairly high"
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"
     url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "respond to DNS queries with up to eight healthy records selected at random"
+        supports: "Multivalue answer returns up to eight healthy records chosen at random"
 ---
 
 ## Why it matters
@@ -42,7 +62,7 @@ When DNS fails, every service behind the name fails, regardless of how healthy t
 
 - Run at least two, preferably three, authoritative servers in separate failure domains [@rfc2182].
 - Changes propagate at the speed of cached TTLs; plan around the old TTL, not the new one (derivation).
-- Routing policies choose an answer per query; they cannot control what a resolver caches [@r53-routing].
+- Routing policies determine how Route 53 responds to queries [@r53-routing]; they cannot control what a resolver caches (inference).
 - DNSSEC authenticates the origin of DNS data [@rfc9364] and its main operational risk is breaking the chain of trust [@rfc6781].
 - Keep the parent delegation and the zone's own NS set consistent.
 
@@ -54,7 +74,7 @@ Defer: NSEC/NSEC3 details, algorithm rollovers, anycast design.
 
 The parent zone delegates with NS records; the child's servers are authoritative. RFC 2182 says to list at least two servers and recommends three for most organisation zones, with at least one far from the others; servers should be dispersed so one link or power failure cannot take them all out, and a single LAN segment is unsuitable [@rfc2182]. Servers not in NS records (stealth) do not count [@rfc2182]. Practice (not in the RFC): using two independent providers also protects against a provider-wide outage.
 
-Zone data flows from a primary to secondaries. The serial number must only increase; to reduce it, step through large values and verify each secondary follows [@rfc2182].
+Zone data flows from a primary to secondaries. The serial number must be incremented on every change; never simply decrease it. To make it smaller, increment through large values and wait for all secondaries to follow at each step [@rfc2182].
 
 ### Traffic-steering records
 
@@ -62,7 +82,7 @@ Route 53 offers simple, failover (active-passive), geolocation, geoproximity, la
 
 ### DNSSEC
 
-DNSSEC provides origin authentication of DNS data [@rfc9364]. The chain from parent to child must stay intact; when it breaks, validators mark data Bogus and entire subdomains can become unreachable [@rfc6781]. Rollovers: pre-publish publishes the new ZSK before it signs, four stages, no doubling of the zone; double-signature takes three stages but doubles signatures [@rfc6781]. A KSK rollover needs the parent DS changed and the old DS expired from caches [@rfc6781]. Suggested lifetimes: about a year for a regularly rolled KSK, about a month for an online ZSK [@rfc6781]. Removing a key before caches expire the old data causes validation failures [@rfc6781].
+DNSSEC provides origin authentication of DNS data [@rfc9364]. The chain from parent to child must stay intact; when it breaks, validators mark data Bogus and entire subdomains can become unreachable [@rfc6781]. Rollovers: pre-publish publishes the new ZSK before it signs, four stages, no doubling of the zone; double-signature takes three stages but doubles signatures [@rfc6781]. A KSK rollover needs the parent DS changed and the old DS expired from caches [@rfc6781]. RFC 6781 calls one year a reasonable KSK effectivity period when rolling regularly, and a month reasonable for ZSKs stored online where exposure to compromise is fairly high [@rfc6781]. Removing a key before caches expire the old data causes validation failures [@rfc6781].
 
 ### Planning changes (derivation)
 
@@ -89,7 +109,7 @@ dig +dnssec example.test A                      # look for RRSIG, ad flag via a 
 
 | Symptom | Cause | Confirm |
 |---|---|---|
-| SERVFAIL only on validating resolvers | Broken chain: expired RRSIG or DS mismatch [@rfc6781] | Query with checking disabled (+cd); if it works, it is DNSSEC |
+| SERVFAIL only on validating resolvers | Broken chain: expired RRSIG [@rfc6781] or DS mismatch (inference) | Query with checking disabled (+cd); if it works, it is DNSSEC |
 | Stale answers after a change | Cached old TTL | Query resolver and authoritative separately |
 | Secondaries serve old data | Serial not increased or transfer failing [@rfc2182] | Compare SOA serials |
 | Outage when one network fails | All NS in one failure domain [@rfc2182] | Map NS addresses to networks |
