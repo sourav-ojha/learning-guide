@@ -86,6 +86,13 @@ references:
   - id: whatsnew-regional-nat
     title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
     url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
+    anchors:
+      - quote: "automatically expands and contracts across availability zones (AZs) in your Virtual Private Cloud (VPC) based on your workload presence"
+        supports: "regional NAT gateway expands across AZs with workload"
+      - quote: "You do not need a public subnet to host a regional NAT Gateway"
+        supports: "regional NAT gateway needs no public subnet"
+      - quote: "AWS NAT Gateway now supports regional availability Posted on: Nov 19, 2025"
+        supports: "regional NAT gateway announced November 2025"
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
@@ -133,7 +140,7 @@ A packet with no mapping has nothing to be translated to. RFC 5382 specifies tha
 
 ### Cloud NAT gateways
 
-An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Add addresses to raise that: a zonal gateway takes up to 8 (1 primary, 7 secondary), and a public gateway is limited to 2 Elastic IPs by default, which a quota request can raise [@aws-nat-basics]. That is the standard, zonal gateway, created in one Availability Zone [@aws-nat-basics]. Since November 2025 AWS also offers regional NAT gateways, which expand across zones with your workload, need no public subnet, support up to 32 addresses per zone, and do not support private NAT [@natgw-regional][@whatsnew-regional-nat]. The rest of this guide describes zonal gateways.
+An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Add addresses to raise that: a zonal gateway takes up to 8 (1 primary, 7 secondary), and a public gateway is limited to 2 Elastic IPs by default, which a quota request can raise [@aws-nat-basics]. That is the standard, zonal gateway, created in one Availability Zone [@aws-nat-basics]. Since November 2025 AWS also offers regional NAT gateways, which expand across zones with your workload and need no public subnet [@whatsnew-regional-nat], support up to 32 addresses per zone, and do not support private NAT [@natgw-regional]. The rest of this guide describes zonal gateways.
 
 ## Practical examples
 

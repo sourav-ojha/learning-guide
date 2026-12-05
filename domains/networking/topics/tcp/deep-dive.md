@@ -14,6 +14,21 @@ references:
     accessed: 2026-11-30
     section: "3.3.2 State Machine Overview; 3.4.3 The TCP Quiet Time Concept; 3.5 Establishing a Connection; 3.5.2 Reset Generation; 3.6 Closing a Connection; 3.6.1 Half-Closed Connections"
     kind: spec
+    anchors:
+      - quote: "it MUST linger in the TIME-WAIT state for a time 2xMSL"
+        supports: "The side that closes actively must stay in TIME-WAIT for 2xMSL"
+      - quote: "For this specification the MSL is taken to be 2 minutes."
+        supports: "RFC takes MSL as 2 minutes, so TIME-WAIT is four minutes"
+      - quote: "SHOULD send a RST to show that data was lost"
+        supports: "Close with pending or later-arriving data should provoke a RST (half-duplex close)"
+      - quote: "a host is permitted to continue sending data in the open direction on a half-closed connection"
+        supports: "A host is permitted to keep sending on a half-closed connection"
+      - quote: "A TCP implementation MUST support simultaneous open attempts"
+        supports: "Simultaneous open must be supported and yields one connection"
+      - quote: "The side of a connection issuing a reset should enter the TIME-WAIT state"
+        supports: "RFC says the side issuing a reset should enter TIME-WAIT"
+      - quote: "All segment queues should be flushed."
+        supports: "A TCP receiving a RST should flush its segment queues"
   - id: rfc4987
     title: "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations"
     url: https://www.rfc-editor.org/rfc/rfc4987
@@ -23,6 +38,13 @@ references:
     accessed: 2026-11-30
     section: "2 Attack Description; 3.6 SYN Cookies"
     kind: spec
+    anchors:
+      - quote: "from IP addresses (often spoofed) that will not generate replies to the SYN-ACKs that are produced"
+        supports: "SYN flood uses spoofed SYNs whose SYN-ACKs get no reply, filling the backlog"
+      - quote: "An example application where the first application- layer data is sent by the passive side is SMTP"
+        supports: "Server-speaks-first protocols such as SMTP suffer when the handshake-completing ACK is lost under SYN cookies"
+      - quote: "using 2 sequence number bits to represent 4 predefined common MSS values"
+        supports: "Cookie schemes encode only a few predefined MSS values and are incompatible with some options"
   - id: rfc6191
     title: "RFC 6191: Reducing the TIME-WAIT State Using TCP Timestamps"
     url: https://www.rfc-editor.org/rfc/rfc6191
@@ -48,6 +70,15 @@ references:
     accessed: 2026-11-30
     section: "DESCRIPTION; NOTES"
     kind: official-docs
+    anchors:
+      - quote: "Since Linux 5.4, the default in this file is 4096; in earlier kernels, the default value is 128."
+        supports: "somaxconn default 4096 since 5.4, 128 before"
+      - quote: "When syncookies are enabled there is no logical maximum length and this setting is ignored."
+        supports: "With SYN cookies enabled tcp_max_syn_backlog is ignored"
+      - quote: "it specifies the queue length for completely established sockets waiting to be accepted"
+        supports: "backlog bounds the accept queue of established connections since Linux 2.2"
+      - quote: "the client may receive an error with an indication of ECONNREFUSED"
+        supports: "Queue-full outcome: ECONNREFUSED or request ignored and retried"
   - id: linux-tcp7
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
@@ -55,6 +86,19 @@ references:
     accessed: 2026-11-30
     section: "tcp_abort_on_overflow, tcp_fin_timeout, tcp_max_syn_backlog, tcp_max_tw_buckets, tcp_rfc1337, tcp_syncookies, tcp_tw_recycle, tcp_tw_reuse; TCP_LINGER2"
     kind: official-docs
+    anchors:
+      - quote: "tcp_rfc1337 (Boolean; default: disabled; since Linux 2.2)"
+        supports: "tcp_rfc1337 is off by default"
+      - quote: "if a RST is received in TIME_WAIT state, we close the socket immediately"
+        supports: "Without tcp_rfc1337 a RST in TIME-WAIT closes the socket at once"
+      - quote: "strictly a violation of the TCP specification, but required to prevent denial-of-service attacks"
+        supports: "tcp_fin_timeout is a spec violation required against DoS"
+      - quote: "Enabling this option is not recommended as the remote IP may not use monotonically increasing timestamps"
+        supports: "tcp_tw_recycle not recommended behind NAT"
+      - quote: "tcp_tw_reuse (Boolean; default: disabled; since Linux 2.4.19/2.6)"
+        supports: "tcp(7) describes tcp_tw_reuse as Boolean defaulting to disabled"
+      - quote: "tcp_syncookies (integer; default: 1; since Linux 2.2)"
+        supports: "tcp_syncookies defaults to 1"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -76,6 +120,9 @@ references:
     accessed: 2026-11-30
     section: "ERRORS (ETIMEDOUT)"
     kind: official-docs
+    anchors:
+      - quote: "the timeout may be very long when syncookies are enabled on the server"
+        supports: "connect() timeouts may be very long when the server has syncookies enabled"
   - id: linux-tcp-opts-h
     title: "Linux v6.12 source: include/linux/tcp.h"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/include/linux/tcp.h
@@ -104,6 +151,33 @@ references:
     accessed: 2026-11-30
     section: "somaxconn; tcp_abort_on_overflow; tcp_fin_timeout; tcp_max_syn_backlog; tcp_max_tw_buckets; tcp_synack_retries; tcp_syncookies; tcp_tw_reuse; tcp_tw_reuse_delay"
     kind: official-docs
+    anchors:
+      - quote: "Defaults to 4096. (Was 128 before linux-5.4)"
+        supports: "somaxconn defaults to 4096, was 128 before 5.4"
+      - quote: "Enable this option _only_ if you are really sure that listening daemon cannot be tuned to accept connections faster."
+        supports: "tcp_abort_on_overflow should be enabled only if the daemon cannot be tuned to accept faster"
+      - quote: "A SYN_RECV request socket consumes about 304 bytes of memory."
+        supports: "Each remembered SYN-RECV request costs about 304 bytes"
+      - quote: "This is a per-listener limit."
+        supports: "tcp_max_syn_backlog is per listener"
+      - quote: "Default value is 5, which corresponds to 31seconds till the last retransmission"
+        supports: "tcp_synack_retries default 5, last retransmission at 31 s"
+      - quote: "the final timeout for a passive TCP connection will happen after 63seconds"
+        supports: "SYN-RECV entry discarded at 63 s with the default tcp_synack_retries"
+      - quote: "orphaned (no longer referenced by any application) connection will remain in the FIN_WAIT_2 state"
+        supports: "tcp_fin_timeout applies to orphaned connections in FIN-WAIT-2"
+      - quote: "If this number is exceeded time-wait socket is immediately destroyed and warning is printed."
+        supports: "tcp_max_tw_buckets: beyond the cap, new TIME-WAIT sockets are destroyed with a warning"
+      - quote: "you _must_ not lower the limit artificially"
+        supports: "tcp_max_tw_buckets must not be lowered artificially"
+      - quote: "It MUST NOT be used to help highly loaded servers to stand against legal connection rate."
+        supports: "SYN cookies are a fallback for attacks, not a capacity feature"
+      - quote: "Send out syncookies when the syn backlog queue of a socket overflows."
+        supports: "tcp_syncookies=1 sends cookies when the SYN queue overflows"
+      - quote: "2 - enable for loopback traffic only It should not be changed without advice/request of technical experts. Default: 2"
+        supports: "tcp_tw_reuse default 2 (loopback only); should not be changed without expert advice"
+      - quote: "work correctly for the reused connection. Default: 1000 (milliseconds)"
+        supports: "tcp_tw_reuse_delay default 1000 ms"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -118,6 +192,9 @@ references:
     accessed: 2026-11-30
     section: "TCP_TIMEWAIT_LEN, TCP_FIN_TIMEOUT, tcp_fin_time()"
     kind: other
+    anchors:
+      - quote: "#define TCP_TIMEWAIT_LEN (60*HZ)"
+        supports: "Linux TIME-WAIT is a compile-time constant of 60 seconds"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -125,6 +202,17 @@ references:
     accessed: 2026-11-30
     section: "tcp_conn_request(), tcp_syn_flood_action(), tcp_fin() comment"
     kind: other
+    anchors:
+      - quote: "(and thence onto LAST-ACK and finally, CLOSE, we never enter"
+        supports: "Passive closer goes CLOSE-WAIT, LAST-ACK, closed and never enters TIME-WAIT"
+      - quote: "Possible SYN flooding on port %pI4:%u"
+        supports: "One-time kernel warning when the SYN-flood action triggers"
+      - quote: "if (syncookies == 2 || inet_csk_reqsk_queue_is_full(sk)) {"
+        supports: "SYN-flood action runs when tcp_syncookies is 2 or the request queue is full"
+      - quote: "if (want_cookie && !tmp_opt.saw_tstamp) tcp_clear_options(&tmp_opt);"
+        supports: "Cookie without a timestamp option clears the options parsed from the SYN"
+      - quote: "Without syncookies last quarter of"
+        supports: "Without cookies the last quarter of the backlog is kept for proven-alive peers"
   - id: linux-icsk-h
     title: "Linux v6.12 source: include/net/inet_connection_sock.h"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/include/net/inet_connection_sock.h
@@ -139,6 +227,13 @@ references:
     accessed: 2026-11-30
     section: "tcp_check_req() listen_overflow; tcp_timewait_state_process()"
     kind: other
+    anchors:
+      - quote: "if (!READ_ONCE(sock_net(sk)->ipv4.sysctl_tcp_abort_on_overflow)) { inet_rsk(req)->acked = 1; return NULL; }"
+        supports: "With tcp_abort_on_overflow=0 an ACK arriving on a full accept queue is ignored and the request entry kept"
+      - quote: "The only exception is new SYN. We accept it, if it is not old duplicate"
+        supports: "TIME-WAIT accepts a new SYN that is not an old duplicate"
+      - quote: "tw_snd_nxt + 65535 + 2;"
+        supports: "New connection from TIME-WAIT SYN gets an ISN beyond the old sequence space"
   - id: linux-tcp-ipv4
     title: "Linux v6.12 source: net/ipv4/tcp_ipv4.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_ipv4.c
@@ -146,6 +241,13 @@ references:
     accessed: 2026-11-30
     section: "tcp_twsk_unique()"
     kind: other
+    anchors:
+      - quote: "With PAWS, it is safe from the viewpoint of data integrity."
+        supports: "tcp_tw_reuse rationale: safe with PAWS"
+      - quote: "u32 seq = tcptw->tw_snd_nxt + 65535 + 2;"
+        supports: "Reused connection's write_seq starts above the old connection's sequence space"
+      - quote: "if (ts_recent_stamp &&"
+        supports: "Reuse requires a recorded peer timestamp from the old connection"
   - id: linux-inet-hashtables
     title: "Linux v6.12 source: net/ipv4/inet_hashtables.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/inet_hashtables.c
@@ -167,6 +269,15 @@ references:
     accessed: 2026-11-30
     section: "server.listen(); socket.end(); socket.resetAndDestroy(); Event: 'end'"
     kind: official-docs
+    anchors:
+      - quote: "The default value of this parameter is 511 (not 512)."
+        supports: "Node's default listen backlog is 511"
+      - quote: "Half-closes the socket. i.e., it sends a FIN packet."
+        supports: "socket.end() half-closes by sending a FIN"
+      - quote: "By default ( allowHalfOpen is false ) the socket will send an end of transmission packet"
+        supports: "allowHalfOpen=false: Node ends its writable side when the peer's FIN arrives"
+      - quote: "Close the TCP connection by sending an RST packet and destroy the stream."
+        supports: "resetAndDestroy() sends a RST"
 ---
 
 ## Scope
@@ -225,7 +336,7 @@ A SYN cookie removes the need to store anything for a half-open connection. The 
 
 The price is information that does not fit in 32 bits. Common schemes encode only a few predefined MSS values and cannot represent options such as window scale or SACK unless extra bits are found elsewhere; the RFC describes one implementation that uses the timestamp option for this [@rfc4987]. In Linux v6.12, when the kernel answers with a cookie and the SYN carried no timestamp option, it clears the options parsed from that SYN, which resets the window-scale, SACK and timestamp flags [@linux-tcp-input] [@linux-tcp-opts-h]. Such a connection runs without window scaling or SACK for its lifetime.
 
-There is a second cost. If the client's final ACK is lost, a cookie server has nothing stored and so never retransmits the SYN-ACK. For protocols where the client speaks first this heals itself, because the client's data segment carries the ACK. For server-speaks-first protocols (SMTP is the RFC's example) the client believes it is connected and waits for a greeting that never comes [@rfc4987]. `connect(2)` notes the related client-side symptom that timeouts may be very long when the server has syncookies enabled [@linux-connect2].
+There is a second cost. If the client's final ACK is lost, the cookie server has no stored entry to retransmit a SYN-ACK from (inference). Where the client speaks first, its data segment carries the ACK again (inference). Where the server speaks first, the passive side's application is never notified of the connection and never sends data, even though the initiator thinks it is established; the RFC's example is SMTP, where the server sends a "service ready" message [@rfc4987]. `connect(2)` notes the related client-side symptom that timeouts may be very long when the server has syncookies enabled [@linux-connect2].
 
 Linux settings: `tcp_syncookies=1` (the default) sends cookies only when a listener's SYN queue overflows; `2` sends them unconditionally, intended for testing; `0` disables them [@linux-tcp7] [@linux-ip-sysctl]. When the mechanism triggers, the kernel logs a one-time "Possible SYN flooding on port ... Sending cookies" message per listener and counts `TCPReqQFullDoCookies` (or `TCPReqQFullDrop` when cookies are off) [@linux-tcp-input]; `TcpExtSyncookiesSent` counts cookies issued [@linux-snmp-counter].
 
@@ -286,13 +397,13 @@ Before reaching for any of this, reuse connections. A pool that keeps connection
 
 `close()` on a socket with no unread received data sends a FIN after any queued outgoing data and returns immediately; the kernel finishes the exchange in the background [@linux-tcp-c] [@linux-socket7]. The socket is now an orphan: no file descriptor refers to it, but the kernel must still retransmit unacknowledged data and the FIN, and wait for the peer's FIN.
 
-If the peer ACKs the FIN and then never closes its side, the orphan would sit in FIN-WAIT-2 forever. Linux breaks that deadlock with `tcp_fin_timeout` (default 60 s), after which the orphan is discarded; `TCP_LINGER2` overrides it per socket [@linux-ip-sysctl] [@linux-tcp7]. The man page notes this is strictly a violation of the specification, accepted to prevent denial of service [@linux-tcp7]. The timeout applies only to orphans: a socket the application still holds may stay in FIN-WAIT-2 indefinitely, which is the legitimate half-closed state [@linux-ip-sysctl].
+If the peer ACKs the FIN and then never closes its side, the orphan would sit in FIN-WAIT-2 forever. Linux breaks that deadlock with `tcp_fin_timeout` (default 60 s), after which the orphan is discarded; `TCP_LINGER2` overrides it per socket [@linux-ip-sysctl] [@linux-tcp7]. The man page notes this is strictly a violation of the TCP specification, but required to prevent denial-of-service attacks [@linux-tcp7]. The timeout applies only to orphans: a socket the application still holds may stay in FIN-WAIT-2 indefinitely, which is the legitimate half-closed state [@linux-ip-sysctl].
 
 `close()` is a full close of both directions as far as the application is concerned. RFC 9293 calls this a "half-duplex" close and says that if data is still pending, or arrives after the close, the implementation should send a RST to show that data was lost [@rfc9293]. Linux does exactly that, which leads to the abortive cases below.
 
 ### Half-close: shutdown(SHUT_WR)
 
-`shutdown(fd, SHUT_WR)` disallows further transmissions while leaving reception open [@linux-shutdown2]. The peer sees end-of-stream, but the local application keeps reading, so everything the peer sends afterwards is still delivered. This is TCP's "I am done sending, give me the rest" signal, and the standard requires that a host be permitted to keep sending on a half-closed connection [@rfc9293].
+`shutdown(fd, SHUT_WR)` disallows further transmissions while leaving reception open [@linux-shutdown2]. The peer sees end-of-stream, but the local application keeps reading, so everything the peer sends afterwards is still delivered. This is TCP's "I am done sending, give me the rest" signal, and the standard says a host is permitted to keep sending in the open direction on a half-closed connection [@rfc9293].
 
 Node's `socket.end()` is the equivalent: the documentation describes it as half-closing the socket by sending a FIN, after which the other side may still send data [@node-net]. What happens when the *peer* half-closes is governed by `allowHalfOpen`. With the default `false`, Node responds to the peer's FIN by ending its own side once pending writes flush; with `true`, the socket stays writable until you call `end()` yourself [@node-net]. (Node's option name says half-open; the TCP term for this state is half-closed.)
 
@@ -307,7 +418,7 @@ Linux sends a RST instead of a FIN in two close-time situations [@linux-tcp-c] [
 | `close()` while received data is still unread | `TcpExtTCPAbortOnClose` | Checked first; applies regardless of linger settings |
 | `close()` with `SO_LINGER` enabled and a zero timeout | `TcpExtTCPAbortOnData` | The deliberate abortive close |
 
-The first is the accidental one and a common source of `ECONNRESET` at the other end. A server that writes a response and closes without consuming the rest of the request (an early 4xx to a large upload, say) leaves unread bytes in its receive buffer; the close becomes a RST, and on receiving a RST a TCP flushes its segment queues [@rfc9293], so the client can lose response bytes it had not yet read. The fix is at the application layer: drain or half-close before closing.
+The first is the accidental one and a common source of `ECONNRESET` at the other end. A server that writes a response and closes without consuming the rest of the request (an early 4xx to a large upload, say) leaves unread bytes in its receive buffer; the close becomes a RST, and RFC 9293 says a TCP that receives a RST should flush its segment queues [@rfc9293], so the client can lose response bytes it had not yet read. The fix is at the application layer: drain or half-close before closing.
 
 The second is requested with `SO_LINGER`. Its `struct linger` has an on/off flag and a timeout in seconds [@linux-socket7]:
 

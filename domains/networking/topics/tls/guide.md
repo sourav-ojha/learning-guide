@@ -74,6 +74,13 @@ references:
     accessed: 2026-11-30
     section: "4.2.1.9 Basic Constraints; 6.1 Basic Path Validation; 6.1.3"
     kind: spec
+    anchors:
+      - quote: "the subject of certificate x is the issuer of certificate x+1"
+        supports: "Path validation: each certificate subject is the next issuer"
+      - quote: "the certificate was valid at the time in question"
+        supports: "Every certificate must be valid at validation time"
+      - quote: "the CA boolean indicates whether the certified public key may be used to verify certificate signatures"
+        supports: "basicConstraints cA flag gates signing certificates"
   - id: rfc9525
     title: "RFC 9525: Service Identity in TLS"
     url: https://www.rfc-editor.org/rfc/rfc9525

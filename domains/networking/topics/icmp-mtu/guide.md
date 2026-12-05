@@ -71,7 +71,7 @@ The classic production symptom: a service works for health checks and small resp
 
 ## The 80/20
 
-- ICMP is the control channel of IP. Ping uses echo; traceroute exploits TTL expiry [@rfc792].
+- ICMP is the control channel of IP. RFC 792 defines the echo exchange and the Time Exceeded message [@rfc792]; ping and traceroute build on these (inference: the RFC names neither tool).
 - Each link has an MTU; the path MTU is the minimum. Senders find it by setting DF and listening for ICMP "too big" errors [@rfc1191].
 - Filtering those ICMP errors creates a black hole: handshake and small packets pass, large ones vanish, the connection hangs [@rfc8201].
 - Tunnels cost header bytes. Lower the MTU or clamp the MSS at the tunnel.

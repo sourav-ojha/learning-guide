@@ -23,6 +23,11 @@ references:
     accessed: 2026-12-02
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
+    anchors:
+      - quote: "the change from Class A/B/C network numbers to classless prefixes is to make explicit which bits in a 32-bit IPv4 address are interpreted as the network number"
+        supports: "CIDR makes the network/host bit split explicit, replacing class A/B/C"
+      - quote: "Forwarding in the Internet is done on a longest-match basis"
+        supports: "longest prefix wins in forwarding"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -44,6 +49,13 @@ references:
     accessed: 2026-12-02
     section: "3 Private Address Space; 4 Advantages and Disadvantages"
     kind: spec
+    anchors:
+      - quote: "172.16.0.0 - 172.31.255.255 (172.16/12 prefix)"
+        supports: "172.16.0.0/12 is 172.16 through 172.31"
+      - quote: "it is strongly recommended that an organization using private IP addresses choose randomly from the reserved pool"
+        supports: "RFC 1918 strongly recommends random choice"
+      - quote: "routing information about private networks shall not be propagated on inter-enterprise links"
+        supports: "private space is not globally routed"
   - id: rfc3021
     title: "RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links"
     url: https://www.rfc-editor.org/rfc/rfc3021
@@ -62,6 +74,11 @@ references:
     accessed: 2026-11-30
     section: "4 Use of Shared CGN Space"
     kind: spec
+    anchors:
+      - quote: "The Shared Address Space address range is 100.64.0.0/10"
+        supports: "shared space is 100.64.0.0/10"
+      - quote: "Shared Address Space is distinct from RFC 1918 private address space because it is intended for use on Service Provider networks"
+        supports: "not RFC 1918; for service provider use"
   - id: rfc3927
     title: "RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses"
     url: https://www.rfc-editor.org/rfc/rfc3927
@@ -71,6 +88,11 @@ references:
     accessed: 2026-11-30
     section: "2.1 Link-Local Address Selection; 2.7 Link-Local Packets Are Not Forwarded"
     kind: spec
+    anchors:
+      - quote: "MUST NOT be sent to any router for forwarding, and any network device receiving such a packet MUST NOT forward it"
+        supports: "link-local packets are never forwarded"
+      - quote: "an IPv4 address within the 169.254/16 prefix that is valid for communication with other devices connected to the same physical"
+        supports: "169.254/16 is self-configured link-local space"
   - id: iana-ipv4-special
     title: "IANA IPv4 Special-Purpose Address Registry"
     url: https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
@@ -84,6 +106,11 @@ references:
     accessed: 2026-11-30
     section: "Subnet sizing for IPv4"
     kind: official-docs
+    anchors:
+      - quote: "The allowed IPv4 CIDR block size for a subnet is between a /28 netmask and /16 netmask"
+        supports: "AWS subnet size /16 to /28"
+      - quote: "The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use"
+        supports: "AWS reserves 5 addresses per subnet: first four and last"
   - id: aws-vpc-cidr
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
@@ -108,6 +135,13 @@ references:
     accessed: 2026-11-30
     section: "Subnet allocation"
     kind: official-docs
+    anchors:
+      - quote: "Docker's built-in default is equivalent to: { \"default-address-pools\" : [ { \"base\" : \"172.17.0.0/16\""
+        supports: "Docker default address pools start at 172.17.0.0/16"
+      - quote: "{ \"base\" : \"192.168.0.0/16\" , \"size\" : 20 }"
+        supports: "Docker default pools include 192.168.0.0/16"
+      - quote: "These pools can be configured in /etc/docker/daemon.json"
+        supports: "default pools are configurable via default-address-pools"
 ---
 
 ## Core ideas
@@ -155,7 +189,7 @@ references:
 - Assume every network will eventually be connected to another. Do not reuse ranges across environments, and avoid `10.0.0.0/16`, `172.17.0.0/16` (some AWS services use it [@aws-vpc-cidr]) and `192.168.0.0/16`.
 - Size subnets with headroom; on AWS a block cannot be resized [@aws-vpc-cidr].
 - On Docker hosts, check for bridge subnets that shadow real internal ranges; change `default-address-pools` if they do [@docker-networking].
-- A `169.254.x.x` interface address means configuration failed [@rfc3927].
+- A `169.254.x.x` interface address is self-assigned link-local [@rfc3927]; it usually means no other address configuration was available (inference).
 
 ## Terminology
 

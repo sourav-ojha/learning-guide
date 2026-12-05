@@ -14,6 +14,17 @@ references:
     accessed: 2026-11-30
     section: "1.1.3 Internet Protocol Suite; 1.3.3 Terminology; 2.3.2 ARP; 3.2.1.7 Time-to-Live; 3.3.1 Routing Outbound Datagrams"
     kind: spec
+    anchors:
+      - quote: "IP datagrams may arrive at the destination host damaged, duplicated, out of order, or not at all"
+        supports: "IP is best effort: datagrams may be damaged, duplicated, reordered or lost"
+      - quote: "some ARP-cache invalidation mechanism is now required for hosts"
+        supports: "hosts must have some mechanism to invalidate stale ARP entries"
+      - quote: "and terminate Internet routing loops"
+        supports: "ending routing loops is a job of TTL"
+      - quote: "If the destination is on a connected network, the datagram is sent directly to the destination host; otherwise, it has to be routed to a gateway on a connected network"
+        supports: "same network sent directly, otherwise to a gateway"
+      - quote: "The Internet suite does not further subdivide the application layer"
+        supports: "L5 and L6 are missing: the Internet suite does not subdivide the application layer"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -22,6 +33,11 @@ references:
     accessed: 2026-11-30
     section: "3.1 Internet Header Format"
     kind: spec
+    anchors:
+      - quote: "Note that the minimum value for a correct header is 5"
+        supports: "IPv4 header is at least five 32-bit words (IHL minimum 5)"
+      - quote: "The internet header checksum is recomputed if the internet header is changed. For example, a reduction of the time to live"
+        supports: "IP header checksum is recomputed when TTL is reduced"
   - id: rfc826
     title: "RFC 826: An Ethernet Address Resolution Protocol"
     url: https://www.rfc-editor.org/rfc/rfc826
@@ -68,6 +84,13 @@ references:
     accessed: 2026-11-30
     section: "2.2 Overview of NAPT; 3.2 Address lookup and translation; 4.1 IP, TCP, UDP and ICMP Header Manipulations"
     kind: spec
+    anchors:
+      - quote: "modifications must include update of checksum in the TCP/UDP headers"
+        supports: "NAT must fix the TCP/UDP checksum"
+      - quote: "TCP/UDP checksum also covers a pseudo header which contains the source and destination IP addresses"
+        supports: "TCP checksum covers IP addresses via pseudo-header, so NAT must fix it"
+      - quote: "source IP address for outbound packets and destination IP address for inbound packets"
+        supports: "NAT rewrites source address outbound and destination address inbound"
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
     url: https://www.rfc-editor.org/rfc/rfc9293
@@ -262,7 +285,7 @@ IP is best effort: datagrams may be damaged, duplicated, reordered or lost; TCP 
 
 Each layer prepends its header and treats what is above as opaque payload: TLS records carrying HTTP inside a TCP segment inside an IP datagram inside a link-layer frame [@rfc1122].
 
-Sizes: the IPv4 header is five 32-bit words without options [@rfc791], the fixed TCP header likewise [@rfc9293]; Linux defines the Ethernet header as 14 bytes (two 6-byte addresses plus a 2-byte type) and the payload limit as 1500 [@linux-if-ether], matching RFC 894's 1500-byte maximum datagram [@rfc894]. That leaves 1500 - 20 - 20 = 1460 bytes of data per full packet without options; paths that cannot carry 1500 are in [ICMP, MTU and fragmentation](topic:icmp-mtu).
+Sizes: the IPv4 header is at least five 32-bit words [@rfc791], the TCP header a whole number of them [@rfc9293] (20 bytes: inference); Linux defines the Ethernet header as 14 bytes (two 6-byte addresses plus a 2-byte type) and the payload limit as 1500 [@linux-if-ether], matching RFC 894's 1500-byte maximum datagram [@rfc894]. That leaves 1500 - 20 - 20 = 1460 bytes of data per full packet without options; paths that cannot carry 1500 are in [ICMP, MTU and fragmentation](topic:icmp-mtu).
 
 The receiver reverses this; each header says who gets the payload next: EtherType `0x0800` means "hand this to IP" [@rfc894], the IP Protocol field names the transport [@rfc791], the TCP destination port selects the listening application [@rfc9293], and the HTTP `Host` field (or `:authority`) selects the site on a server that hosts many [@rfc9110].
 

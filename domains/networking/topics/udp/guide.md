@@ -80,6 +80,15 @@ references:
     accessed: 2026-11-30
     section: "3.2 Policy-Based Routing; 3.4 Stateless Firewalls; 3.5 Equal-Cost Multipath, Link Aggregate Groups, and Stateless Load Balancers; 3.7 Security Vulnerabilities; 6.1 For Application and Protocol Developers"
     kind: spec
+    anchors:
+      - quote: "because port information is only available in the first fragment and not available in the subsequent fragments"
+        supports: "Only the first fragment carries ports; stateless firewalls must accept or block all later fragments"
+      - quote: "fragmented packets belonging to the same flow can be divided between that link and another"
+        supports: "ECMP hashing can split fragments of one flow across links"
+      - quote: "it can be exploited by resource exhaustion attacks"
+        supports: "Reassembly state is an attack surface"
+      - quote: "Developers SHOULD NOT develop new protocols or applications that rely on IP fragmentation"
+        supports: "New protocols should not rely on IP fragmentation"
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
     url: https://www.rfc-editor.org/rfc/rfc4787
@@ -150,6 +159,13 @@ references:
     accessed: 2026-11-30
     section: "OPTIONS (-n, -v); OUTPUT FORMAT (UDP Packets, IP Fragmentation)"
     kind: official-docs
+    anchors:
+      - quote: "don't convert addresses (i.e., host addresses, port numbers, etc.) to names"
+        supports: "-n disables address and port name lookups"
+      - quote: "fragmentation information will be printed only with the -v flag"
+        supports: "Fragment details print only with -v"
+      - quote: "fragments after the first contain no higher level protocol header"
+        supports: "Later fragments have no transport header"
   - id: pcap-filter7
     title: "pcap-filter(7) man page"
     url: https://www.tcpdump.org/manpages/pcap-filter.7.html
@@ -269,7 +285,7 @@ A UDP socket receives on a local address and port. If the application sends with
 
 `connect()` on a UDP socket sends nothing. It is a local operation that records a default destination, so that `send()` needs no address, and filters incoming traffic to that peer [@rfc8085] [@linux-udp7]. Node's `socket.connect()` does the same: every later `send()` goes to that peer, and messages from anyone else are not delivered [@node-dgram].
 
-A server with several addresses must reply from the address the request was sent to [@rfc1122]. A client, a NAT and a firewall all match the reply against the request's addresses and ports; a reply from a different source address is a new, unsolicited flow to them.
+A server with several addresses should reply from the address the request was sent to [@rfc1122]. A client, a NAT and a firewall all match the reply against the request's addresses and ports; a reply from a different source address is a new, unsolicited flow to them.
 
 ### The only feedback: ICMP
 

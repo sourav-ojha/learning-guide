@@ -34,6 +34,11 @@ references:
   - id: natgw
     title: "NAT gateways (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
+    anchors:
+      - quote: "Connections must always be initiated from within the VPC containing the NAT gateway"
+        supports: "NAT gateway is outbound-only; connections start inside the VPC"
+      - quote: "the internet gateway then maps the private IPv4 address of the public NAT gateway to the Elastic IP address associated with the NAT gateway"
+        supports: "source address rewritten twice: NAT private IP, then IGW maps to Elastic IP"
     org: AWS
     accessed: 2026-12-03
     kind: official-docs

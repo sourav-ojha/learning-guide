@@ -28,6 +28,17 @@ references:
   - id: cloudflare-view
     title: "Understanding how Facebook disappeared from the Internet"
     url: https://blog.cloudflare.com/october-2021-facebook-outage/
+    anchors:
+      - quote: "DNS resolvers worldwide handling 30x more queries than usual"
+        supports: "about 30 times normal DNS query volume at resolvers worldwide"
+      - quote: "The vast majority of our DNS requests kept resolving in under 10ms"
+        supports: "most 1.1.1.1 queries answered in under 10 ms"
+      - quote: "probably due to expired TTLs having to resort to the Facebook nameservers and timeout"
+        supports: "tail latency probably due to expired TTLs"
+      - quote: "1.1.1.1, 8.8.8.8, and other major public DNS resolvers started issuing (and caching) SERVFAIL responses"
+        supports: "public resolvers returned and cached SERVFAIL"
+      - quote: "at around 15:40 UTC we saw a peak of routing changes from Facebook"
+        supports: "spike of BGP updates around 15:40"
     org: Cloudflare
     author: Celso Martinho, Tom Strickx
     published: 2021-10-04
@@ -81,9 +92,9 @@ This is [BGP](topic:bgp) doing what it was told. Once the announcements were gon
 
 ### What resolvers and clients did
 
-With no route to any authoritative server for the zones, recursive resolvers could not complete lookups. Cloudflare reports that 1.1.1.1, 8.8.8.8 and other large public resolvers began returning, and caching, `SERVFAIL`; its post shows this for `facebook.com` and `whatsapp.com` [@cloudflare-view]. This is the SERVFAIL case described in the [DNS guide](topic:dns): the name is not known to be absent, the resolver simply cannot get an answer. Records already in resolver caches would have gone on being served until their TTLs ran out; Cloudflare attributes slower tail latencies on its resolver to expired TTLs forcing queries to name servers that then timed out [@cloudflare-view].
+With no route to any authoritative server for the zones, recursive resolvers could not complete lookups. Cloudflare reports that 1.1.1.1, 8.8.8.8 and other large public resolvers began returning, and caching, `SERVFAIL`; its post shows this for `facebook.com` and `whatsapp.com` [@cloudflare-view]. This is the SERVFAIL case described in the [DNS guide](topic:dns): the name is not known to be absent, the resolver simply cannot get an answer. Records already in resolver caches would have gone on being served until their TTLs ran out; Cloudflare says slower tail latencies on its resolver were probably due to expired TTLs forcing queries to name servers that then timed out [@cloudflare-view].
 
-Clients did not accept the failure. Cloudflare describes two sources of retries: applications that retry aggressively on error, and people reloading pages and reopening apps. Its resolver was handling about 30 times more queries than usual [@cloudflare-view]. Most queries were still answered in under 10 ms, with the tail percentiles degraded [@cloudflare-view]. Cloudflare also observed more DNS queries for other social and messaging platforms as people moved elsewhere [@cloudflare-view].
+Clients did not accept the failure. Cloudflare describes two sources of retries: applications that retry aggressively on error, and people reloading pages and reopening apps. DNS resolvers worldwide were handling about 30 times more queries than usual [@cloudflare-view]. Most queries were still answered in under 10 ms, with the tail percentiles degraded [@cloudflare-view]. Cloudflare also observed more DNS queries for other social and messaging platforms as people moved elsewhere [@cloudflare-view].
 
 ### Why it also broke the tools needed to fix it
 

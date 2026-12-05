@@ -14,6 +14,21 @@ references:
     accessed: 2026-12-02
     section: "2.2 Text Representation of Addresses; 2.4 Address Type Identification; 2.5.1 Interface Identifiers; 2.5.6 Link-Local IPv6 Unicast Addresses; 2.7.1 Pre-Defined Multicast Addresses"
     kind: spec
+    anchors:
+      - quote: "The \"::\" can only appear once in an address"
+        supports: "'::' once"
+      - quote: "Interface IDs are required to be 64 bits long"
+        supports: "64-bit interface IDs except prefix 000"
+      - quote: "There are no broadcast addresses in IPv6, their function being superseded by multicast addresses"
+        supports: "no IPv6 broadcast"
+      - quote: "Anycast addresses are taken from the unicast address spaces"
+        supports: "anycast from unicast space"
+      - quote: "Multicast 11111111 FF00::/8"
+        supports: "multicast ff00::/8"
+      - quote: "Link-Local unicast 1111111010 FE80::/10"
+        supports: "link-local fe80::/10"
+      - quote: "appending those bits to the prefix FF02:0:0:0:0:1:FF00::/104"
+        supports: "solicited-node derivation from low 24 bits"
   - id: rfc4861
     title: "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)"
     url: https://www.rfc-editor.org/rfc/rfc4861

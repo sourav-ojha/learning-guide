@@ -14,6 +14,23 @@ references:
     accessed: 2026-12-02
     section: "Echo or Echo Reply; Time Exceeded; Destination Unreachable"
     kind: spec
+    anchors:
+      - quote: "The ICMP messages typically report errors in the processing of datagrams"
+        supports: "ICMP reports errors about datagram processing"
+      - quote: "Type 8 for echo message; 0 for echo reply message"
+        supports: "Echo type 8, Echo Reply type 0"
+      - quote: "The identifier and sequence number may be used by the echo sender to aid in matching the replies with the echo requests"
+        supports: "identifier and sequence number may be used to match replies"
+      - quote: "Type 11 Code 0 = time to live exceeded in transit"
+        supports: "Time Exceeded type 11, code 0"
+      - quote: "The gateway may also notify the source host via the time exceeded message"
+        supports: "gateway at TTL zero may send Time Exceeded"
+      - quote: "4 = fragmentation needed and DF set"
+        supports: "Destination Unreachable type 3 code 4"
+      - quote: "The internet header plus the first 64 bits of the original datagram's data"
+        supports: "ICMP errors carry original header plus first 64 bits of data"
+      - quote: "no ICMP messages are sent about ICMP messages"
+        supports: "no ICMP error about an ICMP message"
   - id: rfc1191
     title: "RFC 1191: Path MTU Discovery"
     url: https://www.rfc-editor.org/rfc/rfc1191
@@ -52,7 +69,7 @@ references:
 
 ## Core ideas
 
-- ICMP carries errors and diagnostics about IP delivery; ping uses echo, traceroute uses TTL-expired errors [@rfc792].
+- ICMP typically reports errors in processing datagrams and includes an echo exchange [@rfc792]; ping (echo) and traceroute (TTL-expired errors) build on these (inference: RFC 792 names neither tool).
 - MTU is the largest IP packet a link carries; the path MTU is the smallest along the path. MSS is the TCP payload ceiling derived from it [@rfc1191][@rfc6691].
 - Senders discover path MTU from ICMP "too big" errors, so filtering ICMP breaks it [@rfc1191][@rfc8201].
 - Tunnels and VPNs shrink the usable MTU by their header overhead (derivation).
@@ -60,8 +77,8 @@ references:
 
 ## Key mechanisms
 
-- Echo (type 8) and Echo Reply (type 0) match by identifier and sequence number [@rfc792].
-- Time Exceeded (type 11, code 0) is sent when TTL hits zero; this is how traceroute learns hops [@rfc792].
+- Echo (type 8) and Echo Reply (type 0) may be matched by identifier and sequence number [@rfc792].
+- A gateway that finds TTL zero must discard the datagram and may notify the source with Time Exceeded (type 11, code 0) [@rfc792]; traceroute learns hops from these (inference).
 - IPv4 PMTUD: sender sets DF; a router that cannot forward replies with Destination Unreachable code 4 carrying the next-hop MTU; sender lowers its estimate and never raises it from that message [@rfc1191].
 - IPv6: routers do not fragment in transit; ICMPv6 Packet Too Big informs the sender, which fragments at the source or lowers its size [@rfc8201].
 - PLPMTUD probes with larger packets and does not depend on ICMP delivery [@rfc4821].

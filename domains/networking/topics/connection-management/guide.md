@@ -13,6 +13,15 @@ references:
     accessed: 2026-12-02
     section: "9.3 Persistence; 9.3.1 Retrying Requests; 9.5 Failures and Timeouts"
     kind: spec
+    anchors:
+      - quote: "HTTP/1.1 defaults to the use of \"persistent connections\""
+        supports: "HTTP/1.1 connections persist by default"
+      - quote: "Connections can be closed at any time, with or without intention. Implementations ought to anticipate the need to recover from asynchronous close events"
+        supports: "either side may close at any time; implementations ought to anticipate asynchronous closes"
+      - quote: "a client might have started to send a new request at the same time that the server has decided to close the \"idle\" connection"
+        supports: "idle-close race: request in flight while server closes"
+      - quote: "The conditions under which a client can automatically retry a sequence of outstanding requests are defined in Section 9.2.2"
+        supports: "automatic retry is allowed only under conditions defined in HTTP semantics"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -178,7 +187,7 @@ const agent = new http.Agent({
 - **Long vs short idle timeout:** long saves handshakes but holds server and NAT state; short frees resources but forces reconnects.
 - **TCP keepalive vs application ping:** keepalive is cheap and invisible to HTTP proxies; an ALB does not count HTTP/2 PING as activity [@aws-alb-attributes], so only data resets it.
 - **Big vs small pool:** big hides slowness until the downstream saturates; small queues in the client where it is visible [@hikari-sizing].
-- **Retry on stale reuse:** fixes the idle race but can duplicate a non-idempotent request; HTTP allows automatic retry only in defined cases [@rfc9112].
+- **Retry on stale reuse:** fixes the idle race but can duplicate a non-idempotent request; RFC 9112 defers the conditions under which a client can automatically retry to HTTP semantics [@rfc9112].
 
 ## Troubleshooting
 

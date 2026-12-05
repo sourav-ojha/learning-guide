@@ -34,6 +34,11 @@ references:
     accessed: 2026-12-02
     section: "3.3 Subnet Mask; 3.5 Router Option; 3.8 Domain Name Server Option; 9 DHCP Extensions"
     kind: spec
+    anchors:
+      - quote: "The code for this option is 53, and its length is 1"
+        supports: "DHCP message type is option 53"
+      - quote: "The code for the domain name server option is 6"
+        supports: "DNS servers are option 6, a DHCP option"
   - id: aws-dhcp-options
     title: "Amazon VPC User Guide: DHCP option sets in Amazon VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_DHCP_Options.html

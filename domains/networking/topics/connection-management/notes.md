@@ -13,6 +13,15 @@ references:
     accessed: 2026-12-02
     section: "9.3 Persistence; 9.3.1 Retrying Requests; 9.5 Failures and Timeouts"
     kind: spec
+    anchors:
+      - quote: "HTTP/1.1 defaults to the use of \"persistent connections\""
+        supports: "HTTP/1.1 connections persist by default"
+      - quote: "Connections can be closed at any time, with or without intention. Implementations ought to anticipate the need to recover from asynchronous close events"
+        supports: "either side may close at any time; implementations ought to be ready to recover"
+      - quote: "a client might have started to send a new request at the same time that the server has decided to close the \"idle\" connection"
+        supports: "idle race: request sent as server closes idle connection"
+      - quote: "A client, server, or proxy MAY close the transport connection at any time"
+        supports: "any hop may close an idle connection"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -92,7 +101,7 @@ references:
 ## Key mechanisms
 
 - **Persistence.** After a response the connection stays open unless either side sends `Connection: close`. Either side may close at any time, and implementations ought to be ready to recover [@rfc9112].
-- **Idle race.** A client sends a request just as the server closes an idle connection; the request is lost without a response [@rfc9112].
+- **Idle race.** A client sends a request just as the server closes an idle connection; the client sees a request in progress while the server sees an idle connection being closed [@rfc9112].
 - **TCP keepalive.** Probe sent after an idle interval; a dead peer answers with RST, no answer means unreachable. Probe loss alone must not be read as a dead connection [@rfc1122].
 - **Pool.** Idle sockets kept per origin, handed out LIFO or FIFO, capped per origin and in total [@node-http-agent].
 - **Middlebox state.** Load balancers and NAT keep a table entry per flow and drop it after idle time [@aws-alb-attributes] [@aws-nat-troubleshoot].

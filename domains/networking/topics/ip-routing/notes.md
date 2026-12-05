@@ -15,6 +15,11 @@ references:
     accessed: 2026-12-01
     section: "2.2.5.2 Routing; 5.2.1 Forwarding Algorithm; 5.2.2 IP Header Validation; 5.2.4 Determining the Next Hop Address; 5.2.7.1 Destination Unreachable"
     kind: spec
+    anchors:
+      - quote: "Routers must use the most specific matching route (the longest matching network prefix) when forwarding traffic"
+        supports: "longest-prefix match"
+      - quote: "then the router MUST generate a Destination Unreachable, Code 0 (Network Unreachable) ICMP message"
+        supports: "no route at all (including default) means ICMP Destination Unreachable"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -41,6 +46,17 @@ references:
     accessed: 2026-12-01
     section: "rp_filter; ip_forward"
     kind: official-docs
+    anchors:
+      - quote: "Forward Packets between interfaces."
+        supports: "ip_forward controls forwarding between interfaces"
+      - quote: "Possible values: 0 (disabled) 1 (enabled) Default: 0 (disabled)"
+        supports: "ip_forward default is 0"
+      - quote: "1 - Strict mode as defined in RFC3704 Strict Reverse Path"
+        supports: "rp_filter 1 is strict mode"
+      - quote: "If using asymmetric routing or other complicated routing, then loose mode is recommended"
+        supports: "kernel docs recommend loose mode for asymmetric routing"
+      - quote: "Default value is 0. Note that some distributions enable it in startup scripts."
+        supports: "rp_filter kernel default 0, some distributions enable it"
   - id: traceroute-man
     title: "traceroute(8) (Linux man-pages)"
     url: https://man7.org/linux/man-pages/man8/traceroute.8.html
@@ -98,7 +114,7 @@ references:
 
 - **Lookup.** Candidates are all routes whose prefix contains the destination; take the longest prefix [@rfc1812]. `0.0.0.0/0` matches everything and is the default route. Ties between equal prefixes are broken by implementation-specific preference or metric, not by the protocol.
 - **Next hop.** A route yields either "deliver directly on this interface" or "send to this gateway address".
-- **No route.** The router drops the packet and sends ICMP Destination Unreachable [@rfc1812]. Linux route types differ: `unreachable` answers with ICMP host-unreachable, `blackhole` drops silently, `prohibit` sends administratively-prohibited [@iproute2-route].
+- **No route.** The router drops the packet; RFC 1812 says it MUST generate ICMP Destination Unreachable when it has no route at all, default included [@rfc1812]. Linux route types differ: `unreachable` answers with ICMP host-unreachable, `blackhole` drops silently, `prohibit` sends administratively-prohibited [@iproute2-route].
 - **TTL.** Every module that processes a datagram decreases TTL by at least one [@rfc791]. The router that reaches zero returns ICMP time-exceeded, revealing its address [@traceroute-man].
 - **Linux as a router.** Forwarding between interfaces is off by default (`net.ipv4.ip_forward=0`) [@kernel-ip-sysctl].
 - **Reverse-path filter.** `rp_filter` strict mode drops a packet if its source is not best reachable via the arrival interface; loose mode only requires that the source be reachable at all [@kernel-ip-sysctl].
@@ -135,7 +151,7 @@ dst 10.0.5.9   routes: 10.0.0.0/16 -> pcx      <- /16 matches
 - To predict behaviour, list all routes containing the destination and pick the longest. A /32 or a more specific route is the way to steer one host.
 - `ip route get <dst>` asks the kernel what it would do without sending a packet [@iproute2-route]. Use it before capturing.
 - Asymmetric paths break anything stateful in the middle. In AWS, a transit gateway keeps traffic in the originating Availability Zone, so a stateful appliance in another zone can see only half of a flow; appliance mode pins the flow [@aws-tgw].
-- Strict `rp_filter` drops legitimate asymmetric traffic on multi-homed Linux hosts; the kernel documentation suggests loose mode there [@kernel-ip-sysctl].
+- Strict `rp_filter` drops legitimate asymmetric traffic on multi-homed Linux hosts; the kernel documentation recommends loose mode there [@kernel-ip-sysctl].
 - In cloud route tables, a route to a middlebox appliance needs source/destination checking disabled on it [@aws-route-options].
 
 ## Terminology

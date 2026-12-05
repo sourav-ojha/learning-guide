@@ -27,6 +27,13 @@ references:
     accessed: 2026-11-30
     section: "4.1.1 Introduction; 4.1.3.1 Ports; 4.1.3.4 UDP Checksums; 4.1.3.5 UDP Multihoming"
     kind: spec
+    anchors:
+      - quote: "the only services it provides over IP are checksumming of data and multiplexing by port number"
+        supports: "UDP adds only ports and a checksum; retransmission etc. is the application job"
+      - quote: "UDP SHOULD send an ICMP Port Unreachable message"
+        supports: "No listener: host should send ICMP Port Unreachable"
+      - quote: "should use a source address for the response that is the same as the specific destination address of the request"
+        supports: "Replies should use the request destination address as source (should, not must)"
   - id: rfc8085
     title: "RFC 8085: UDP Usage Guidelines"
     url: https://www.rfc-editor.org/rfc/rfc8085
@@ -49,6 +56,11 @@ references:
     accessed: 2026-11-30
     section: "3.1 Internet Header Format; 3.2 Discussion (Fragmentation and Reassembly)"
     kind: spec
+    anchors:
+      - quote: "the fragment offset field tells the receiver the position of a fragment in the original datagram"
+        supports: "IP fragmentation and reassembly use the fragment offset"
+      - quote: "note that the minimum value for a correct header is 5"
+        supports: "Minimum IPv4 header is 5 words (20 bytes), used in the 1,472-byte payload arithmetic"
   - id: rfc8200
     title: "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification"
     url: https://www.rfc-editor.org/rfc/rfc8200
@@ -70,6 +82,15 @@ references:
     accessed: 2026-11-30
     section: "3.4 Stateless Firewalls; 3.5 Equal-Cost Multipath, Link Aggregate Groups, and Stateless Load Balancers"
     kind: spec
+    anchors:
+      - quote: "because port information is only available in the first fragment and not available in the subsequent fragments"
+        supports: "Only the first fragment carries ports; stateless firewalls must accept or block all later fragments"
+      - quote: "fragmented packets belonging to the same flow can be divided between that link and another"
+        supports: "ECMP hashing can split fragments of one flow across links"
+      - quote: "it can be exploited by resource exhaustion attacks"
+        supports: "Reassembly state is an attack surface"
+      - quote: "Developers SHOULD NOT develop new protocols or applications that rely on IP fragmentation"
+        supports: "New protocols should not rely on IP fragmentation"
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
     url: https://www.rfc-editor.org/rfc/rfc4787
@@ -135,6 +156,11 @@ references:
     accessed: 2026-11-30
     section: "socket.connect(); socket.send(); Note about UDP datagram size"
     kind: official-docs
+    anchors:
+      - quote: "65,507 bytes = 65,535 - 8 bytes UDP header - 20 bytes IP header"
+        supports: "Largest IPv4 UDP payload is 65,507 bytes"
+      - quote: "the only way to know for sure that the datagram has been sent is by using a callback"
+        supports: "Send completion is reported only via the callback"
   - id: aws-nlb
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
@@ -163,7 +189,7 @@ references:
 - It carries messages, not a stream: one send is one datagram is one receive [@linux-udp7].
 - Delivery and duplicate protection are not guaranteed [@rfc768]. A successful send says nothing about arrival.
 - The only feedback is ICMP, and it is asynchronous, filtered and optional to rely on [@rfc8085].
-- A datagram should fit in one IP packet. Fragmented datagrams are dropped by many firewalls, NATs and load balancers [@rfc8900].
+- A datagram should fit in one IP packet. Fragments cause problems for stateless firewalls, NATs and ECMP load balancers, and some operators drop them [@rfc8900].
 - There is no connection, but NATs, firewalls and load balancers keep per-flow state and expire it on idle [@rfc8085].
 
 ## Key mechanisms
@@ -177,7 +203,7 @@ references:
 | Fragmentation | IP splits a datagram larger than the MTU; only the first fragment has ports; one lost fragment loses all [@rfc791] [@rfc8900] |
 | Receive buffer | Datagrams queue per socket; overflow is dropped and counted (`SO_RXQ_OVFL`, `d` in `ss -uam`) [@linux-socket7] [@ss8] |
 | Middlebox state | Created by the first datagram of a flow, refreshed by traffic, deleted after an idle timeout [@rfc8085] [@rfc4787] |
-| Reply address | A server must reply from the address the request was sent to [@rfc1122] |
+| Reply address | A request/response server should reply from the address the request was sent to [@rfc1122] |
 
 ## Facts worth remembering
 
@@ -199,7 +225,7 @@ references:
 ## Common misconceptions
 
 - **"UDP is faster than TCP."** It skips the handshake and never waits for a retransmission. It does not make packets travel faster, and a reliable protocol on top pays for reliability again.
-- **"No error means it was delivered."** Send errors are local; loss is silent [@node-dgram].
+- **"No error means it was delivered."** The send callback reports DNS and send errors, not arrival; loss is silent (inference) [@node-dgram].
 - **"`connect()` checks that the server is there."** It sends nothing [@rfc8085].
 - **"A 64 KB datagram is fine because the API accepts it."** It becomes dozens of fragments, any one of which can sink it [@rfc791] [@rfc8900].
 - **"UDP is stateless, so idle timeouts do not apply."** The endpoints are stateless; the NAT, security group and load balancer in between are not [@rfc8085].
