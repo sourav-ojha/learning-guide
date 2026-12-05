@@ -3,7 +3,7 @@ domain: networking
 topic: tcp
 type: guide
 title: TCP
-updated: 2026-12-03
+updated: 2026-12-05
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
@@ -212,6 +212,16 @@ references:
 TCP turns IP's lossy, unordered packets into a reliable, ordered byte stream. Every HTTP/1.1 and HTTP/2 request, database query and Redis command rides on it, and its state machine is what you are looking at when a `curl` hangs, a pool hands you a dead socket, or Node throws `ECONNRESET`.
 
 Most TCP-level production problems reduce to four questions: which packet did not arrive, which timer is running, who sent the RST, and whose buffer is full.
+
+## The 80/20
+
+- TCP numbers every byte, and a cumulative ACK of X means everything before X has arrived [@rfc9293]. Loss is repaired by retransmission, so most hangs come down to which packet did not arrive.
+- The retransmission timer is derived from measured round-trip time, and each expiry retransmits and doubles the RTO [@rfc6298]. Three duplicate ACKs trigger fast retransmit without waiting for it [@rfc5681].
+- Retransmission is bounded: Linux gives up on an established connection after `tcp_retries2` (default 15) backed-off retransmissions, about 924 seconds at minimum [@linux-ip-sysctl] [@linux-tcp7]. Both far exceed any sane request deadline, hence application timeouts.
+- A half-open connection is invisible until you send: a rebooted peer answers with RST, a vanished path answers with nothing [@rfc9293].
+- TIME-WAIT is held by whichever side closed first, and while it lasts the tuple is unavailable [@rfc9293].
+
+Defer: SACK details, the full state diagram, Nagle and delayed-ACK tuning, and [congestion control](topic:tcp-congestion-control).
 
 ## How it works
 

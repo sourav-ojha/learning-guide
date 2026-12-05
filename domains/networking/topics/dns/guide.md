@@ -3,7 +3,7 @@ domain: networking
 topic: dns
 type: guide
 title: DNS resolution
-updated: 2026-11-30
+updated: 2026-12-05
 references:
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"
@@ -175,6 +175,16 @@ references:
 Almost every outbound connection starts with a name lookup that has its own servers, caches, timeouts and failure codes outside your code. DNS explains symptoms that otherwise look unrelated: a change that "works for me" but not for a colleague (two caches, two answers), a five-second stall before the first request (a dead resolver being waited on), `ENOTFOUND` for a name that plainly exists (a cached negative answer, or a failure reported as one), and a whole product disappearing while its servers are healthy ([the 2021 Facebook outage](case:facebook-2021-bgp-dns-outage)).
 
 DNS is a distributed, hierarchical database queried mostly over [UDP](topic:udp). Each zone's operator publishes its own records and everyone else caches them for a time the operator chooses.
+
+## The 80/20
+
+- A stub resolver asks a recursive resolver, which walks root, TLD and authoritative servers by following referrals [@rfc9499] [@rfc1034].
+- "Propagation" is cache expiry: the TTL is the maximum time a record may be cached, and nothing pushes changes to resolvers [@rfc1034] [@rfc1035].
+- Non-existence is cached too, for the smaller of the SOA's TTL and its MINIMUM [@rfc2308]. Create a record before pointing clients at the name.
+- A name with a CNAME may have no other data, so a CNAME cannot sit at the zone apex [@rfc1034] [@rfc2181].
+- Stalls come from the stub: an unreachable first `nameserver` costs the `timeout` before the next is tried [@resolv-conf]. `dig` and `dns.lookup()` take different paths [@dig-man] [@node-dns].
+
+Defer: DNSSEC validation internals, zone transfer mechanics (AXFR/IXFR), and the details of DoH and DoT deployment.
 
 ## How it works
 

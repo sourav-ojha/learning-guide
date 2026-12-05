@@ -3,7 +3,7 @@ domain: networking
 topic: udp
 type: guide
 title: UDP
-updated: 2026-11-30
+updated: 2026-12-05
 references:
   - id: rfc768
     title: "RFC 768: User Datagram Protocol"
@@ -195,6 +195,17 @@ references:
 UDP is IP plus two things: port numbers and a checksum [@rfc1122]. There is no handshake, no acknowledgement, no retransmission, no ordering and no flow or congestion control; an application that needs any of those builds it itself [@rfc1122]. That makes UDP the base layer for protocols that want their own rules: [DNS](topic:dns) sends one question and one answer without paying for a connection, and [QUIC](topic:quic) carries its packets in UDP datagrams and implements reliability above them [@rfc9000].
 
 For a working engineer UDP mostly explains absences. A StatsD or syslog sender that never reports an error while every metric is being dropped. A DNS answer that works at 400 bytes and vanishes at 1,600. A VPN or game session that dies after 30 quiet seconds. HTTP/3 that works at home and is never used in the office. In each case nothing in UDP is broken; something that TCP would have done was never anyone's job.
+
+## The 80/20
+
+- UDP is IP plus port numbers and a checksum: no handshake, acknowledgement, retransmission, ordering or flow or congestion control, so the application builds what it needs [@rfc1122].
+- One send is one datagram and one receive returns one datagram; delivery and duplicate protection are not guaranteed [@rfc768] [@linux-udp7].
+- Silence means nothing: the only feedback is ICMP Port Unreachable, which RFC 8085 says not to rely on [@rfc8085].
+- Stay within 1,232 bytes (548 on an IPv4 path you know nothing about) to avoid fragmentation, where one lost fragment loses the whole datagram [@rfc791] [@rfc8200] [@rfc8085].
+- Middleboxes invent connections and delete them after idle time (for example 120 s on an AWS NLB), so inbound traffic is dropped once state is gone [@rfc8085] [@aws-nlb].
+- When the application reads too slowly, the kernel drops what does not fit in the receive buffer [@linux-socket7].
+
+Defer: multicast and broadcast, UDP-Lite, DTLS, and the Linux segmentation offloads.
 
 ## How it works
 
