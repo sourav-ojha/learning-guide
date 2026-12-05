@@ -86,3 +86,37 @@ export function claimCitations(body) {
   }
   return out;
 }
+
+// ---- Claim coverage (report only) --------------------------------------------------------------------
+// For every risky sentence (see claimCitations), is there an anchor on a cited reference whose
+// `supports` line shares most of its content words with the sentence? This is a hint, not a proof:
+// a paraphrase can miss and an unrelated overlap can match. See docs/design-sentence-anchors.md.
+const STOP = new Set('the a an of to in on is are and or for with by as at it its be this that from not no can may must should'.split(' '));
+const tokens = (s) => new Set((String(s).toLowerCase().match(/[a-z0-9]+/g) ?? []).filter((t) => !STOP.has(t)));
+
+export function overlap(sentence, supports) {
+  const st = tokens(supports);
+  if (!st.size) return 0;
+  const ut = tokens(sentence);
+  let n = 0;
+  for (const t of st) if (ut.has(t)) n++;
+  return n / st.size;
+}
+
+// Returns {total, covered, uncovered: [{sentence, refs, best}]} for one document.
+export function claimCoverage(body, references, threshold = 0.5) {
+  const byId = new Map((references ?? []).map((r) => [r.id, r]));
+  const res = { total: 0, covered: 0, uncovered: [] };
+  for (const line of stripCode(body).split('\n')) {
+    for (const unit of line.split(/(?<=[.;:!?])\s+(?=[A-Z`*|(])/)) {
+      const ids = [...new Set([...unit.matchAll(/\[@([a-z0-9-]+)\]/g)].map((m) => m[1]))];
+      if (!ids.length || !(NUMERIC_CLAIM_RE.test(unit) || MODAL_CLAIM_RE.test(unit))) continue;
+      res.total++;
+      let best = 0;
+      for (const id of ids) for (const a of byId.get(id)?.anchors ?? []) best = Math.max(best, overlap(unit, a.supports));
+      if (best >= threshold) res.covered++;
+      else res.uncovered.push({ sentence: unit.replace(/\s+/g, ' ').trim(), refs: ids, best: Math.round(best * 100) / 100 });
+    }
+  }
+  return res;
+}

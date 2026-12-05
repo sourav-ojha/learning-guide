@@ -12,6 +12,7 @@
     "build": "astro build && pagefind --site dist",
     "preview": "astro preview",
     "validate": "node scripts/validate.mjs",
+    "claim-coverage": "node scripts/claim-coverage.mjs",
     "check-links": "node scripts/check-references.mjs",
     "candidates": "node scripts/research/select-candidates.mjs",
     "fetch-sources": "node scripts/research/fetch-sources.mjs",
