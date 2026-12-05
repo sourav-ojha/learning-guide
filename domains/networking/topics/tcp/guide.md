@@ -90,8 +90,12 @@ references:
     anchors:
       - quote: "will override keepalive"
         supports: "TCP_USER_TIMEOUT overrides keepalive when both are set"
+      - quote: "tcp_syn_retries (integer; default: 6; since Linux 2.2)"
+        supports: "tcp_syn_retries default is 6"
+      - quote: "Keep-alives are sent only when the SO_KEEPALIVE socket option is enabled."
+        supports: "Linux keepalive probes are sent only on sockets with SO_KEEPALIVE enabled"
       - quote: "retrying for up to approximately 127 seconds"
-        supports: "tcp_syn_retries default 6 is about 127 s before connect fails"
+        supports: "the default of 6 SYN retries corresponds to about 127 s before connect fails"
       - quote: "tcp_keepalive_time (integer; default: 7200; since Linux 2.2)"
         supports: "Linux keepalive idle default is 7200 s"
   - id: linux-ip-sysctl
@@ -157,7 +161,7 @@ references:
       - quote: "For AF_INET sockets this means that a socket may bind, except when there is an active listening socket bound to the address."
         supports: "SO_REUSEADDR allows bind unless a socket is actively listening on the address"
       - quote: "Enable sending of keep-alive messages on connection- oriented sockets."
-        supports: "Keepalive applies only to sockets that enable SO_KEEPALIVE"
+        supports: "SO_KEEPALIVE is the socket option that enables sending keep-alive messages"
       - quote: "SIGPIPE is sent to the writing process and EPIPE is returned"
         supports: "Write to a shut-down socket: SIGPIPE and EPIPE"
   - id: ss8

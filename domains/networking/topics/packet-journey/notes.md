@@ -190,7 +190,7 @@ references:
 | 2 | Local or remote? | compare destination with own address under the mask [@rfc1122] | next hop: destination or gateway |
 | 3 | Next hop's MAC | ARP broadcast, unicast reply [@rfc826] | frame to the gateway's MAC |
 | 4 | Connect | TCP SYN, SYN+ACK, ACK [@rfc9293] | connection after 1 round trip ([TCP](topic:tcp)) |
-| 5 | Secure | TLS 1.3, encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
+| 5 | Secure | TLS 1.3, handshake encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
 | 6 | Request | HTTP `GET /` to port 443 by default [@rfc9110] | first response byte ([HTTP](topic:http)) |
 
 Devices: a switch decides on destination MAC [@linux-bridge]; a router replaces the L2 header and decrements TTL [@rfc1812], so the IP checksum is recomputed [@rfc791]; NAPT rewrites source IP and port plus checksums [@rfc3022]; an L4 balancer picks a target per connection from IPs and ports [@aws-nlb]; an L7 proxy terminates TCP and TLS and opens a separate backend connection [@rfc9110] [@aws-alb].

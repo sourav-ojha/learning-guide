@@ -25,6 +25,8 @@ references:
         supports: "Time Exceeded type 11, code 0"
       - quote: "The gateway may also notify the source host via the time exceeded message"
         supports: "gateway at TTL zero may send Time Exceeded"
+      - quote: "is zero it must discard the datagram. The gateway may also notify the source host via the time exceeded message"
+        supports: "Gateway at TTL zero must discard the datagram and may notify the source with Time Exceeded"
       - quote: "4 = fragmentation needed and DF set"
         supports: "Destination Unreachable type 3 code 4"
       - quote: "The internet header plus the first 64 bits of the original datagram's data"

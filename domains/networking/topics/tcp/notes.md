@@ -55,7 +55,9 @@ references:
     kind: spec
     anchors:
       - quote: "can specify a maximum of 4 blocks"
-        supports: "SACK option holds at most 4 blocks (3 with timestamps)"
+        supports: "SACK option holds at most 4 blocks"
+      - quote: "thus a maximum of 3 SACK blocks will be allowed in this case"
+        supports: "With the Timestamp option in use, at most 3 SACK blocks"
   - id: rfc7323
     title: "RFC 7323: TCP Extensions for High Performance"
     url: https://www.rfc-editor.org/rfc/rfc7323
@@ -68,6 +70,8 @@ references:
     anchors:
       - quote: "The maximum scale exponent is limited to 14 for a maximum permissible receive window size of 1 GiB"
         supports: "Window scale max shift 14, 1 GiB"
+      - quote: "This option is sent only in a <SYN> segment"
+        supports: "The Window Scale option is sent only in a SYN segment"
   - id: linux-tcp7
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
@@ -86,8 +90,8 @@ references:
     section: "TCP variables"
     kind: official-docs
     anchors:
-      - quote: "yields a hypothetical timeout of 924.6 seconds"
-        supports: "tcp_retries2 15 gives at least 924.6 s"
+      - quote: "yields a hypothetical timeout of 924.6 seconds and is a lower bound for the effective timeout"
+        supports: "tcp_retries2 15 gives a hypothetical timeout of 924.6 s, a lower bound for the effective timeout"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -186,7 +190,7 @@ RST seen by Linux applications [@linux-tcp-input]:
 - Delayed ACK must be under 500 ms [@rfc9293]. Linux: 40 ms minimum, 200 ms maximum [@linux-tcp-h].
 - Keepalive per RFC: default off, idle interval default no less than 2 hours [@rfc9293]. Linux: 7200 s idle, 75 s interval, 9 probes [@linux-tcp7]. Node `setKeepAlive(true, ms)`: 10 probes, 1 s apart [@node-net].
 - Linux `tcp_syn_retries` 6: connect gives up after roughly 127 s per the man page [@linux-tcp7], 131 s per current kernel docs [@linux-ip-sysctl].
-- Linux `tcp_retries2` 15: an established connection with unacknowledged data is abandoned after at least 924.6 s [@linux-ip-sysctl].
+- Linux `tcp_retries2` 15: unacknowledged retransmissions give a hypothetical timeout of 924.6 s, a lower bound for the effective timeout [@linux-ip-sysctl].
 - Node's HTTP server disables Nagle by default since v18; plain `net` sockets keep it on unless `noDelay` is set [@node-http] [@node-net].
 
 ## Common misconceptions

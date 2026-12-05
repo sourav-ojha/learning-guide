@@ -44,7 +44,7 @@ references:
     section: "Firewall backend; Docker and ufw"
     kind: official-docs
     anchors:
-      - quote: "Docker creates firewall rules for bridge networks."
+      - quote: "Docker creates firewall rules for bridge networks. No rules are created for ipvlan , macvlan or host networking."
         supports: "Rules cover bridge networks (no rules for ipvlan, macvlan, host)"
       - quote: "you should not modify the rules created by Docker"
         supports: "Docker says not to modify its rules"

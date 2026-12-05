@@ -30,8 +30,12 @@ references:
     section: "3.2 Request Target; 3.3 Reconstructing the Target URI; 6 Message Body; 8 Handling Incomplete Messages; 9.3 Persistence; 9.5 Failures and Timeouts; 11.2 Request Smuggling"
     kind: spec
     anchors:
+      - quote: "A client MUST send a Host header field ( Section 7.2 of [ HTTP ] ) in all HTTP/1.1 request messages."
+        supports: "A client must send Host on every HTTP/1.1 request"
       - quote: "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field"
-        supports: "HTTP/1.1 request without Host (or with several) must get 400"
+        supports: "HTTP/1.1 request without Host must get 400"
+      - quote: "and to any request message that contains more than one Host header field line"
+        supports: "A request with more than one Host field line must also get 400"
       - quote: "the server MUST close the connection after responding to such a request"
         supports: "Server must close the connection after a request with both Content-Length and Transfer-Encoding"
   - id: rfc9113
@@ -46,6 +50,12 @@ references:
     anchors:
       - quote: "An endpoint MUST NOT generate an HTTP/2 message containing"
         supports: "HTTP/2 messages with Connection-specific fields are malformed"
+      - quote: "Any message containing connection- specific header fields MUST be treated as malformed"
+        supports: "A message with connection-specific fields is malformed"
+      - quote: "The only exception to this is the TE header field, which MAY be present in an HTTP/2 request"
+        supports: "TE is the sole exception (value trailers only)"
+      - quote: "A request or response is also malformed if the value of a content-length header field does not equal the sum of the DATA frame payload lengths"
+        supports: "HTTP/2 content-length that disagrees with the DATA frames is malformed"
   - id: rfc9114
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114
@@ -112,7 +122,9 @@ references:
     kind: official-docs
     anchors:
       - quote: "Transient error means either: a timeout, an FTP 4xx response code or an HTTP 408, 429, 500, 502, 503, 504, 522 or 524 response code"
-        supports: "curl --retry treats 408, 429, 500, 502, 503, 504 as transient"
+        supports: "curl --retry treats 408, 429, 500, 502, 503, 504 (also 522, 524) as transient"
+      - quote: "curl complies with the Retry-After: response header if one was present to know when to issue the next retry"
+        supports: "curl --retry honours Retry-After (added in 7.66.0)"
       - quote: "18 Partial file. Only a part of the file was transferred"
         supports: "curl exit code 18 means partial transfer"
   - id: aws-alb-troubleshooting
@@ -125,8 +137,8 @@ references:
     anchors:
       - quote: "Check whether the keep-alive duration of the target is shorter than the idle timeout value of the load balancer"
         supports: "ALB 502 cause: target keep-alive shorter than LB idle timeout"
-      - quote: "The target returns a content-length header that is larger than the entity body"
-        supports: "ALB 504 cause: Content-Length larger than the body"
+      - quote: "The target returns a content-length header that is larger than the entity body. The load balancer timed out waiting for the missing bytes."
+        supports: "ALB 504 cause (listed under HTTP 504: Gateway timeout): Content-Length larger than the body, so the LB times out waiting for the missing bytes"
 ---
 
 ## Why it matters
@@ -392,7 +404,7 @@ The second writer re-reads, reapplies its change and retries. A 204 response to 
 4. **Check framing.** Exactly one of `Content-Length` or `Transfer-Encoding: chunked` should be present on an HTTP/1.1 response with a body [@rfc9112]. If curl exits with code 18 (partial file), compare the declared and received sizes [@curl-manpage].
 5. **For "it worked once"**: suspect caching or retries. Compare `ETag` and `Vary` across requests with different `Accept-Encoding`; search logs for the same request twice.
 6. **For auth loops**: 401 must carry `WWW-Authenticate`; check whether a redirect to another host dropped `Authorization` [@rfc9110]. curl sends credentials only to the initial host unless told otherwise [@curl-manpage].
-7. **For rate limiting**: read `Retry-After` on 429 and 503. `curl --retry` treats 408, 429, 500, 502, 503 and 504 as transient and honours `Retry-After` [@curl-manpage].
+7. **For rate limiting**: read `Retry-After` on 429 and 503. `curl --retry` treats 408, 429, 500, 502, 503, 504, 522 and 524 as transient and honours `Retry-After` [@curl-manpage].
 
 ## Related topics
 

@@ -45,6 +45,10 @@ references:
         supports: "Server-speaks-first protocols such as SMTP suffer when the handshake-completing ACK is lost under SYN cookies"
       - quote: "using 2 sequence number bits to represent 4 predefined common MSS values"
         supports: "Cookie schemes encode only a few predefined MSS values and are incompatible with some options"
+      - quote: "leverages the bits of the Timestamp option in addition to the sequence number bits for encoding state"
+        supports: "One implementation (FreeBSD) uses the Timestamp option bits, in addition to sequence number bits, to store cookie state"
+      - quote: "it is possible to explicitly store state bits for things like send and receive window scales, SACK-allowed, and TCP-MD5-enabled"
+        supports: "Window scale and SACK-allowed state can be stored this way because a typical SYN cookie has no room"
   - id: rfc6191
     title: "RFC 6191: Reducing the TIME-WAIT State Using TCP Timestamps"
     url: https://www.rfc-editor.org/rfc/rfc6191
@@ -75,7 +79,7 @@ references:
         supports: "somaxconn default 4096 since 5.4, 128 before"
       - quote: "When syncookies are enabled there is no logical maximum length and this setting is ignored."
         supports: "With SYN cookies enabled tcp_max_syn_backlog is ignored"
-      - quote: "it specifies the queue length for completely established sockets waiting to be accepted"
+      - quote: "The behavior of the backlog argument on TCP sockets changed with Linux 2.2. Now it specifies the queue length for completely established sockets waiting to be accepted"
         supports: "backlog bounds the accept queue of established connections since Linux 2.2"
       - quote: "the client may receive an error with an indication of ECONNREFUSED"
         supports: "Queue-full outcome: ECONNREFUSED or request ignored and retried"
@@ -93,8 +97,10 @@ references:
         supports: "Without tcp_rfc1337 a RST in TIME-WAIT closes the socket at once"
       - quote: "strictly a violation of the TCP specification, but required to prevent denial-of-service attacks"
         supports: "tcp_fin_timeout is a spec violation required against DoS"
-      - quote: "Enabling this option is not recommended as the remote IP may not use monotonically increasing timestamps"
-        supports: "tcp_tw_recycle not recommended behind NAT"
+      - quote: "tcp_tw_recycle (Boolean; default: disabled; Linux 2.4 to Linux 4.11)"
+        supports: "tcp_tw_recycle is listed for Linux 2.4 to 4.11 only"
+      - quote: "Enabling this option is not recommended as the remote IP may not use monotonically increasing timestamps (devices behind NAT"
+        supports: "tcp_tw_recycle not recommended because the remote IP may not use monotonically increasing timestamps, e.g. behind NAT"
       - quote: "tcp_tw_reuse (Boolean; default: disabled; since Linux 2.4.19/2.6)"
         supports: "tcp(7) describes tcp_tw_reuse as Boolean defaulting to disabled"
       - quote: "tcp_syncookies (integer; default: 1; since Linux 2.2)"
@@ -246,8 +252,8 @@ references:
         supports: "tcp_tw_reuse rationale: safe with PAWS"
       - quote: "u32 seq = tcptw->tw_snd_nxt + 65535 + 2;"
         supports: "Reused connection's write_seq starts above the old connection's sequence space"
-      - quote: "if (ts_recent_stamp &&"
-        supports: "Reuse requires a recorded peer timestamp from the old connection"
+      - quote: "if (ts_recent_stamp && (!twp || (reuse && time_after32(ktime_get_seconds(), ts_recent_stamp))))"
+        supports: "Reuse requires a recorded peer timestamp, and with tcp_tw_reuse the current second must be later than the recorded one"
   - id: linux-inet-hashtables
     title: "Linux v6.12 source: net/ipv4/inet_hashtables.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/inet_hashtables.c
@@ -276,6 +282,8 @@ references:
         supports: "socket.end() half-closes by sending a FIN"
       - quote: "By default ( allowHalfOpen is false ) the socket will send an end of transmission packet"
         supports: "allowHalfOpen=false: Node ends its writable side when the peer's FIN arrives"
+      - quote: "once it has written out its pending write queue. However, if allowHalfOpen is set to true , the socket will not automatically end() its writable side"
+        supports: "Pending writes are flushed before the end; with allowHalfOpen=true Node does not end() automatically"
       - quote: "Close the TCP connection by sending an RST packet and destroy the stream."
         supports: "resetAndDestroy() sends a RST"
 ---

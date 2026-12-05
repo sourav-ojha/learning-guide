@@ -60,6 +60,8 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
+      - quote: "A default network ACL is configured to allow all traffic to flow in and out of the subnets with which it is associated."
+        supports: "Default NACL allows all traffic in and out"
       - quote: "100 All IPv4 traffic All All 0.0.0.0/0 ALLOW"
         supports: "Default NACL allows all IPv4 traffic via rule 100"
   - id: sg-conntrack
@@ -70,7 +72,9 @@ references:
     kind: official-docs
     anchors:
       - quote: "Max: 432000 seconds Default: 350 seconds for Nitro v6"
-        supports: "Idle TCP tracking timeout: max 432000 s, default 350 s on Nitro v6 (432000 s otherwise)"
+        supports: "Idle TCP tracking timeout: max 432000 s, default 350 s on Nitro v6"
+      - quote: "432000 seconds for all other instance types"
+        supports: "Idle TCP tracking default is 432000 s on instance types other than Nitro v6"
       - quote: "within 600 seconds, the security group for your instance accepts it"
         supports: "Other protocols: reverse traffic within 600 s is accepted as a response"
 ---

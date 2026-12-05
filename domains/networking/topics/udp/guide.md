@@ -103,6 +103,10 @@ references:
         supports: "NAT UDP mapping timer minimum is 2 minutes"
       - quote: "A default value of five minutes or more for the NAT UDP mapping timer is RECOMMENDED"
         supports: "NAT UDP mapping timer default of 5 minutes or more is recommended"
+      - quote: "The NAT mapping Refresh Direction MUST have a \"NAT Outbound refresh behavior\" of \"True\""
+        supports: "Outbound packets must refresh the NAT UDP mapping"
+      - quote: "The NAT mapping Refresh Direction MAY have a \"NAT Inbound refresh behavior\" of \"True\""
+        supports: "Inbound refresh of the NAT UDP mapping is optional"
   - id: rfc9000
     title: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
     url: https://www.rfc-editor.org/rfc/rfc9000
@@ -115,6 +119,10 @@ references:
     anchors:
       - quote: "have UDP payloads of at least 1200 bytes"
         supports: "QUIC Initial datagrams need UDP payloads of at least 1,200 bytes"
+      - quote: "UDP datagrams MUST NOT be fragmented at the IP layer"
+        supports: "QUIC forbids IP fragmentation of its datagrams"
+      - quote: "QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes"
+        supports: "QUIC must not run on a path that cannot carry 1,200-byte datagrams"
   - id: linux-udp7
     title: "udp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/udp.7.html
@@ -181,8 +189,8 @@ references:
     section: "socket.connect(); socket.send(); Note about UDP datagram size; dgram.createSocket() options"
     kind: official-docs
     anchors:
-      - quote: "Sending a datagram greater than the receiver MTU will not work"
-        supports: "Datagram larger than the receiver MTU is silently dropped"
+      - quote: "Sending a datagram greater than the receiver MTU will not work because the packet will get silently dropped without informing the source"
+        supports: "Datagram larger than the receiver MTU will not work; it is silently dropped without informing the source"
   - id: aws-nlb
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
@@ -201,9 +209,9 @@ references:
     section: "Untracked connections; Idle connection tracking timeout"
     kind: official-docs
     anchors:
-      - quote: "Min: 30 seconds Max: 60 seconds Default: 30 seconds"
+      - quote: "idle UDP flows that have seen traffic only in a single direction or a single request-response transaction. Min: 30 seconds Max: 60 seconds Default: 30 seconds"
         supports: "Security group UDP timeout 30 s for one-direction or single request-response flows"
-      - quote: "Min: 60 seconds Max: 180 seconds Default: 180 seconds"
+      - quote: "idle UDP flows classified as streams which have seen more than one request-response transaction. Min: 60 seconds Max: 180 seconds Default: 180 seconds"
         supports: "Security group UDP stream timeout 180 s"
 ---
 

@@ -84,7 +84,15 @@ references:
     kind: spec
     anchors:
       - quote: "because port information is only available in the first fragment and not available in the subsequent fragments"
-        supports: "Only the first fragment carries ports; stateless firewalls must accept or block all later fragments"
+        supports: "Only the first fragment carries ports"
+      - quote: "Accept all subsequent fragments, possibly admitting certain classes of attack"
+        supports: "A stateless firewall that filters on ports can accept all later fragments, admitting some attacks"
+      - quote: "Block all subsequent fragments, possibly blocking legitimate traffic"
+        supports: "Or it can block all later fragments, dropping legitimate traffic"
+      - quote: "the NAT device must virtually reassemble fragmented packets in order to translate and forward each fragment"
+        supports: "NATs must virtually reassemble fragments to translate each one"
+      - quote: "It is difficult to determine why network operators drop fragments."
+        supports: "Some operators drop fragments"
       - quote: "fragmented packets belonging to the same flow can be divided between that link and another"
         supports: "ECMP hashing can split fragments of one flow across links"
       - quote: "it can be exploited by resource exhaustion attacks"
@@ -115,6 +123,10 @@ references:
     anchors:
       - quote: "have UDP payloads of at least 1200 bytes"
         supports: "QUIC needs 1,200-byte datagrams"
+      - quote: "UDP datagrams MUST NOT be fragmented at the IP layer."
+        supports: "QUIC forbids IP-layer fragmentation of its UDP datagrams"
+      - quote: "QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes"
+        supports: "QUIC must not run on a path that cannot carry 1,200-byte datagrams"
   - id: linux-udp7
     title: "udp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/udp.7.html
@@ -179,8 +191,10 @@ references:
     section: "Idle connection tracking timeout"
     kind: official-docs
     anchors:
-      - quote: "Min: 60 seconds Max: 180 seconds Default: 180 seconds"
-        supports: "Security group UDP stream timeout 180 s"
+      - quote: "for idle UDP flows classified as streams which have seen more than one request-response transaction. Min: 60 seconds Max: 180 seconds Default: 180 seconds"
+        supports: "Security group UDP stream timeout, default 180 s"
+      - quote: "for idle UDP flows that have seen traffic only in a single direction or a single request-response transaction. Min: 30 seconds Max: 60 seconds Default: 30 seconds"
+        supports: "Security group UDP timeout (one direction or one exchange), default 30 s"
 ---
 
 ## Core ideas
@@ -215,7 +229,7 @@ references:
 - IPv4 checksum may be zero (not computed); IPv6 requires it and receivers discard zero [@rfc768] [@rfc8200].
 - IPv6 reassembly gives up 60 s after the first fragment arrives [@rfc8200].
 - NAT UDP mapping: at least 2 minutes required, 5 minutes or more recommended as default; many devices use less [@rfc4787] [@rfc8085].
-- AWS security group UDP tracking: 30 s (one direction or one exchange), 180 s (stream) [@aws-sg-conntrack].
+- AWS security group UDP tracking defaults: 30 s (one direction or one exchange), 180 s (stream); both configurable [@aws-sg-conntrack].
 - AWS NLB UDP flow idle timeout: 120 s, fixed [@aws-nlb].
 - Keepalives: no more often than every 15 s [@rfc8085].
 - No RTT estimate: initial timeout 1 s, at most one datagram per 3 s to a destination [@rfc8085].

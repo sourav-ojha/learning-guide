@@ -30,6 +30,12 @@ references:
     anchors:
       - quote: "only one NAT mapping in the NAT; no need to send separate IKE keepalives"
         supports: "IKE and UDP-encapsulated ESP share ports so only one NAT mapping is needed"
+      - quote: "encapsulate and decapsulate ESP packets inside UDP packets for traversing Network Address Translators"
+        supports: "ESP is encapsulated in UDP for NAT traversal"
+      - quote: "The UDP port numbers are the same as those used by IKE traffic"
+        supports: "UDP-encapsulated ESP uses the same UDP port numbers as IKE"
+      - quote: "IKE Header Format for Port 4500"
+        supports: "RFC 3948 section 2.2 names port 4500 for IKE in the UDP-encapsulation format"
   - id: rfc4459
     title: "RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling"
     url: https://www.rfc-editor.org/rfc/rfc4459
@@ -107,7 +113,7 @@ The outer headers use bytes. A packet that fit the link may not fit once wrapped
 
 IPsec has two modes. In tunnel mode, ESP protects the entire inner packet under a new outer header; transport mode protects only the next-layer payload. Gateways must support tunnel mode [@rfc4301]. Each SA is one-way, so a session uses a pair; for unicast the SPI identifies it [@rfc4301]. The SPD is an ordered list of selectors (addresses, protocol, ports) with action DISCARD, BYPASS or PROTECT, and every SPD SHOULD end with a final entry that discards anything otherwise unmatched [@rfc4301]. A selector mismatch between the two ends is a classic cause of a tunnel that is "up" but passes no traffic (inference from the SPD model, not stated in the RFC).
 
-NAT breaks bare ESP usage, so ESP is encapsulated in UDP using port 4500, shared with IKE, which needs only one NAT mapping [@rfc3948].
+To traverse NATs, ESP is encapsulated in UDP using the same port numbers as IKE (4500, per the RFC's section 2.2 heading), which needs only one NAT mapping [@rfc3948]. That bare ESP has no ports for a NAT to map is an inference.
 
 ### WireGuard
 

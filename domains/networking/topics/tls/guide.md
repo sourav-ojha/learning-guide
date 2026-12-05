@@ -17,9 +17,15 @@ references:
     kind: spec
     anchors:
       - quote: "Clients MUST NOT cache tickets for longer than 7 days"
-        supports: "Ticket lifetime is capped at 7 days"
+        supports: "Clients must not cache a ticket for more than 7 days, whatever ticket_lifetime says"
+      - quote: "Servers MUST NOT use any value greater than 604800 seconds (7 days)"
+        supports: "Server-chosen ticket_lifetime is capped at 7 days"
+      - quote: "As the server is authenticating via a PSK, it does not send a Certificate or a CertificateVerify message"
+        supports: "PSK resumption sends no Certificate or CertificateVerify, saving bytes and signature work"
+      - quote: "Protection against replay for ordinary TLS 1.3 1-RTT data is provided via the server's Random value, but 0-RTT data does not depend on the ServerHello"
+        supports: "0-RTT data lacks the replay protection ordinary data has"
       - quote: "The length MUST NOT exceed 2^14 bytes"
-        supports: "Record plaintext limited to 2^14 bytes"
+        supports: "Record plaintext limited to 2^14 bytes (backs the record-protocol sentence)"
   - id: rfc5246
     title: "RFC 5246: The Transport Layer Security (TLS) Protocol Version 1.2"
     url: https://www.rfc-editor.org/rfc/rfc5246
@@ -64,7 +70,9 @@ references:
     kind: spec
     anchors:
       - quote: "The TLS implementation MUST support the Server Name Indication (SNI)"
-        supports: "HTTP/2 requires SNI support; clients must send server_name for domain-name targets"
+        supports: "HTTP/2 requires TLS implementations to support SNI"
+      - quote: "clients MUST send the server_ name TLS extension unless an alternative mechanism to indicate the target host is used"
+        supports: "Clients must send server_name for a domain-name target unless another mechanism indicates the host"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -103,8 +111,10 @@ references:
     section: "4 Do Not Use TLS 1.0; 5 Do Not Use TLS 1.1"
     kind: spec
     anchors:
+      - quote: "TLS 1.0 MUST NOT be used. Negotiation of TLS 1.0 from any version of TLS MUST NOT be permitted"
+        supports: "TLS 1.0 must not be used or negotiated"
       - quote: "TLS 1.1 MUST NOT be used"
-        supports: "TLS 1.0 and 1.1 must not be negotiated"
+        supports: "TLS 1.1 must not be used (section 5 repeats the negotiation ban)"
   - id: rfc9325
     title: "RFC 9325: Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
     url: https://www.rfc-editor.org/rfc/rfc9325
@@ -117,8 +127,8 @@ references:
     anchors:
       - quote: "keys MUST be changed regularly, e.g., once every week"
         supports: "Session ticket encryption keys must be rotated regularly"
-      - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake"
-        supports: "Server that does not recognise SNI name should abort with unrecognized_name"
+      - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake and instead SHOULD fail with a fatal-level"
+        supports: "Server that does not recognise the SNI name should not continue and should fail with a fatal unrecognized_name (112) alert"
   - id: rfc8470
     title: "RFC 8470: Using Early Data in HTTP"
     url: https://www.rfc-editor.org/rfc/rfc8470
@@ -213,6 +223,8 @@ references:
     anchors:
       - quote: "Default: 'TLSv1.2' , unless changed using CLI options."
         supports: "Node default minimum TLS version is 1.2"
+      - quote: "verified against the list of supplied CAs. An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "tls.connect rejectUnauthorized default true; on failure the error event carries err.code"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -354,7 +366,7 @@ At 80 ms round-trip time a new TLS 1.3 connection costs about 160 ms before the 
 
 **Resumption.** After a handshake the server sends a NewSessionTicket identifying a pre-shared key (PSK) derived from that connection. Next time the client offers the ticket in `pre_shared_key`; if the server accepts, the PSK authenticates it and no certificate is sent [@rfc8446]. In TLS 1.3 this saves bytes and signature CPU, not a round trip.
 
-- Ticket lifetime is capped at 7 days [@rfc8446].
+- A server-issued ticket lifetime may be at most 7 days, and clients must not cache a ticket longer than 7 days [@rfc8446].
 - A ticket is either a database key or self-encrypted state [@rfc8446]. Behind a load balancer, resumption works only if every node can look up or decrypt tickets issued by the others; ticket-encryption keys must be rotated [@rfc9325].
 - A fresh (EC)DHE exchange alongside the PSK keeps forward secrecy; PSK-only gives it up [@rfc8446].
 - A client must not resume under an SNI the original certificate does not cover [@rfc8446].
@@ -386,8 +398,8 @@ The client then checks [@rfc5280]:
 One address serves many hostnames, and the server must choose a certificate before any HTTP `Host` header exists. The `server_name` extension in the ClientHello carries the hostname for this purpose [@rfc6066]. It is how a load balancer or CDN picks among the certificates on a listener, and, being cleartext, how a TCP-level proxy can route by hostname without decrypting.
 
 - IP literals are not permitted in SNI [@rfc6066]. A client that connects to an IP sends none and receives whatever default certificate is configured, usually a name mismatch.
-- A server that does not recognise the name should abort with `unrecognized_name` rather than fall back to a default [@rfc9325].
-- HTTP/2 requires SNI when the server is identified by a domain name [@rfc9113].
+- A server that does not recognise the name should not continue the handshake; it should instead fail with a fatal `unrecognized_name` alert [@rfc9325].
+- HTTP/2 implementations must support SNI, and clients must send `server_name` when the server is identified by a domain name, unless another mechanism indicates the target host [@rfc9113].
 
 ### ALPN: which protocol to speak
 
@@ -540,7 +552,7 @@ Certificate failures are detected by the **client**. Node codes are from [@node-
 
 | Node `err.code` | OpenSSL string (num) | Usual cause | Confirm |
 |---|---|---|---|
-| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf | Chain has a single entry `0` |
+| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf (inference: the Node page defines only the code) | Chain has a single entry `0` |
 | `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` | unable to get local issuer certificate (20) | Issuer of a sent certificate not found: gap in the chain, or root absent from this client's store | Compare last `i:` with the store; retry with `-CAfile` |
 | `SELF_SIGNED_CERT_IN_CHAIN` | self-signed certificate in certificate chain (19) | Chain ends in an untrusted root: private CA or TLS-inspecting proxy | Read the top `s:`/`i:` |
 | `DEPTH_ZERO_SELF_SIGNED_CERT` | self-signed certificate (18) | Leaf is self-signed | `0 s:` equals `i:` |

@@ -29,7 +29,7 @@ references:
     section: "4 Carrying TLS Messages; 4.6 0-RTT; 5 Packet Protection; 8.1 Protocol Negotiation; 9.2 Replay Attacks with 0-RTT"
     kind: spec
     anchors:
-      - quote: "endpoints must use ALPN for this purpose"
+      - quote: "Unless another mechanism is used for agreeing on an application protocol, endpoints MUST use ALPN for this purpose"
         supports: "ALPN is required unless another mechanism agrees the application protocol"
       - quote: "disabling 0-RTT entirely is the most effective defense against replay attack"
         supports: "disabling 0-RTT is the most effective defence against replay"
@@ -47,8 +47,8 @@ references:
         supports: "probe timeout formula"
       - quote: "expressed as an RTT multiplier, is 9/8"
         supports: "recommended time threshold for loss is 9/8 RTT"
-      - quote: "implementations should not use a packet threshold less than 3"
-        supports: "recommended packet threshold of 3"
+      - quote: "The RECOMMENDED initial value for the packet reordering threshold"
+        supports: "recommended packet threshold is 3 (implementations should not use less)"
       - quote: "endpoints should use an initial congestion window of ten times the maximum datagram size"
         supports: "initial window is ten datagrams (a recommendation)"
       - quote: "limiting the window to the larger of 14,720 bytes or twice the maximum datagram size"
@@ -68,7 +68,9 @@ references:
       - quote: "there is no mechanism to reduce limits"
         supports: "stream limits cannot be reduced"
       - quote: "routing infrastructure (in particular, load balancers) uses the address/port 4-tuple to direct traffic"
-        supports: "4-tuple L4 balancers break on NAT rebinding"
+        supports: "some QUIC connections are not robust to NAT rebinding because load balancers use the 4-tuple"
+      - quote: "Servers behind load balancers may need to change the connection ID during the handshake, encoding the identity of the server"
+        supports: "servers encode server identity in connection IDs to support stateless load balancing"
       - quote: "of networks block all UDP traffic, though there is little evidence of other forms of systematic disadvantage"
         supports: "some networks block UDP, so a TCP path is kept"
 ---
@@ -81,7 +83,7 @@ QUIC is the transport under HTTP/3. It exists because TCP and TLS are separate l
 
 - **One handshake, not two.** TLS 1.3 handshake messages travel inside QUIC, so transport and crypto setup complete together [@rfc9001].
 - **Streams are a transport feature.** Loss on one stream delays only that stream [@rfc9000].
-- **Connection IDs, not addresses, identify connections.** That enables migration and forces load balancers to route on the ID [@rfc9000][@rfc9308].
+- **Connection IDs, not addresses, identify connections.** That enables migration; load balancers that route on the address/port 4-tuple can break it, so deployments encode routing information in server-chosen connection IDs (inference from [@rfc9308]) [@rfc9000][@rfc9308].
 - **Everything but the first bytes is encrypted**, including most transport metadata; on-path debugging with packet captures gets harder [@rfc9308].
 - **UDP must work end to end.** Some networks block it, so clients keep a TCP path [@rfc9308].
 
@@ -116,7 +118,7 @@ Each endpoint picks the IDs its peer must use; packets with a non-zero-length ID
 
 ### Loss recovery and congestion control
 
-An unacknowledged in-flight packet is declared lost when it was sent a packet threshold before an acknowledged packet or long enough ago; the recommended initial values are 3 packets and a time threshold of 9/8 of the RTT [@rfc9002]. The probe timeout is smoothed_rtt plus max(4 x rttvar, kGranularity) plus max_ack_delay, and it sends probes rather than declaring loss [@rfc9002]. The specified controller resembles NewReno, but senders may use another such as CUBIC [@rfc9002]. Endpoints should use an initial window of ten datagrams, limited to the larger of 14,720 bytes or two datagrams [@rfc9002]. Because this logic is in the application's QUIC library, congestion behaviour varies by implementation (derived; see [TCP congestion control](topic:tcp-congestion-control)).
+An unacknowledged in-flight packet is declared lost when it was sent a packet threshold before an acknowledged packet or long enough ago; the recommended packet threshold is 3 and the recommended time threshold is 9/8 of the RTT [@rfc9002]. The probe timeout is smoothed_rtt plus max(4 x rttvar, kGranularity) plus max_ack_delay, and it sends probes rather than declaring loss [@rfc9002]. The specified controller resembles NewReno, but senders may use another such as CUBIC [@rfc9002]. Endpoints should use an initial window of ten datagrams, limited to the larger of 14,720 bytes or two datagrams [@rfc9002]. Because this logic is in the application's QUIC library, congestion behaviour varies by implementation (derived; see [TCP congestion control](topic:tcp-congestion-control)).
 
 ## Practical examples
 

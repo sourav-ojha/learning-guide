@@ -67,7 +67,7 @@ references:
       - quote: "Temporary high latency episodes which are unimportant in moderate size systems may come to dominate overall service performance at large scale"
         supports: "rare slow episodes can come to dominate service latency at large scale"
       - quote: "It is challenging to keep the tail of the latency distribution low for interactive services"
-        supports: "tail latency gets harder as system size and utilization grow"
+        supports: "keeping the latency tail low is challenging for interactive services"
 ---
 
 ## Why it matters

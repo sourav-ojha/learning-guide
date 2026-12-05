@@ -39,7 +39,7 @@ references:
         supports: "Validators reject an SVID with more than one URI SAN"
       - quote: "Leaf certificate SPIFFE IDs MUST have a non-root path component."
         supports: "Leaf SPIFFE IDs need a non-root path"
-      - quote: "An X.509 SVID signing certificate is one which has set"
+      - quote: "An X.509 SVID signing certificate is one which has set keyCertSign in the key usage extension"
         supports: "Signing certificates set keyCertSign (key usage extension)"
       - quote: "That is to say, it is a CA certificate."
         supports: "Signing certificates have cA=true, i.e. are CA certificates"

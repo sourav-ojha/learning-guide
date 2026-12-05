@@ -29,6 +29,10 @@ references:
     anchors:
       - quote: "PROBE_NUM 3 (number of probe packets) PROBE_MIN 1 second (minimum delay until repeated probe) PROBE_MAX 2 seconds (maximum delay until repeated probe)"
         supports: "3 probes spaced 1 to 2 s apart"
+      - quote: "wait for a random time interval selected uniformly in the range zero to PROBE_WAIT seconds"
+        supports: "First probe comes after a random wait of 0 to PROBE_WAIT (1 s)"
+      - quote: "PROBE_WAIT 1 second (initial random delay)"
+        supports: "PROBE_WAIT is 1 second"
       - quote: "ANNOUNCE_NUM 2 (number of Announcement packets) ANNOUNCE_INTERVAL 2 seconds (time between Announcement packets)"
         supports: "2 announcements, 2 s apart"
   - id: ip-neighbour

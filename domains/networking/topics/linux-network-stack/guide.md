@@ -17,6 +17,10 @@ references:
         supports: "RFS: docs suggest 65536 for rps_sock_flow_entries on a moderately loaded server"
       - quote: "sending all packets from the same flow to the same CPU"
         supports: "hash-based steering keeps one flow on one CPU"
+      - quote: "the packet is queued to the tail of that CPU's backlog queue"
+        supports: "RPS/RFS queue packets on the target CPU's own backlog queue (per-CPU)"
+      - quote: "Once a CPU's input packet queue exceeds half the maximum queue length (as set by sysctl net.core.netdev_max_backlog)"
+        supports: "net.core.netdev_max_backlog sets the maximum length of the per-CPU input packet queue"
   - id: kernel-napi
     title: "NAPI (Linux kernel documentation)"
     url: https://www.kernel.org/doc/html/latest/networking/napi.html
@@ -74,6 +78,10 @@ references:
     anchors:
       - quote: "NAT type chains must use priority > -200, which is used by conntrack hooks"
         supports: "NAT chains need a priority above -200 (conntrack)"
+      - quote: "prerouting, output -200 NF_IP_PRI_CONNTRACK Connection tracking processes run early in prerouting and output hooks to associate packets with tracked connections"
+        supports: "Conntrack runs at priority -200 in the prerouting and output hooks"
+      - quote: "Connection tracking adds new tracked connections at final step in input & postrouting hooks"
+        supports: "Conntrack confirms new entries at the end of input and postrouting"
 ---
 
 ## Why it matters

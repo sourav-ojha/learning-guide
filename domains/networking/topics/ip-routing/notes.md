@@ -78,7 +78,11 @@ references:
     kind: official-docs
     anchors:
       - quote: "we randomly choose which route takes priority"
-        supports: "Overlapping prefix lists: random choice, then fixed"
+        supports: "Overlapping prefix lists to different targets: random choice of which route takes priority"
+      - quote: "Thereafter, the same route always takes priority."
+        supports: "The randomly chosen prefix-list route then stays fixed"
+      - quote: "Static routes (like VPC peering and internet gateway connections) Prefix list routes Propagated routes Direct Connect BGP routes (dynamic routes) VPN static routes VPN BGP routes (dynamic routes)"
+        supports: "AWS priority order after longest prefix: static, prefix list, propagated (Direct Connect BGP, VPN static, VPN BGP)"
   - id: aws-route-concepts
     title: "Amazon VPC User Guide: Route table concepts"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html

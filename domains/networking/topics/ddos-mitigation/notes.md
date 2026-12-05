@@ -17,6 +17,8 @@ references:
         supports: "First defence is to provision for foreseeable peak load"
       - quote: "Filtering these attacks at the server does no good because the traffic has already traversed the link that is the scarce resource"
         supports: "Bandwidth floods cannot usefully be filtered at the server once the link is saturated"
+      - quote: "Such flows need to be filtered at some point closer to the attacker."
+        supports: "Such flows need to be filtered closer to the attacker"
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
     url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks

@@ -19,7 +19,7 @@ references:
         supports: "client Initials are padded to at least 1200 bytes"
       - quote: "an endpoint must limit the amount of data it sends to the unvalidated address to three times the amount of data received from that address"
         supports: "before validation a server sends at most 3x the bytes it received"
-      - quote: "This destination connection ID must be at least 8 bytes in length"
+      - quote: "the client populates the Destination Connection ID field with an unpredictable value. This Destination Connection ID must be at least 8 bytes in length"
         supports: "client's first Destination Connection ID is at least 8 bytes and unpredictable"
       - quote: "The least significant bit (0x01) of the stream ID identifies the initiator of the stream"
         supports: "stream ID low bit = initiator"
@@ -33,8 +33,12 @@ references:
     section: "4 Carrying TLS Messages; 4.6 0-RTT; 5 Packet Protection; 8.1 Protocol Negotiation; 9.2 Replay Attacks with 0-RTT"
     kind: spec
     anchors:
-      - quote: "endpoints must use ALPN for this purpose"
+      - quote: "Unless another mechanism is used for agreeing on an application protocol, endpoints must use ALPN for this purpose"
         supports: "ALPN is required unless another mechanism is used"
+      - quote: "endpoints must immediately close a connection"
+        supports: "ALPN failure closes the connection"
+      - quote: "QUIC clients must use error 0x0178 to terminate a connection when ALPN negotiation fails"
+        supports: "no_application_protocol is error code 0x0178"
       - quote: "disabling 0-RTT entirely is the most effective defense against replay attack"
         supports: "most effective defence against 0-RTT replay is disabling it"
   - id: rfc9002
@@ -45,8 +49,8 @@ references:
     section: "6 Loss Detection; 7 Congestion Control; 7.2 Initial and Minimum Congestion Window"
     kind: spec
     anchors:
-      - quote: "implementations should not use a packet threshold less than 3"
-        supports: "recommended packet threshold of 3"
+      - quote: "(kPacket Threshold) is 3, based on best practices for TCP loss detection"
+        supports: "recommended initial packet threshold of 3"
       - quote: "expressed as an RTT multiplier, is 9/8"
         supports: "recommended time threshold is 9/8 RTT"
       - quote: "endpoints should use an initial congestion window of ten times the maximum datagram size"
@@ -67,10 +71,16 @@ references:
     anchors:
       - quote: "UDP applications can assume that any NAT binding or other state entry can expire after just thirty seconds of inactivity"
         supports: "NAT UDP state can expire after about 30 s idle"
-      - quote: "routing infrastructure (in particular, load balancers) uses the address/port 4-tuple to direct traffic"
-        supports: "4-tuple hashing balancers break connections on rebinding"
+      - quote: "might not be robust to NAT rebinding because the routing infrastructure (in particular, load balancers) uses the address/port 4-tuple to direct traffic"
+        supports: "connections routed by 4-tuple may not survive NAT rebinding"
+      - quote: "need to ensure that this infrastructure consistently routes packets to the server instance that has the connection state, even if addresses, ports, or connection IDs change"
+        supports: "load balancers must route consistently despite address changes"
+      - quote: "One method of achieving this involves encoding routing information into the connection ID"
+        supports: "one method: encode routing info in the connection ID"
       - quote: "of networks block all UDP traffic, though there is little evidence of other forms of systematic disadvantage"
-        supports: "UDP may be blocked; keep TCP fallback"
+        supports: "UDP may be blocked"
+      - quote: "must either be prepared to accept connectivity failure on such networks or be engineered to fall back to some other transport protocol"
+        supports: "applications need a fallback transport; for HTTP it is TLS over TCP"
 ---
 
 ## Core ideas
@@ -79,7 +89,7 @@ references:
 - Streams are independent in the transport, so loss on one does not block delivery on others (contrast with [TCP](topic:tcp) carrying [HTTP/2](topic:http-versions)).
 - A connection is identified by connection IDs, not the 4-tuple, which allows migration across networks [@rfc9000].
 - Loss recovery and congestion control run in the QUIC stack (user space in most implementations); the specified controller is NewReno-like and a sender can choose another [@rfc9002].
-- Operationally: UDP may be blocked, load balancers must route by connection ID, and encrypted headers reduce on-path visibility [@rfc9308].
+- Operationally: UDP may be blocked, load balancers must keep routing consistent when addresses change, and encrypted headers reduce on-path visibility [@rfc9308].
 
 ## Key mechanisms
 
@@ -94,9 +104,9 @@ references:
 - Stream IDs: 62-bit; low bit = initiator (0 client, 1 server); next bit = bidirectional or unidirectional [@rfc9000].
 - Client's first Destination Connection ID: at least 8 bytes, unpredictable [@rfc9000].
 - Initial window (recommended): 10 x max_datagram_size, limited to the larger of 14,720 bytes or 2 x max_datagram_size; minimum window recommended 2 x max_datagram_size [@rfc9002].
-- Packet-loss thresholds (recommended initial values): 3 packets or 9/8 RTT [@rfc9002].
+- Packet-loss thresholds (recommended values): packet threshold 3, time threshold 9/8 RTT [@rfc9002].
 - NAT UDP state can expire after as little as about 30 s idle (RFC 9308 cites a 2010 study) [@rfc9308].
-- ALPN must be used unless another mechanism agrees the protocol; no match closes with no_application_protocol (0x0178) [@rfc9001].
+- ALPN must be used unless another mechanism agrees the protocol; if none is negotiated the endpoint must close with no_application_protocol (error 0x0178) [@rfc9001].
 
 ## Common misconceptions
 
@@ -106,8 +116,8 @@ references:
 
 ## Practical implications
 
-- Open UDP/443; keep TCP fallback [@rfc9308].
-- L4 load balancers hashing 4-tuples break connections on rebinding; route on connection ID [@rfc9308].
+- Some networks block all UDP, so be ready to fall back to another transport (for HTTP, TLS over TCP) [@rfc9308]. Allowing UDP/443 is the (inference) enabling step.
+- Load balancers that route on the 4-tuple may break connections on NAT rebinding; one method is to encode routing information in the connection ID [@rfc9308].
 - Plan for reduced packet-level visibility; rely on endpoint logs and qlog-style telemetry (derived).
 
 ## Terminology

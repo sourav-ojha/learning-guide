@@ -48,6 +48,10 @@ references:
     anchors:
       - quote: "The cipher suite selected by the server is not using (EC)DHE"
         supports: "RSA private key method works only for non-(EC)DHE suites"
+      - quote: "The protocol version is SSLv3, (D)TLS 1.0-1.2. It does not work with TLS 1.3."
+        supports: "RSA private key method works for SSLv3 to TLS 1.2, not TLS 1.3"
+      - quote: "The session has not been resumed."
+        supports: "RSA private key method does not work on resumed sessions"
       - quote: "The key log file is generally recommended since it works in all cases"
         supports: "Key log file preferred because it works in all cases"
   - id: rfc9293

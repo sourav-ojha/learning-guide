@@ -36,6 +36,10 @@ references:
         supports: "TCP established-connection idle timeout minimum of 2 hours 4 minutes"
       - quote: "A NAT MUST NOT respond to an unsolicited inbound SYN packet for at least 6 seconds after the packet is received"
         supports: "Unsolicited inbound SYN is not answered for at least 6 seconds"
+      - quote: "the NAT SHOULD send an ICMP Port Unreachable error (Type 3, Code 3) for the original SYN, unless REQ-4a applies"
+        supports: "After the interval a NAT should send ICMP port unreachable for the unsolicited SYN"
+      - quote: "The NAT MUST silently drop the original SYN packet if sending a response violates the security policy of the NAT"
+        supports: "Silent drop is required when responding violates the NAT's security policy"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -66,12 +70,16 @@ references:
     volatility: fast
     verify_by: 2027-06-01
     anchors:
-      - quote: "can support up to 55,000 simultaneous connections to each unique destination"
-        supports: "NAT gateway 55,000 limit applies per unique destination, not per gateway"
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway 55,000 limit applies per IPv4 address and unique destination, not per gateway"
+      - quote: "A unique destination is identified by a unique combination of destination IP address, the destination port, and protocol"
+        supports: "A destination is the tuple (destination IP, port, protocol)"
       - quote: "up to 8 IPv4 addresses"
         supports: "Zonal NAT gateway address limit"
       - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default"
-        supports: "Public NAT gateway defaults to 2 Elastic IPs; quota request can raise it"
+        supports: "Public NAT gateway defaults to 2 Elastic IPs"
+      - quote: "You can increase this limit by requesting a quota adjustment."
+        supports: "A quota adjustment request can raise the Elastic IP limit"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
@@ -136,7 +144,7 @@ RFC 4787 splits NAT behaviour into mapping (is the external address and port reu
 
 ### Inbound traffic
 
-A packet with no mapping has nothing to be translated to. RFC 5382 specifies that an unsolicited inbound SYN may be answered with ICMP port unreachable after at least 6 seconds, or silently dropped when policy requires it [@rfc5382]. RFC 3022 describes inbound sessions as reachable only through static mappings [@rfc3022]. Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support [@rfc4787].
+A packet with no mapping has nothing to be translated to. RFC 5382 says a NAT must not respond to an unsolicited inbound SYN for at least 6 seconds, after which it should send ICMP port unreachable, and must silently drop the SYN if responding violates its security policy [@rfc5382]. RFC 3022 describes inbound sessions as reachable only through static mappings [@rfc3022]. Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support [@rfc4787].
 
 ### Cloud NAT gateways
 

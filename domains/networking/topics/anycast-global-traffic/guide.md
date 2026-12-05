@@ -16,7 +16,11 @@ references:
     kind: spec
     anchors:
       - quote: "it is essential for the node to be ready to accept requests before they start to arrive"
-        supports: "A node must be ready for requests before they arrive; coupling route to service availability is desirable"
+        supports: "A node must be ready for requests before they arrive"
+      - quote: "a coupling between the routing information and the availability of the service at a particular node is desirable"
+        supports: "coupling route to service availability is desirable"
+      - quote: "non-availability of the service triggers a route withdrawal"
+        supports: "this coupling might be such that service non-availability triggers a route withdrawal"
       - quote: "nodes should be configured such that rapid oscillations are avoided"
         supports: "Avoid rapid advertise/withdraw oscillation, e.g. with a minimum delay before re-advertising"
       - quote: "it is necessary to propagate a route that covers the Service Address"
@@ -96,7 +100,7 @@ Route 53 policies: simple, failover (active-passive), geolocation, geoproximity,
 
 ### Managed anycast: Global Accelerator
 
-Two static IPv4 addresses (four with dual-stack), anycast from the AWS edge, accept traffic at the edge closest to the user; standard accelerators then route to the best endpoint by location, health and weights [@aws-ga-how]. TCP is terminated at the edge and a new connection opened to the endpoint [@aws-ga-how]. Unhealthy endpoints lose new connections; established connections continue until idle timeout (340 s TCP, 30 s UDP) [@aws-ga-how]. With no healthy endpoint, traffic goes to all endpoints [@aws-ga-how]. Traffic dials cap a group's share; weights (default 128, max 255) split within a group [@aws-ga-how].
+Two static IPv4 addresses (four with dual-stack), anycast from the AWS edge, accept traffic at the edge closest to the user; standard accelerators then route to the best endpoint by location, health and weights [@aws-ga-how]. TCP is terminated at the edge and a new connection opened to the endpoint [@aws-ga-how]. Unhealthy endpoints lose new connections; established connections continue until idle timeout (340 s TCP, 30 s UDP) [@aws-ga-how]. With no healthy endpoint in a standard accelerator, traffic goes to all endpoints [@aws-ga-how]. Traffic dials cap a group's share; weights (default 128, max 255) split within a group [@aws-ga-how].
 
 ## Practical examples
 

@@ -23,6 +23,8 @@ references:
       - quote: "all IP addresses for the regional endpoint were immediately removed"
         supports: "Deleting the overwritten plan removed every IP address from the regional endpoint"
       - quote: "the system was left in an inconsistent state that prevented subsequent plan updates from being applied by any DNS Enactors"
+        supports: "No DNS Enactor could apply later plan updates"
+      - quote: "This situation ultimately required manual operator intervention to correct."
         supports: "The automation could not repair the state, which required manual operator intervention"
       - quote: "Customers were able to resolve the DynamoDB endpoint and establish successful connections as cached DNS records expired between 2:25 AM and 2:40 AM"
         supports: "Clients recovered only as cached records expired, after DNS had been restored"

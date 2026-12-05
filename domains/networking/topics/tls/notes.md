@@ -55,6 +55,8 @@ references:
     anchors:
       - quote: "the server SHALL respond with a fatal \"no_application_protocol\" alert"
         supports: "No ALPN overlap yields fatal no_application_protocol alert"
+      - quote: "no_application_protocol(120)"
+        supports: "Alert no_application_protocol has code 120"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -67,6 +69,8 @@ references:
     anchors:
       - quote: "Implementations of HTTP/2 MUST use TLS version 1.2"
         supports: "HTTP/2 over TLS requires TLS 1.2 or higher"
+      - quote: "The TLS implementation MUST support the Server Name Indication (SNI)"
+        supports: "HTTP/2 TLS implementations must support SNI"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -88,6 +92,10 @@ references:
     anchors:
       - quote: "The wildcard character appears only as the complete content of the left-most label"
         supports: "Wildcard only as the whole left-most label"
+      - quote: "A wildcard in a presented identifier can only match one label in a reference identifier."
+        supports: "A wildcard matches one label only"
+      - quote: "Wildcard certificates automatically vouch for any single-label hostnames within their domain, but not multiple levels of domains."
+        supports: "Wildcard certificates do not cover multiple levels, e.g. a.b.example.com"
   - id: rfc8996
     title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
     url: https://www.rfc-editor.org/rfc/rfc8996
@@ -98,8 +106,10 @@ references:
     section: "4 Do Not Use TLS 1.0; 5 Do Not Use TLS 1.1"
     kind: spec
     anchors:
-      - quote: "TLS 1.1 MUST NOT be used"
-        supports: "TLS 1.0 and 1.1 must not be used or negotiated (TLS 1.0 has the matching sentence)"
+      - quote: "TLS 1.0 MUST NOT be used. Negotiation of TLS 1.0 from any version of TLS MUST NOT be permitted."
+        supports: "TLS 1.0 must not be used or negotiated"
+      - quote: "TLS 1.1 MUST NOT be used. Negotiation of TLS 1.1 from any version of TLS MUST NOT be permitted."
+        supports: "TLS 1.1 must not be used or negotiated"
   - id: rfc9325
     title: "RFC 9325: Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
     url: https://www.rfc-editor.org/rfc/rfc9325
@@ -155,8 +165,8 @@ references:
     anchors:
       - quote: "default: 'TLSv1.2' , unless changed using CLI options"
         supports: "tls.DEFAULT_MIN_VERSION default is TLSv1.2"
-      - quote: "the server certificate is verified against the list of supplied CAs"
-        supports: "rejectUnauthorized verifies the server certificate; default true"
+      - quote: "verified against the list of supplied CAs. An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "tls.connect rejectUnauthorized verifies the server certificate; default true"
       - quote: "unable to verify the first certificate"
         supports: "Verify error code UNABLE_TO_VERIFY_LEAF_SIGNATURE means the first certificate could not be verified"
   - id: node-cli
@@ -251,8 +261,8 @@ S -> C  [NewSessionTicket] ...                               later
 - **"HTTPS hides which site I visit."** The hostname is visible in SNI (and usually DNS) unless ECH is in use [@rfc9849].
 - **"Resumption makes TLS 1.3 faster by a round trip."** It saves the certificate and signature; only 0-RTT removes the round trip [@rfc8446].
 - **"0-RTT is free speed."** Early data can be replayed; send no unsafe methods in it [@rfc8470] [@rfc8446].
-- **"It works in my browser."** Trust is per client. A server that omits its intermediate fails in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` [@node-tls].
-- **"`*.example.com` covers everything under example.com."** One label only; not the apex, not `a.b.example.com` [@rfc9525].
+- **"It works in my browser."** Trust is per client. An omitted intermediate can fail in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` (inference) [@node-tls].
+- **"`*.example.com` covers everything under example.com."** One label only (not `a.b.example.com`) [@rfc9525]; no apex (inference).
 - **"s_client connected, so the certificate is fine."** `s_client` continues after verification errors by design [@openssl-s-client].
 
 ## Practical implications

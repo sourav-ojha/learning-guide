@@ -30,8 +30,10 @@ references:
     section: "3.2 Request Target; 6 Message Body; 9.3 Persistence; 11.2 Request Smuggling"
     kind: spec
     anchors:
-      - quote: "is always terminated by the first empty line after the header fields, regardless of the header fields present in the message"
-        supports: "1xx, 204, 304 and HEAD responses never have a body"
+      - quote: "Any response to a HEAD request and any response with a 1xx (Informational), 204 (No Content), or 304 (Not Modified) status code is always terminated"
+        supports: "Responses to HEAD and 1xx, 204, 304 responses end at the first empty line after the header fields"
+      - quote: "regardless of the header fields present in the message, and thus cannot contain a message body or trailer section"
+        supports: "1xx, 204, 304 and HEAD responses never have a body, whatever the headers say"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113

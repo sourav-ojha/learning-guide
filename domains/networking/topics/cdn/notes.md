@@ -17,6 +17,8 @@ references:
         supports: "Origin Shield consolidates concurrent requests for the same object into as few as one origin request"
       - quote: "get and head requests that have a time to live (ttl) setting of less than 3600 seconds are considered dynamic requests"
         supports: "GET/HEAD with TTL under 3600 s count as dynamic requests for Origin Shield billing"
+      - quote: "For dynamic (non-cacheable) requests that are proxied to the origin, Origin Shield is always an incremental layer."
+        supports: "For dynamic requests Origin Shield is always an incremental layer"
   - id: cf-tiered
     title: "Tiered Cache"
     url: https://developers.cloudflare.com/cache/how-to/tiered-cache/
@@ -104,7 +106,7 @@ references:
 
 ## Common misconceptions
 
-- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as a poor fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
+- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as possibly not a good fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
 - "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are not purged by a CDN purge (inference).
 - "More cache layers always cost less." Shield adds per-request charges [@cf-origin-shield].
 

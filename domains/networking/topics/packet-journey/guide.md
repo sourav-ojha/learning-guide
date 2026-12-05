@@ -101,8 +101,12 @@ references:
     section: "3.1 Header Format; 3.5 Establishing a Connection; 3.5.2 Reset Generation"
     kind: spec
     anchors:
-      - quote: "The pseudo-header is 96 bits for IPv4 and 320 bits for IPv6"
-        supports: "TCP checksum covers a pseudo-header with the IP addresses"
+      - quote: "The checksum also covers a pseudo-header ( Figure 2 ) conceptually prefixed to the TCP header"
+        supports: "TCP checksum covers a pseudo-header"
+      - quote: "Source Address: the IPv4 source address in network byte order"
+        supports: "The IPv4 pseudo-header contains the source address (and destination address)"
+      - quote: "Destination Address: the IPv4 destination address in network byte order"
+        supports: "The IPv4 pseudo-header contains the destination address"
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"
     url: https://www.rfc-editor.org/rfc/rfc1034
@@ -135,7 +139,9 @@ references:
     kind: spec
     anchors:
       - quote: "All handshake messages after the ServerHello are now encrypted"
-        supports: "TLS 1.3 encrypts everything after ServerHello"
+        supports: "TLS 1.3 encrypts all handshake messages after ServerHello"
+      - quote: "validated the Finished message from its peer, it may begin to send and receive Application Data over the connection"
+        supports: "Application data may flow once Finished has been sent and the peer's Finished validated"
   - id: rfc6066
     title: "RFC 6066: Transport Layer Security (TLS) Extensions: Extension Definitions"
     url: https://www.rfc-editor.org/rfc/rfc6066
@@ -340,7 +346,7 @@ The backend learns about the client only from what the proxy put in the HTTP mes
 
 ### Step 6: authenticate and encrypt (TLS)
 
-On the established TCP connection the client sends a ClientHello. It carries the server name wanted (SNI) so a multi-site server can pick the certificate [@rfc6066], and the application protocols offered (ALPN), one of which the server picks with no extra round trip [@rfc7301]. In TLS 1.3 everything after ServerHello is encrypted, and the client can send data right after its Finished, one round trip after the ClientHello [@rfc8446].
+On the established TCP connection the client sends a ClientHello. It carries the server name wanted (SNI) so a multi-site server can pick the certificate [@rfc6066], and the application protocols offered (ALPN), one of which the server picks with no extra round trip [@rfc7301]. In TLS 1.3 handshake messages after ServerHello are encrypted; the client may send data after its Finished, one round trip after the ClientHello [@rfc8446].
 
 Once TLS is up, only an endpoint that terminates it sees the HTTP request; everything else still sees L2 to L4. See [TLS](topic:tls).
 
