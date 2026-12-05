@@ -106,7 +106,7 @@ jobs:
           claude_args: |
             --model ${{ vars.REVIEW_MODEL || vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
             --max-turns ${{ vars.REVIEW_MAX_TURNS || '120' }}
-            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Write(/research/out/review.md)"
+            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Write(/research/out/review.md),Write(research/out/review.md),Write(/${{ github.workspace }}/research/out/review.md)"
             --disallowedTools "NotebookEdit,Agent,Bash"
 
       - name: Unlock
