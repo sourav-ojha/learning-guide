@@ -14,6 +14,11 @@ references:
     accessed: 2026-12-02
     section: "3.7 Intermediaries; 9.3.6 CONNECT; 15.6.3 502 Bad Gateway; 15.6.4 503 Service Unavailable; 15.6.5 504 Gateway Timeout"
     kind: spec
+    anchors:
+      - quote: "switch the connection to tunnel mode"
+        supports: "2xx response to CONNECT switches the connection to tunnel mode"
+      - quote: "did not receive a timely response from an upstream server"
+        supports: "504 means the gateway or proxy got no timely upstream response"
   - id: rfc7239
     title: "RFC 7239: Forwarded HTTP Extension"
     url: https://www.rfc-editor.org/rfc/rfc7239
@@ -23,6 +28,9 @@ references:
     accessed: 2026-12-02
     section: "4 Forwarded HTTP Header Field; 8.1 Header Validity and Integrity"
     kind: spec
+    anchors:
+      - quote: "field should be turned off by default"
+        supports: "Forwarded header recommended to be off by default"
   - id: proxy-protocol
     title: "The PROXY protocol, versions 1 and 2"
     url: https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt
@@ -32,6 +40,11 @@ references:
     accessed: 2026-12-02
     section: "Security considerations; 2.1 Human-readable header format (Version 1)"
     kind: official-docs
+    anchors:
+      - quote: "MUST be configured to only receive the protocol described in this specification and MUST not try to guess whether the protocol header is present"
+        supports: "PROXY protocol receiver must be configured to expect the header and must not guess"
+      - quote: "SHOULD ensure proper access filtering so that only trusted proxies are allowed"
+        supports: "Accept PROXY protocol only from trusted proxies"
 ---
 
 ## Core ideas

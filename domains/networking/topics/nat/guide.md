@@ -19,6 +19,11 @@ references:
     accessed: 2026-12-02
     section: "4.1 Address and Port Mapping; 4.3 Mapping Refresh; 5 Filtering Behavior; 6 Hairpinning"
     kind: spec
+    anchors:
+      - quote: "A NAT UDP mapping timer MUST NOT expire in less than two minutes"
+        supports: "UDP mapping timer floor of two minutes"
+      - quote: "A NAT MUST have an \"Endpoint-Independent Mapping\" behavior"
+        supports: "RFC 4787 requires endpoint-independent mapping"
   - id: rfc5382
     title: "RFC 5382: NAT Behavioral Requirements for TCP"
     url: https://www.rfc-editor.org/rfc/rfc5382
@@ -26,6 +31,11 @@ references:
     accessed: 2026-12-02
     section: "REQ-4 unsolicited inbound SYN; REQ-5 idle timeouts (updated by RFC 7857, not read)"
     kind: spec
+    anchors:
+      - quote: "MUST NOT be less than 2 hours 4 minutes"
+        supports: "TCP established-connection idle timeout minimum of 2 hours 4 minutes"
+      - quote: "A NAT MUST NOT respond to an unsolicited inbound SYN packet for at least 6 seconds after the packet is received"
+        supports: "Unsolicited inbound SYN is not answered for at least 6 seconds"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -33,12 +43,20 @@ references:
     accessed: 2026-12-03
     section: "Internet connection drops after 350 seconds; Cannot initiate more connections; TCP connection to a destination fails; IPsec connection cannot be established"
     kind: official-docs
+    anchors:
+      - quote: "idle for 350 seconds or more, the connection times out"
+        supports: "AWS NAT gateway idle timeout is 350 seconds"
+      - quote: "a NAT gateway returns an RST packet to any resources behind the NAT gateway that attempt to continue the connection"
+        supports: "After timeout the NAT gateway answers later packets with RST, not FIN"
   - id: aws-nat-metrics
     title: "NAT gateway metrics and dimensions"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "there was no activity for the last 350 seconds"
+        supports: "IdleTimeoutCount: connections move to idle after 350 s without activity"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
@@ -52,12 +70,19 @@ references:
         supports: "NAT gateway 55,000 limit applies per unique destination, not per gateway"
       - quote: "up to 8 IPv4 addresses"
         supports: "Zonal NAT gateway address limit"
+      - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default"
+        supports: "Public NAT gateway defaults to 2 Elastic IPs; quota request can raise it"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    anchors:
+      - quote: "support up to 32 IP addresses per Availability Zone"
+        supports: "Regional NAT gateway supports up to 32 addresses per zone"
+      - quote: "Regional NAT gateways do not support private NAT"
+        supports: "Regional NAT gateways do not support private NAT"
   - id: whatsnew-regional-nat
     title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
     url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
