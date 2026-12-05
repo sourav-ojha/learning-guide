@@ -25,6 +25,10 @@ references:
         supports: "Classic DNS limits a UDP message to 512 bytes (excluding IP/UDP headers)"
       - quote: "prefixed with a two byte length field"
         supports: "DNS over TCP prefixes each message with a two-byte length"
+      - quote: "Longer messages are truncated and the TC bit is set in the header"
+        supports: "A response that does not fit is truncated and the TC bit is set"
+      - quote: "A <domain-name> which specifies a host willing to act as a mail exchange for the owner name"
+        supports: "MX: a mail exchange host"
   - id: rfc2181
     title: "RFC 2181: Clarifications to the DNS Specification"
     url: https://www.rfc-editor.org/rfc/rfc2181
@@ -35,6 +39,12 @@ references:
     anchors:
       - quote: "the TTLs of all RRs in an RRSet must be the same"
         supports: "All records in an RRset carry the same TTL"
+      - quote: "The domain name used as the value of a NS resource record, or part of the value of a MX resource record must not be an alias"
+        supports: "NS and MX targets must never be aliases: the domain name used as the value of a NS record or part of an MX record must not be an alias; MX target must not be an alias"
+      - quote: "Searching for either NS or MX records causes \"additional section processing\""
+        supports: "NS and MX targets: the server appends their address records to the answer in additional section processing, so the client needs no extra query"
+      - quote: "it should ignore that response, and query again, using a mechanism, such as a TCP connection, that will permit larger replies"
+        supports: "A response with TC set: the client should discard it and retry over TCP"
   - id: rfc2308
     title: "RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)"
     url: https://www.rfc-editor.org/rfc/rfc2308
@@ -85,6 +95,8 @@ references:
     anchors:
       - quote: "All general-purpose DNS implementations MUST support both"
         supports: "Every general-purpose DNS implementation must support both UDP and TCP"
+      - quote: "it takes the TC flag as an indication that it should retry over TCP instead"
+        supports: "The client should discard a truncated response and retry over TCP"
   - id: rfc3596
     title: "RFC 3596: DNS Extensions to Support IP Version 6"
     url: https://www.rfc-editor.org/rfc/rfc3596
@@ -123,6 +135,14 @@ references:
         supports: "resolv.conf timeout default is 5 seconds (capped at 30)"
       - quote: "Resolver queries having fewer than ndots dots (default is 1) in them"
         supports: "ndots default is 1; names with fewer dots are tried with each search suffix"
+      - quote: "Sets a threshold for the number of dots which must appear in a name"
+        supports: "ndots: a name with fewer dots than the threshold (two dots, fewer than five) is tried with the search suffixes first, with glibc an absolute query only when the threshold is met"
+      - quote: "By default, glibc performs IPv4 and IPv6 lookups in parallel since glibc 2.9"
+        supports: "glibc looks up A and AAAA in parallel, so each name tried costs two queries"
+      - quote: "Sets the amount of time the resolver will wait for a response from a remote name server before retrying the query via a different name server"
+        supports: "If the first nameserver is unreachable the stub waits timeout before trying the next"
+      - quote: "the resolver library queries them in the order listed"
+        supports: "Nameservers are tried in the order listed"
   - id: node-dns
     title: "Node.js documentation: DNS"
     url: https://nodejs.org/api/dns.html
@@ -172,6 +192,10 @@ references:
         supports: "dig does not apply the resolv.conf search list unless +search is set"
       - quote: "recursion is automatically disabled when the +nssearch or +trace query option is used"
         supports: "+trace turns recursion off"
+      - quote: "This option ignores [or does not ignore] truncation in UDP responses instead of retrying with TCP"
+        supports: "+ignore suppresses dig's default TCP retry after a truncated UDP response"
+      - quote: "By default, TCP retries are performed"
+        supports: "dig retries over TCP by default when TC is set"
   - id: systemd-resolved
     title: "systemd-resolved.service(8)"
     url: https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html
@@ -267,7 +291,7 @@ A record has an owner name, class (`IN`), type, TTL and data. Records with the s
 
 - A name that has a CNAME may have no other data. This guarantees an alias and its canonical name cannot disagree [@rfc1034]. The only exception is DNSSEC records [@rfc2181].
 - A name may have only one CNAME [@rfc2181].
-- NS and MX targets must be names with address records, never aliases [@rfc2181].
+- NS and MX targets must never be aliases; the server appends their address records to the answer so the client needs no extra query [@rfc2181].
 
 The apex restriction follows from the first rule. The zone apex is the name that owns the SOA and the zone's NS RRset, and those records are mandatory in every zone [@rfc9499][@rfc2181]. A CNAME there would have to coexist with them, which the rule forbids. So `www.example.com CNAME lb-123.elb.amazonaws.com` is legal and `example.com CNAME ...` is not.
 
@@ -420,7 +444,7 @@ $ dig @1.1.1.1 google.com TXT +noedns
 ;; MSG SIZE  rcvd: 1176
 ```
 
-Without EDNS the 1176-byte answer cannot fit in 512 bytes, so the server sets `tc`; `+ignore` suppresses dig's default TCP retry [@dig-man]. `dig +tcp` tests the TCP path alone.
+Without EDNS the 1176-byte answer cannot fit in 512 bytes [@rfc1035], so the server sets `tc`; `+ignore` suppresses dig's default TCP retry [@dig-man]. `dig +tcp` tests the TCP path alone.
 
 ### Worked example: ndots in Kubernetes
 

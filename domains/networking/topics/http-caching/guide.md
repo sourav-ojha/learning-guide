@@ -27,6 +27,20 @@ references:
         supports: 'a cache must invalidate the target URI on a non-error response to an unsafe method'
       - quote: 'the cache MUST generate an error response rather than reuse the stale response. The generated status code SHOULD be 504 (Gateway Timeout)'
         supports: 'must-revalidate: a disconnected cache generates an error, 504 recommended (SHOULD)'
+      - quote: "A cache MUST NOT store a response to a request unless"
+        supports: "A cache must not store a response unless it understands the method and status, no-store is absent, and there is a storability signal"
+      - quote: "the no-store cache directive is not present in the response"
+        supports: "A cache must not store a response unless no-store is absent"
+      - quote: "a private response directive, if the cache is not shared"
+        supports: "Storability signals: public, private (private caches only), Expires, max-age, s-maxage (shared only), or a heuristically cacheable status"
+      - quote: "a status code that is defined as heuristically cacheable"
+        supports: "Storability signal: a status that is heuristically cacheable"
+      - quote: "A stored response with a Vary header field value containing a member \"*\" always fails to match"
+        supports: "Vary: * never matches"
+      - quote: "the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match"
+        supports: "If the stored response has Vary, it is reusable only when the named request headers match those of the original request"
+      - quote: "The unqualified private response directive indicates that a shared cache MUST NOT store the response"
+        supports: "private: shared caches must not store"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -36,11 +50,15 @@ references:
     kind: spec
     anchors:
       - quote: 'The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response'
-        supports: 'a 304 must carry the Cache-Control, Expires, ETag, Vary, Date and Content-Location fields a 200 would have had'
+        supports: 'A 304 must carry the Cache-Control, Expires, ETag, Vary, Date and Content-Location fields that a 200 would have, so the cache can update its stored metadata'
       - quote: 'Weak validators are only usable when the client does not require exact equality with previously obtained representation data, such as when validating a cache entry'
         supports: 'weak ETags suit cache validation but not uses needing exact equality'
       - quote: 'Strong validators are usable for all conditional requests, including cache validation, partial content ranges, and "lost update" avoidance.'
         supports: 'strong validators cover range requests and lost-update avoidance; weak ones only cache validation-type uses'
+      - quote: "same validator for a representation with a gzip content coding applied as it does for a representation with no content coding, then that validator is weak"
+        supports: "Weak vs strong ETags: a weak ETag survives re-compression, the same validator for gzip and identity representations is weak"
+      - quote: "A client MUST NOT generate an If-Range header field containing an entity tag that is marked as weak"
+        supports: "Strong is required for range requests: a weak ETag cannot be used in If-Range"
   - id: rfc8246
     title: "RFC 8246: HTTP Immutable Responses"
     url: https://www.rfc-editor.org/rfc/rfc8246
@@ -61,6 +79,8 @@ references:
     anchors:
       - quote: 'an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned'
         supports: 'stale-if-error errors include 500, 502, 503, 504'
+      - quote: "caches MAY serve the response in which it appears after it becomes stale, up to the indicated number of seconds"
+        supports: "stale-while-revalidate=N: serve stale up to N seconds while refreshing in the background"
 ---
 
 ## Why it matters
