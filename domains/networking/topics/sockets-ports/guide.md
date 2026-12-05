@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc6056
     org: IETF
     published: 2011-01
-    accessed: 2026-12-04
+    accessed: 2026-12-03
     section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
   - id: linux-ip7
@@ -38,14 +38,14 @@ references:
     title: "accept(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/accept.2.html
     org: Linux man-pages
-    accessed: 2026-12-04
+    accessed: 2026-11-30
     section: "Return value; Errors; accept4()"
     kind: official-docs
   - id: linux-getrlimit2
     title: "getrlimit(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
     org: Linux man-pages
-    accessed: 2026-12-04
+    accessed: 2026-11-30
     section: "RLIMIT_NOFILE; prlimit"
     kind: official-docs
   - id: linux-ip-sysctl
