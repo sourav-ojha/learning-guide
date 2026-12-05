@@ -140,6 +140,11 @@ jobs:
         continue-on-error: true
         run: node scripts/check-anchors.mjs --out research/out/anchors.json
 
+      - name: Report claim coverage
+        if: env.RUN_MODE == 'weekly'
+        continue-on-error: true
+        run: node scripts/claim-coverage.mjs --out research/out/claim-coverage.json
+
       - name: Check reference section titles
         if: env.RUN_MODE == 'weekly'
         continue-on-error: true
