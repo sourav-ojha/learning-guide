@@ -18,6 +18,8 @@ references:
         supports: "Example false-timeout rate 0.1% at p99.9"
       - quote: "the load on the database will increase 243x"
         supports: "Three retries at each of five layers gives 243x database load"
+      - quote: "a five-deep stack of service calls. It ends with a query to a database, and three retries at each layer"
+        supports: "The AWS example is a five-deep stack with three retries at each layer"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -29,6 +31,10 @@ references:
     anchors:
       - quote: "A proxy MUST NOT automatically retry non-idempotent requests"
         supports: "Proxies must not automatically retry non-idempotent requests"
+      - quote: "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent"
+        supports: "Clients should not auto-retry non-idempotent methods unless they know the request is idempotent"
+      - quote: "PUT , DELETE , and safe request methods are idempotent"
+        supports: "PUT, DELETE and safe methods are idempotent"
   - id: grpc-deadlines
     title: "gRPC: Deadlines"
     url: https://grpc.io/docs/guides/deadlines/

@@ -36,6 +36,10 @@ references:
     anchors:
       - quote: "It runs the BPF program at the earliest possible point in software, namely at the moment the network driver receives the packet"
         supports: "XDP runs in the driver at the earliest software point"
+      - quote: "the driver just picked up the packet from its receive rings, without having done any expensive operations such as allocating an skb"
+        supports: "At XDP the driver has just taken the packet from the receive rings, before skb allocation"
+      - quote: "without having pushed the packet into the GRO engine"
+        supports: "XDP runs before the packet enters the GRO engine"
       - quote: "will not operate at the performance rate of the native or offloaded modes"
         supports: "Generic XDP is slower than native or offloaded"
       - quote: "as opposed to ingress only in the case of XDP"

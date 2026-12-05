@@ -48,6 +48,10 @@ references:
     anchors:
       - quote: "An EC2 instance in a dual-stack subnet can only retrieve its IPv6 address from the IPv6 DHCP server."
         supports: "Dual-stack subnet instance gets only its IPv6 address, not DNS settings, from the IPv6 DHCP server"
+      - quote: "It cannot retrieve any additional network configurations from the IPv6 DHCP server, such as DNS server names or domain names."
+        supports: "Dual-stack subnet instance cannot get DNS server names or domain names from the IPv6 DHCP server"
+      - quote: "An EC2 instance in a IPv6-only subnet can retrieve its IPv6 address from the IPv6 DHCP server and can retrieve additional networking configuration information"
+        supports: "IPv6-only subnet instance can also retrieve DNS server names and domain names from the IPv6 DHCP server"
   - id: aws-dhcp-concepts
     title: "Amazon VPC User Guide: DHCP option set concepts"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/DHCPOptionSetConcepts.html
@@ -57,6 +61,10 @@ references:
     anchors:
       - quote: "The default lease time is 140 seconds. Lease renewal typically occurs when half of the lease time has elapsed."
         supports: "VPC IPv6 default lease 140 s; renewal typically at half the lease"
+      - quote: "IPv6 Preferred Lease Time : How frequently a running instance with an IPv6 assigned to it goes through DHCPv6 lease renewal. The default lease time is 140 seconds."
+        supports: "The 140 s default is the IPv6 preferred lease time"
+      - quote: "Acceptable values are between 140 and 4294967295 seconds"
+        supports: "Custom option set IPv6 preferred lease time range is 140 to 4294967295 s"
       - quote: "For EC2 instances built on the Nitro System , AWS configures 169.254.169.253 as the default domain name server."
         supports: "Nitro instances get 169.254.169.253 as DNS when the VPC has no option set"
   - id: aws-imds

@@ -22,7 +22,15 @@ references:
       - quote: "60 Peer certificate cannot be authenticated with known CA certificates."
         supports: "curl exit 60 is certificate not verifiable"
       - quote: "time_connect The time, in seconds, it took from the start until the TCP connect to the remote host (or proxy) was completed."
-        supports: "time_connect is measured from the start of the transfer (cumulative), as are the other time_* variables"
+        supports: "time_connect is measured from the start of the transfer (cumulative)"
+      - quote: "time_namelookup The time, in seconds, it took from the start until the name resolving was completed."
+        supports: "time_namelookup is measured from the start"
+      - quote: "time_appconnect The time, in seconds, it took from the start until the SSL/SSH/etc connect/handshake to the remote host was completed."
+        supports: "time_appconnect is measured from the start"
+      - quote: "time_starttransfer The time, in seconds, it took from the start until the first byte was received."
+        supports: "time_starttransfer is measured from the start"
+      - quote: "time_total The total time, in seconds, that the full operation lasted."
+        supports: "time_total is the duration of the full operation"
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
     url: https://www.rfc-editor.org/rfc/rfc9293
@@ -73,7 +81,7 @@ references:
 ## Facts worth remembering
 
 - curl exit 6: could not resolve host; 7: failed to connect; 28: timeout; 35: TLS handshake error; 60: certificate not verifiable [@curl-manpage].
-- `time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer` and `time_total` are all measured from the start of the transfer [@curl-manpage].
+- `time_namelookup`, `time_connect`, `time_appconnect`, `time_starttransfer` and `time_total` are each measured from the start of the transfer, so they are cumulative; `time_total` is the duration of the full operation [@curl-manpage].
 - A SYN with no matching connection is rejected with RST [@rfc9293].
 - Ping uses Echo and Echo Reply, and Time Exceeded is the message a gateway may send when TTL reaches zero [@rfc792]. Inference: traceroute depends on those Time Exceeded replies; RFC 792 does not mention traceroute.
 

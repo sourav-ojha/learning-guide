@@ -39,8 +39,8 @@ references:
     section: "Echo or Echo Reply; Time Exceeded; Destination Unreachable"
     kind: spec
     anchors:
-      - quote: "3 = port unreachable; 4 = fragmentation needed and DF set"
-        supports: "ICMP type 3 code 3 is port unreachable, code 4 fragmentation needed"
+      - quote: "0 = net unreachable; 1 = host unreachable; 2 = protocol unreachable; 3 = port unreachable; 4 = fragmentation needed and DF set"
+        supports: "ICMP type 3 codes: 0 net, 1 host, 2 protocol, 3 port unreachable, 4 fragmentation needed"
 ---
 
 ## Why it matters

@@ -37,7 +37,7 @@ references:
         supports: "ALPN is required unless another mechanism is used"
       - quote: "endpoints must immediately close a connection"
         supports: "ALPN failure closes the connection"
-      - quote: "code 0x0178; see Section 4.8) if an application protocol is not negotiated"
+      - quote: "QUIC clients must use error 0x0178 to terminate a connection when ALPN negotiation fails"
         supports: "no_application_protocol is error code 0x0178"
       - quote: "disabling 0-RTT entirely is the most effective defense against replay attack"
         supports: "most effective defence against 0-RTT replay is disabling it"
@@ -49,7 +49,7 @@ references:
     section: "6 Loss Detection; 7 Congestion Control; 7.2 Initial and Minimum Congestion Window"
     kind: spec
     anchors:
-      - quote: "The recommended initial value for the packet reordering threshold (kPacketThreshold) is 3"
+      - quote: "(kPacket Threshold) is 3, based on best practices for TCP loss detection"
         supports: "recommended initial packet threshold of 3"
       - quote: "expressed as an RTT multiplier, is 9/8"
         supports: "recommended time threshold is 9/8 RTT"

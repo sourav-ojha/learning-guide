@@ -99,7 +99,7 @@ references:
         supports: "Exceeding RLIMIT_NOFILE yields EMFILE"
       - quote: "a child process created via fork(2) inherits its parent's resource limits"
         supports: "Children inherit limits across fork"
-      - quote: "Resource limits are preserved across execve(2)."
+      - quote: "Resource limits are preserved across execve"
         supports: "Limits are preserved across execve"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"

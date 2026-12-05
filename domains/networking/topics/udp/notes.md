@@ -125,6 +125,8 @@ references:
         supports: "QUIC needs 1,200-byte datagrams"
       - quote: "UDP datagrams MUST NOT be fragmented at the IP layer."
         supports: "QUIC forbids IP-layer fragmentation of its UDP datagrams"
+      - quote: "QUIC MUST NOT be used if the network path cannot support a maximum datagram size of at least 1200 bytes"
+        supports: "QUIC must not run on a path that cannot carry 1,200-byte datagrams"
   - id: linux-udp7
     title: "udp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/udp.7.html

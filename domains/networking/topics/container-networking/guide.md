@@ -12,8 +12,10 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "Network namespaces provide isolation of the system resources associated with networking: network devices, IPv4 and IPv6 protocol stacks, IP routing tables, firewall rules, the /proc/net directory (which is a symbolic link to /proc/ pid /net), the /sys/class/net directory, various files under /proc/sys/net, port numbers (sockets)"
-        supports: "A network namespace owns its devices, IP stacks, routing tables, firewall rules and port numbers"
+      - quote: "Network namespaces provide isolation of the system resources associated with networking: network devices, IPv4 and IPv6 protocol stacks, IP routing tables, firewall rules"
+        supports: "A network namespace owns its devices, IP stacks, routing tables and firewall rules"
+      - quote: "various files under /proc/sys/net, port numbers (sockets), and so on"
+        supports: "a network namespace isolates port numbers (sockets)"
       - quote: "When a network namespace is freed (i.e., when the last process in the namespace terminates)"
         supports: "a namespace is freed when its last process terminates"
       - quote: "When a namespace is freed, the veth(4) devices that it contains are destroyed."
@@ -48,8 +50,10 @@ references:
     anchors:
       - quote: "Docker routes container traffic in the nat table, which means that packets are diverted before it reaches the INPUT and OUTPUT chains that ufw uses"
         supports: "Published-port traffic bypasses ufw's INPUT/OUTPUT chains"
-      - quote: "it enables the sysctl settings net.ipv4.ip_forward and net.ipv6.conf.all.forwarding if they are not already enabled when it starts. When it does that, it also configures the firewall to drop forwarded packets unless they are explicitly accepted"
-        supports: "Docker enables IP forwarding if off, and sets the firewall to drop forwarded packets unless accepted"
+      - quote: "it enables the sysctl settings net.ipv4.ip_forward and net.ipv6.conf.all.forwarding if they are not already enabled when it starts"
+        supports: "Docker enables IP forwarding if it is not already enabled"
+      - quote: "it also configures the firewall to drop forwarded packets unless they are explicitly accepted"
+        supports: "Docker sets forwarding policy to drop (iptables backend) when it enables IP forwarding"
       - quote: "it will prevent your Docker host from acting as a router"
         supports: "default drop forwarding policy stops the host acting as a router"
       - quote: "it is likely to break container networking for the Docker Engine"

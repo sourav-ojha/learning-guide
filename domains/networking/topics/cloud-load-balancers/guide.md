@@ -79,8 +79,8 @@ references:
     anchors:
       - quote: "until the time-to-live (TTL) in the DNS record expires (60 seconds)"
         supports: "NLB DNS failover record TTL is 60 s"
-      - quote: "The default is disabled if the target group type is IP address and the target group protocol is TCP"
-        supports: "NLB client IP preservation defaults to disabled for ip target groups with TCP"
+      - quote: "The default is disabled if the target group type is IP address and the target group protocol is TCP or TLS. Otherwise, the default is enabled."
+        supports: "NLB client IP preservation defaults to disabled for ip target groups with TCP or TLS, otherwise enabled"
   - id: alb-logs
     title: "Access logs for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html

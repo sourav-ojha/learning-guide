@@ -61,6 +61,8 @@ references:
         supports: "max-prefix limit per peer is recommended"
       - quote: "only customer prefixes SHOULD be accepted, all others SHOULD be discarded"
         supports: "customer inbound filtering: accept only customer prefixes"
+      - quote: "In this case, the following prefixes received from a BGP peer will be filtered"
+        supports: "inbound filtering with Internet peers (loose option) drops non-globally-routable prefixes"
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
     url: https://www.rfc-editor.org/rfc/rfc7908

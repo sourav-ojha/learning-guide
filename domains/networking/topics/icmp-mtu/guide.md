@@ -53,7 +53,7 @@ references:
     anchors:
       - quote: "it does not depend on the delivery of ICMP messages"
         supports: "PLPMTUD does not depend on ICMP delivery"
-      - quote: "The isolated loss of a probe packet (with or without an ICMP Packet Too Big message) is treated as an indication of an MTU limit, and not as a congestion indicator"
+      - quote: "The isolated loss of a probe packet (with or without an ICMP Packet Too Big message) is treated as an indication of an MTU limit"
         supports: "isolated probe loss is treated as an MTU limit"
   - id: rfc6691
     title: "RFC 6691: TCP Options and Maximum Segment Size (MSS)"

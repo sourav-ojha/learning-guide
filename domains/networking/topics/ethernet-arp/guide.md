@@ -31,6 +31,12 @@ references:
         supports: "A host implementing RFC 5227 must probe before using an address"
       - quote: "PROBE_NUM 3 (number of probe packets) PROBE_MIN 1 second (minimum delay until repeated probe) PROBE_MAX 2 seconds (maximum delay until repeated probe)"
         supports: "3 probes spaced 1 to 2 s apart"
+      - quote: "ARP Request packets are more likely to work correctly with more existing ARP implementations, some of which may not implement RFC 826 entirely correctly"
+        supports: "Announcements use ARP Requests because they work with more existing implementations"
+      - quote: "Unexpected unsolicited Replies may be ignored"
+        supports: "Some implementations may ignore unsolicited ARP Replies"
+      - quote: "This is NOT RECOMMENDED for general use"
+        supports: "Broadcast ARP Replies are not recommended for general use"
       - quote: "in the worst case by no more than a factor of two"
         supports: "Broadcast ARP replies increase broadcast traffic by at most a factor of two"
   - id: ip-neighbour
@@ -60,6 +66,8 @@ references:
     anchors:
       - quote: "If learning if off, the bridge will end up flooding any traffic for which it has no FDB entry. By default this flag is on."
         supports: "Per-port learning is on by default; without an FDB entry traffic is flooded"
+      - quote: "Controls whether unicast traffic for which there is no FDB entry will be flooded towards this given port. By default this flag is on."
+        supports: "The per-port flood flag is on by default and floods unicast with no FDB entry"
 ---
 
 ## Why it matters
@@ -96,7 +104,7 @@ The RFC says aging or timeouts "may be desirable" and lists options (clear on co
 
 ### Address conflict detection and announcements
 
-A host implementing RFC 5227 must probe before using an address: broadcast requests with all-zero sender IP, 3 of them 1 to 2 s apart [@rfc5227]. After acquiring, it sends 2 announcements 2 s apart (sender and target IP both the address) to clear stale caches [@rfc5227]. Afterwards, an ARP packet with my IP and another MAC is a conflict; the host may stop, may defend once, or (for hosts such as routers) may defend indefinitely [@rfc5227]. RFC 5227 uses requests rather than replies for announcements because some implementations may reject unsolicited replies [@rfc5227].
+A host implementing RFC 5227 must probe before using an address: broadcast requests with all-zero sender IP, 3 of them 1 to 2 s apart [@rfc5227]. After acquiring, it sends 2 announcements 2 s apart (sender and target IP both the address) to clear stale caches [@rfc5227]. Afterwards, an ARP packet with my IP and another MAC is a conflict; the host may stop, may defend once, or (for hosts such as routers) may defend indefinitely [@rfc5227]. RFC 5227 uses requests rather than replies for announcements because requests are more likely to work with existing ARP implementations, some of which may ignore unexpected unsolicited replies [@rfc5227].
 
 ### Switching
 

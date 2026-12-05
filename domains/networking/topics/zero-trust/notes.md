@@ -30,7 +30,11 @@ references:
       - quote: "Users with special privileges, such as developers or system administrators, require additional scrutiny when being assigned attributes or roles"
         supports: "Privileged accounts need extra scrutiny when assigning attributes"
       - quote: "Incomplete knowledge will most often lead to a business process failure where the PE denies requests due to insufficient information"
-        supports: "Incomplete inventory makes the engine deny legitimate requests"
+        supports: "Incomplete knowledge makes the policy engine deny requests for lack of information"
+      - quote: "Migrating to ZTA requires an organization to have detailed knowledge of its assets (physical and virtual), subjects (including user privileges), and business processes."
+        supports: "The knowledge in question covers assets, subjects and business processes"
+      - quote: "This is especially an issue if there are unknown \"shadow IT\" deployments operating within an organization."
+        supports: "Unknown shadow IT makes the incomplete-knowledge problem worse"
 ---
 
 ## Core ideas
@@ -64,7 +68,7 @@ references:
 
 ## Practical implications
 
-- Inventory first: incomplete knowledge will most often make the policy engine deny legitimate requests, especially with shadow IT [@nist800207].
+- Inventory first: incomplete knowledge of assets, subjects and business processes will most often make the policy engine deny requests for lack of information, especially with unknown shadow IT [@nist800207].
 - Make service identity real (see [mTLS](topic:mtls)); network position is a weak identity.
 - Treat privileged accounts with extra scrutiny when assigning attributes [@nist800207].
 

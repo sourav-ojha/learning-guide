@@ -26,7 +26,7 @@ references:
       - quote: "Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes"
         supports: "Policy is dynamic over client identity, application/service, requesting-asset state and other attributes"
       - quote: "Incomplete knowledge will most often lead to a business process failure where the PE denies requests due to insufficient information"
-        supports: "Incomplete inventory causes denials of legitimate requests"
+        supports: "Incomplete knowledge makes the policy engine deny requests for lack of information"
       - quote: "there should be a survey of assets, subjects, data flows, and workflows"
         supports: "Migration starts with a survey of assets, subjects, flows and workflows"
       - quote: "Organizations should seek to incrementally implement zero trust principles"
@@ -96,7 +96,7 @@ Surveying assets, subjects, data flows and workflows is the precondition; incomp
 
 | Symptom | Cause | Confirm |
 |---|---|---|
-| Legitimate requests denied | Incomplete inventory or attributes [@nist800207] | Decision logs: which attribute was missing |
+| Requests denied for lack of information | Incomplete knowledge of assets, subjects or attributes [@nist800207] | Decision logs: which attribute was missing |
 | Everything stops during an outage | Decision point is a dependency (inference) | Test with the policy engine unreachable |
 | Access persists after compromise | Trust evaluated once, not re-evaluated [@nist800207] | Session lifetime and reevaluation triggers |
 | Old path still open | Perimeter left in place (inference) | Reach resource from the old network without the proxy |

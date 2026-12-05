@@ -14,7 +14,9 @@ references:
     kind: official-docs
     anchors:
       - quote: "The MTU for inter-region VPC peering connections is 8500 bytes"
-        supports: "peering MTU 8500 inter-region (9001 in-region)"
+        supports: "peering MTU is 8500 bytes inter-region"
+      - quote: "the Maximum Transmission Unit (MTU) between VPC peering connections within the same Region is 9001 bytes"
+        supports: "peering MTU is 9001 bytes in-region"
       - quote: "it expires after 7 days"
         supports: "peering requests expire after 7 days if not accepted"
   - id: aws-tgw
@@ -77,6 +79,8 @@ references:
     anchors:
       - quote: "supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
         supports: "VPN MTU 1446, MSS 1406"
+      - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery."
+        supports: "AWS Site-to-Site VPN has no Path MTU Discovery"
 ---
 
 ## Core ideas

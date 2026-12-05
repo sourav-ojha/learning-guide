@@ -63,7 +63,11 @@ references:
     kind: official-docs
     anchors:
       - quote: "By default, a pod is non-isolated for ingress; all inbound connections are allowed."
-        supports: "pods non-isolated by default"
+        supports: "pods non-isolated for ingress by default"
+      - quote: "By default, a pod is non-isolated for egress; all outbound connections are allowed."
+        supports: "pods non-isolated for egress by default"
+      - quote: "both the egress policy on the source pod and the ingress policy on the destination pod need to allow the connection"
+        supports: "Both source egress and destination ingress must allow a connection"
       - quote: "Network policies do not conflict; they are additive."
         supports: "policies are additive"
   - id: k8s-ingress
@@ -110,7 +114,7 @@ references:
 | Pod resolv.conf (docs example) | search `<ns>.svc.cluster.local svc.cluster.local cluster.local`, `ndots:5` [@k8s-dns] |
 | Service `targetPort` | Defaults to `port` [@k8s-service] |
 | ClusterIP source IP | Not rewritten; NodePort and LB traffic alters it [@k8s-vips] |
-| Policy default | Non-isolated both directions [@k8s-netpol] |
+| Policy default | Non-isolated for ingress and for egress until a policy selects the pod for that direction [@k8s-netpol] |
 | Policy composition | Additive union; both source egress and destination ingress must allow [@k8s-netpol] |
 
 ## Common misconceptions
