@@ -126,6 +126,13 @@ references:
     accessed: 2026-11-30
     section: "socket.setKeepAlive(); socket.setNoDelay(); socket.setTimeout()"
     kind: official-docs
+    anchors:
+      - quote: "TCP_KEEPIDLE=initialDelay TCP_KEEPCNT=10 TCP_KEEPINTVL=1"
+        supports: "setKeepAlive sets 10 probes at 1 s interval"
+      - quote: "When an idle timeout is triggered the socket will receive a 'timeout' event but the connection will not be severed."
+        supports: "setTimeout only emits 'timeout'; it does not close the socket"
+      - quote: "noDelay <boolean> If set to true , it disables the use of Nagle's algorithm immediately after the socket is established. Default: false ."
+        supports: "net.Socket noDelay option defaults to false, so Nagle stays on"
   - id: node-http
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html

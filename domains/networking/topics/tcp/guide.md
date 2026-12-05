@@ -137,6 +137,11 @@ references:
     accessed: 2026-11-30
     section: "ERRORS"
     kind: official-docs
+    anchors:
+      - quote: "the timeout may be very long when syncookies are enabled on the server"
+        supports: "connect() ETIMEDOUT may take very long with server syncookies"
+      - quote: "Timeout while attempting connection."
+        supports: "ETIMEDOUT from connect() means timeout while attempting the connection"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -144,6 +149,17 @@ references:
     accessed: 2026-11-30
     section: "Signals; SO_KEEPALIVE; SO_REUSEADDR"
     kind: official-docs
+    anchors:
+      - quote: "When enabled, a close(2) or shutdown(2) will not return until all queued messages for the socket have been successfully sent or the linger timeout has been reached."
+        supports: "SO_LINGER enabled blocks close until data sent or timeout"
+      - quote: "Otherwise, the call returns immediately and the closing is done in the background."
+        supports: "Without linger, close returns at once and closing is in the background"
+      - quote: "For AF_INET sockets this means that a socket may bind, except when there is an active listening socket bound to the address."
+        supports: "SO_REUSEADDR allows bind unless a socket is actively listening on the address"
+      - quote: "Enable sending of keep-alive messages on connection- oriented sockets."
+        supports: "Keepalive applies only to sockets that enable SO_KEEPALIVE"
+      - quote: "SIGPIPE is sent to the writing process and EPIPE is returned"
+        supports: "Write to a shut-down socket: SIGPIPE and EPIPE"
   - id: ss8
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -151,6 +167,15 @@ references:
     accessed: 2026-11-30
     section: "OPTIONS (-o, -i); STATE-FILTER"
     kind: official-docs
+    anchors:
+      - quote: "All standard TCP states: established , syn-sent , syn-recv , fin-wait-1 , fin-wait-2 , time-wait , closed , close-wait , last-ack , listening and closing."
+        supports: "ss state names are lower-case RFC names (syn-recv abbreviated)"
+      - quote: "persist : zero window probe timer"
+        supports: "ss -o persist timer is the zero-window probe timer"
+      - quote: "keepalive : tcp keep alive timer"
+        supports: "ss timer name keepalive"
+      - quote: "timewait : timewait stage timer"
+        supports: "ss timer name timewait"
   - id: nstat8
     title: "nstat(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/nstat.8.html
@@ -299,7 +324,7 @@ What the local application sees depends on the socket's state when the RST arriv
 | CLOSE-WAIT (peer's FIN already received) | `EPIPE` | You wrote to a connection the peer had closed |
 | Any other | `ECONNRESET` | An open connection was aborted |
 
-A timeout is the absence of an answer. A firewall that silently drops your SYN and a powered-off host look identical: SYN retransmissions, then `ETIMEDOUT` [@linux-connect2].
+A timeout is the absence of an answer. A firewall that silently drops your SYN and a powered-off host look identical from the client (inference): SYN retransmissions, then `ETIMEDOUT`, which `connect(2)` documents as "Timeout while attempting connection" [@linux-connect2].
 
 ### Half-open connections and keepalive
 
@@ -364,7 +389,7 @@ The same symptoms from the wire:
 | `ECONNREFUSED` | `connect` | SYN answered by RST: nothing listening on that address and port [@linux-tcp-input] [@node-errors] |
 | `ETIMEDOUT` | `connect`, `read` | No answer at all: SYN retries exhausted, or sent data never acknowledged, or keepalive probes unanswered [@linux-connect2] [@linux-tcp7] |
 | `ECONNRESET` | `read`, `write` | RST received on an established connection [@linux-tcp-input] [@node-errors] |
-| `EPIPE` | `write` | Write on a socket whose peer had already closed [@linux-socket7] [@node-errors] |
+| `EPIPE` | `write` | Write on a socket that has been shut down by the local or the remote end; SIGPIPE is sent as well unless suppressed [@linux-socket7] [@node-errors] |
 
 Two Node specifics. `socket.setTimeout()` is Node's own inactivity timer: it emits `'timeout'` and leaves the connection open until you destroy it [@node-net]. And an HTTP client request whose connection closes before a response arrives fails with message `socket hang up` and code `ECONNRESET`; the documentation describes the trigger only as a premature connection close, so this code alone does not prove a RST was on the wire [@node-http].
 
