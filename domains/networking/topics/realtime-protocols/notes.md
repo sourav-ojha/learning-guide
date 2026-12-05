@@ -75,7 +75,7 @@ references:
 
 - **WebSocket upgrade.** Client sends GET (HTTP/1.1 or later) with `Upgrade: websocket`, `Connection: Upgrade`, a random `Sec-WebSocket-Key` and version 13. Server answers `101` with `Sec-WebSocket-Accept` derived from the key [@rfc6455].
 - **WebSocket liveness.** Ping must be answered with a Pong; an unsolicited Pong is a legal one-way heartbeat [@rfc6455].
-- **SSE.** `text/event-stream`. Lines starting with a colon are ignored and are the usual keep-alive. On drop the browser reconnects after the `retry` time and sends `Last-Event-ID`. HTTP 204 stops reconnection [@whatwg-sse].
+- **SSE.** `text/event-stream`. Lines starting with a colon are ignored; authors can use a comment line about every 15 s as a keep-alive. On drop the browser reconnects after the `retry` time and sends `Last-Event-ID`. HTTP 204 stops reconnection [@whatwg-sse].
 - **gRPC.** POST to `/Service/Method`, messages as 1-byte flag + 4-byte length + payload, status in the final trailers (`grpc-status`), deadline in `grpc-timeout` [@grpc-http2].
 - **gRPC connection signals.** GOAWAY stops new streams and lets accepted ones finish; PING failure fails calls (client side UNAVAILABLE) [@grpc-http2].
 

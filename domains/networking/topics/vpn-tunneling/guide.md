@@ -101,11 +101,11 @@ original:   [IP][TCP][data]
 tunnelled:  [outer IP][tunnel hdr(s)][IP][TCP][data]
 ```
 
-The outer headers use bytes. A packet that fit the link may not fit once wrapped; the sender must use smaller packets or the packet is fragmented, which RFC 4459 describes as costly and fragile [@rfc4459]. Path MTU Discovery relies on ICMP, which firewalls often drop, and the tunnel endpoint has extra work to relay the error [@rfc4459]. MSS clamping reduces TCP segment size at the tunnel endpoint; the RFC calls it a hack and notes it does nothing for UDP [@rfc4459]. AWS, for example, states 1446 MTU / 1406 MSS for Site-to-Site VPN, says some algorithms reduce this, and says PMTUD is unsupported [@aws-vpn-quotas].
+The outer headers use bytes. A packet that fit the link may not fit once wrapped; the sender must use smaller packets or the packet is fragmented, which RFC 4459 calls highly problematic (header overhead, computation, reassembly buffering) [@rfc4459]. Path MTU Discovery relies on ICMP, and RFC 4459 reports that in IPv4 it is far from reliable because firewalls and other boxes drop ICMP; using it for a tunnel also requires the endpoint to adjust the tunnel MTU and originate its own ICMP error [@rfc4459]. MSS clamping reduces TCP segment size at the tunnel endpoint; the RFC calls it a hack and notes it does nothing for UDP [@rfc4459]. As of 2026-12, AWS states a Site-to-Site VPN maximum of 1446 bytes MTU / 1406 bytes MSS, says some algorithms reduce this, and says PMTUD is unsupported [@aws-vpn-quotas].
 
 ### IPsec
 
-IPsec has two modes. In tunnel mode, ESP protects the entire inner packet under a new outer header; transport mode protects only the next-layer payload. Gateways must support tunnel mode [@rfc4301]. Each SA is one-way, so a session uses a pair; for unicast the SPI identifies it [@rfc4301]. The SPD is an ordered list of selectors (addresses, protocol, ports) with action DISCARD, BYPASS or PROTECT, and inbound traffic matching nothing is discarded [@rfc4301]. A selector mismatch between the two ends is a classic cause of a tunnel that is "up" but passes no traffic (inference from the SPD model, not stated in the RFC).
+IPsec has two modes. In tunnel mode, ESP protects the entire inner packet under a new outer header; transport mode protects only the next-layer payload. Gateways must support tunnel mode [@rfc4301]. Each SA is one-way, so a session uses a pair; for unicast the SPI identifies it [@rfc4301]. The SPD is an ordered list of selectors (addresses, protocol, ports) with action DISCARD, BYPASS or PROTECT, and every SPD SHOULD end with a final entry that discards anything otherwise unmatched [@rfc4301]. A selector mismatch between the two ends is a classic cause of a tunnel that is "up" but passes no traffic (inference from the SPD model, not stated in the RFC).
 
 NAT breaks bare ESP usage, so ESP is encapsulated in UDP using port 4500, shared with IKE, which needs only one NAT mapping [@rfc3948].
 
@@ -126,7 +126,7 @@ AllowedIPs = 10.20.0.0/16
 
 ### Split versus full tunnel
 
-`AllowedIPs = 0.0.0.0/0` sends everything through the peer (full tunnel). A list of internal prefixes is a split tunnel: internet traffic stays local and only listed prefixes are protected [@wg-cryptokey]. Split is cheaper and faster but leaves the device exposed on its local network.
+`AllowedIPs = 0.0.0.0/0` sends everything through the peer (full tunnel) [@wg-cryptokey]. A list of internal prefixes is a split tunnel (inference: AllowedIPs acts as the routing table, so only those prefixes go to the peer and the rest stays local). Split is cheaper and faster but leaves the device exposed on its local network (inference).
 
 ## Practical examples
 
@@ -146,7 +146,7 @@ Derived calculation: with a 1446 MTU, a TCP MSS of 1406 leaves 40 bytes for IP a
 | Ping fine, SSH or HTTPS stalls | MTU/PMTUD blackhole | DF-set pings of increasing size [@rfc4459] |
 | Tunnel up, no traffic | Selectors/AllowedIPs or routes do not cover the traffic | Check SPD or AllowedIPs, then routes [@rfc4301] [@wg-cryptokey] |
 | Works for some subnets only | Overlap with local ranges | Compare prefixes |
-| Drops after idle behind NAT | NAT mapping expired | Needs keepalives; NAT-T keepalive exists in RFC 3948 section 2.3 (not read in full here) |
+| Drops after idle behind NAT | NAT mapping expired | Keepalives needed (inference); RFC 3948 section 2.3 defines a NAT-keepalive packet |
 | Handshake never completes | UDP blocked or wrong endpoint | Packet capture on the endpoint |
 
 ## Trade-offs
@@ -154,7 +154,7 @@ Derived calculation: with a 1446 MTU, a TCP MSS of 1406 leaves 40 bytes for IP a
 | Option | Gain | Cost |
 |---|---|---|
 | IPsec | Broad support in routers, cloud gateways | Complex policy and negotiation |
-| WireGuard | Small, simple config, silent to scanners [@wg-protocol] | Static AllowedIPs model; fewer built-in features |
+| WireGuard | Small, simple config, silent to unauthenticated senders [@wg-protocol] | Static AllowedIPs model; fewer built-in features |
 | Full tunnel | Central policy | Throughput and latency through the gateway |
 | Split tunnel | Efficiency | Weaker protection for non-tunnelled traffic |
 

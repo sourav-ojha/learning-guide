@@ -94,11 +94,11 @@ Defer: WebSocket extensions and masking details, HTTP/2 flow-control tuning, Web
 
 ### WebSocket
 
-The client sends a GET with `Upgrade: websocket`, `Connection: Upgrade`, a fresh random `Sec-WebSocket-Key` and `Sec-WebSocket-Version: 13`; the server replies `101 Switching Protocols` with a `Sec-WebSocket-Accept` computed from the key, and the client fails the connection if anything differs [@rfc6455]. After that the TCP connection carries WebSocket frames. An unsupported version gets `426` [@rfc6455]. Ping frames must be answered with a Pong containing the same data, and an unsolicited Pong is allowed as a one-way heartbeat [@rfc6455]. Control frames are limited to 125 bytes [@rfc6455].
+The client sends a GET with `Upgrade: websocket`, `Connection: Upgrade`, a fresh random `Sec-WebSocket-Key` and `Sec-WebSocket-Version: 13`; the server replies `101 Switching Protocols` with a `Sec-WebSocket-Accept` computed from the key, and the client fails the connection if anything differs [@rfc6455]. After that the TCP connection carries WebSocket frames. For an unsupported version the server must abort the handshake with an HTTP error such as `426` [@rfc6455]. A Ping must be answered with a Pong containing the same data, unless a Close frame was already received, and an unsolicited Pong is allowed as a one-way heartbeat [@rfc6455]. Control frames are limited to 125 bytes [@rfc6455].
 
 ### SSE
 
-An ordinary GET answered with `text/event-stream`. Lines beginning with a colon are ignored, which makes them a keep-alive; the spec suggests one about every 15 seconds against proxies that drop idle connections [@whatwg-sse]. If the connection drops the browser waits the reconnection time (settable with `retry`), then reconnects with `Last-Event-ID` if an id was seen; a 204 tells it to stop [@whatwg-sse]. The specified API cannot set headers or use POST [@whatwg-sse]. The spec also warns that with a per-host connection limit, several pages each holding an EventSource can exhaust it [@whatwg-sse]; HTTP/2 multiplexing is the usual escape (inference, not stated there).
+An ordinary GET answered with `text/event-stream`. Lines beginning with a colon are ignored, which makes them a keep-alive; the authoring notes say authors can include one about every 15 seconds to protect against legacy proxies that drop connections after a short timeout [@whatwg-sse]. If the connection drops the browser waits the reconnection time (settable with `retry`), then reconnects with `Last-Event-ID` if an id was seen; a 204 tells it to stop [@whatwg-sse]. The specified constructor takes only a URL and a `withCredentials` option, so it offers no way to set headers or use POST (inference from the interface) [@whatwg-sse]. The spec also warns that clients with a per-server connection limit might run into trouble when several pages each hold an EventSource to the same domain [@whatwg-sse]; HTTP/2 multiplexing is the usual escape (inference, not stated there).
 
 ### gRPC streaming
 
@@ -114,7 +114,7 @@ nginx treats `Upgrade` as hop-by-hop and drops it unless you set it; it opens a 
 
 ### Keepalive and draining
 
-gRPC client keepalive is off by default, server default 2 hours, ack timeout 20 s; a server that sees pings more often than its minimum (5 min default without data) counts strikes and after 2 sends GOAWAY `too_many_pings` [@grpc-keepalive]. GOAWAY is also the graceful-drain signal: no new streams, accepted ones may finish, and clients can retry unaccepted calls elsewhere [@grpc-http2]. ALB bounds client connection age with a keepalive duration (3600 s default) and ends with `Connection: close` or GOAWAY [@aws-alb-attributes].
+gRPC client keepalive is off by default, server default 2 hours, ack timeout 20 s; a server that sees pings more often than its minimum (5 min default without data) counts strikes and after 2 sends GOAWAY `too_many_pings` [@grpc-keepalive]. GOAWAY is also the graceful-drain signal: no new streams, accepted ones may finish, and clients should treat later streams as UNAVAILABLE and retry them elsewhere [@grpc-http2]. ALB bounds client connection age with a keepalive duration (3600 s default) and ends with `Connection: close` or GOAWAY [@aws-alb-attributes].
 
 ## Practical examples
 
@@ -150,7 +150,7 @@ curl -i -N -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
 | gRPC `UNAVAILABLE` after idle | Ping unanswered or GOAWAY [@grpc-http2] | Client logs, GOAWAY debug data |
 | GOAWAY `too_many_pings` | Client pings faster than server policy [@grpc-keepalive] | Compare client keepalive time to server minimum |
 | Reconnect storm after deploy | All clients drop simultaneously | Connection count spike on new instances |
-| SSE stops with several tabs open | Per-host connection limit on HTTP/1.1 [@whatwg-sse] | Network tab shows pending requests |
+| SSE stops with several tabs open | Per-server connection limit [@whatwg-sse] | Network tab shows pending requests |
 
 ## Trade-offs
 

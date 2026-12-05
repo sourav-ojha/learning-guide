@@ -98,14 +98,14 @@ references:
 
 | Fact | Value |
 |---|---|
-| IKE and NAT-T UDP port | 4500 for UDP-encapsulated ESP [@rfc3948] |
-| AWS Site-to-Site VPN MTU / MSS | 1446 / 1406; no Path MTU Discovery [@aws-vpn-quotas] |
+| UDP port for UDP-encapsulated ESP | 4500, the same port numbers as IKE traffic in this encapsulation [@rfc3948] |
+| AWS Site-to-Site VPN MTU / MSS (as of 2026-12) | 1446 / 1406 bytes; no Path MTU Discovery [@aws-vpn-quotas] |
 | WireGuard primitives | ChaCha20-Poly1305, Curve25519, BLAKE2s [@wg-protocol] |
 | WireGuard replay window | 64-bit counter, window of about 2,000 [@wg-protocol] |
 
 ## Common misconceptions
 
-- "VPN means all traffic is protected end to end." Only the tunnelled segment is [@rfc4301].
+- "VPN means all traffic is protected end to end." Only the tunnelled segment is (inference from the IPsec protected/unprotected boundary in [@rfc4301]).
 - "Path MTU Discovery will sort out the MTU." ICMP is often dropped and PMTUD is far from reliable in IPv4 [@rfc4459].
 - "MSS clamping is a clean fix." The RFC calls it a hack and it covers TCP only [@rfc4459].
 - "Overlapping subnets are fine if the VPN is up." The route decision is by prefix, so overlap makes one side unreachable (derived from [longest-prefix match](glossary:longest-prefix-match)).
