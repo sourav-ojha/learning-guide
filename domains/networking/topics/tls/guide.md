@@ -14,6 +14,11 @@ references:
     accessed: 2026-11-30
     section: "1, 1.2, 2, 2.1-2.3, 4.2, 4.2.1, 4.2.10, 4.4.2, 4.6.1, 5, 5.1, 5.4, 6, 6.2, 8, 9.2, D.4, E.3, E.5"
     kind: spec
+    anchors:
+      - quote: "Clients MUST NOT cache tickets for longer than 7 days"
+        supports: "Ticket lifetime is capped at 7 days"
+      - quote: "The length MUST NOT exceed 2^14 bytes"
+        supports: "Record plaintext limited to 2^14 bytes"
   - id: rfc5246
     title: "RFC 5246: The Transport Layer Security (TLS) Protocol Version 1.2"
     url: https://www.rfc-editor.org/rfc/rfc5246
@@ -32,6 +37,9 @@ references:
     accessed: 2026-11-30
     section: "3 Server Name Indication"
     kind: spec
+    anchors:
+      - quote: "Literal IPv4 and IPv6 addresses are not permitted"
+        supports: "IP literals are not permitted in SNI"
   - id: rfc7301
     title: "RFC 7301: Transport Layer Security (TLS) Application-Layer Protocol Negotiation Extension"
     url: https://www.rfc-editor.org/rfc/rfc7301
@@ -41,6 +49,9 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction; 3.1; 3.2 Protocol Selection"
     kind: spec
+    anchors:
+      - quote: "the server SHALL respond with a fatal \"no_application_protocol\" alert"
+        supports: "No ALPN overlap yields no_application_protocol alert"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -50,6 +61,9 @@ references:
     accessed: 2026-11-30
     section: "3.1 HTTP/2 Version Identification; 3.2 Starting HTTP/2 for https URIs; 9.2 Use of TLS Features"
     kind: spec
+    anchors:
+      - quote: "The TLS implementation MUST support the Server Name Indication (SNI)"
+        supports: "HTTP/2 requires SNI support; clients must send server_name for domain-name targets"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -68,6 +82,9 @@ references:
     accessed: 2026-11-30
     section: "1.3 Overview of Recommendations; 6.3 Matching the DNS Domain Name Portion; 6.4"
     kind: spec
+    anchors:
+      - quote: "The wildcard character appears only as the complete content of the left-most label"
+        supports: "Wildcard only valid as the whole left-most label"
   - id: rfc8996
     title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
     url: https://www.rfc-editor.org/rfc/rfc8996
@@ -77,6 +94,9 @@ references:
     accessed: 2026-11-30
     section: "4 Do Not Use TLS 1.0; 5 Do Not Use TLS 1.1"
     kind: spec
+    anchors:
+      - quote: "TLS 1.1 MUST NOT be used"
+        supports: "TLS 1.0 and 1.1 must not be negotiated"
   - id: rfc9325
     title: "RFC 9325: Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
     url: https://www.rfc-editor.org/rfc/rfc9325
@@ -86,6 +106,11 @@ references:
     accessed: 2026-11-30
     section: "3.1.1, 3.4, 3.7, 3.8, 3.10"
     kind: spec
+    anchors:
+      - quote: "keys MUST be changed regularly, e.g., once every week"
+        supports: "Session ticket encryption keys must be rotated regularly"
+      - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake"
+        supports: "Server that does not recognise SNI name should abort with unrecognized_name"
   - id: rfc8470
     title: "RFC 8470: Using Early Data in HTTP"
     url: https://www.rfc-editor.org/rfc/rfc8470
@@ -95,6 +120,9 @@ references:
     accessed: 2026-11-30
     section: "4 Using Early Data in HTTP Clients; 5.1 The Early-Data Header Field; 5.2 The 425 (Too Early) Status Code"
     kind: spec
+    anchors:
+      - quote: "MUST NOT send unsafe methods (or methods whose safety is not known) in early data"
+        supports: "Only safe HTTP methods may be sent in early data"
   - id: rfc9849
     title: "RFC 9849: TLS Encrypted Client Hello"
     url: https://www.rfc-editor.org/rfc/rfc9849
@@ -111,6 +139,9 @@ references:
     accessed: 2026-11-30
     section: "OPTIONS (-connect, -servername, -showcerts, -alpn, -sess_out, -sess_in, -verify_return_error); NOTES; HISTORY"
     kind: official-docs
+    anchors:
+      - quote: "designed to continue the handshake after any certificate verification errors"
+        supports: "s_client continues after verification errors"
   - id: openssl-verify-options
     title: "openssl-verification-options (OpenSSL master documentation)"
     url: https://docs.openssl.org/master/man1/openssl-verification-options/
@@ -171,6 +202,9 @@ references:
     accessed: 2026-11-30
     section: "X509 certificate error codes; Session resumption; tls.connect(options); tls.DEFAULT_MIN_VERSION"
     kind: official-docs
+    anchors:
+      - quote: "Default: 'TLSv1.2' , unless changed using CLI options."
+        supports: "Node default minimum TLS version is 1.2"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -178,6 +212,9 @@ references:
     accessed: 2026-11-30
     section: "NODE_EXTRA_CA_CERTS=file; NODE_TLS_REJECT_UNAUTHORIZED=value; --use-bundled-ca, --use-openssl-ca; --use-system-ca"
     kind: official-docs
+    anchors:
+      - quote: "Neither the well known nor extra certificates are used when the ca options property is explicitly specified"
+        supports: "Passing ca replaces default roots and NODE_EXTRA_CA_CERTS"
   - id: node-errors
     title: "Node.js documentation: Errors"
     url: https://nodejs.org/api/errors.html
@@ -212,6 +249,9 @@ references:
     accessed: 2026-11-30
     section: "Routing configuration"
     kind: official-docs
+    anchors:
+      - quote: "The load balancer does not validate these certificates"
+        supports: "ALB does not validate target certificates on re-encrypt"
 ---
 
 ## Why it matters
@@ -306,7 +346,7 @@ At 80 ms round-trip time a new TLS 1.3 connection costs about 160 ms before the 
 1. It is not forward secret.
 2. It can be **replayed**. Ordinary data depends on the server's random value; early data does not, so a captured first flight can be sent again. Each server instance must accept a given 0-RTT handshake at most once, which without shared state still permits one replay per instance.
 
-Clients must send only early data that is safe to replay [@rfc8446]. For HTTP: safe methods only; an intermediary that forwards a request received as early data adds `Early-Data: 1`; an origin unwilling to take the risk answers `425 Too Early` and the client retries [@rfc8470].
+Clients must send only early data that is safe to replay [@rfc8446] [@rfc8470]. For HTTP: safe methods only; an intermediary that forwards a request received as early data adds `Early-Data: 1`; an origin unwilling to take the risk answers `425 Too Early` and the client retries [@rfc8470].
 
 ### Certificate validation, from the client's side
 

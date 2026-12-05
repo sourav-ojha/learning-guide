@@ -12,6 +12,9 @@ references:
     accessed: 2026-11-30
     section: "3.6 Resource Records; 4.2.1 Technical considerations; 4.3 Name server internals; 5.3 Resolver internals"
     kind: spec
+    anchors:
+      - quote: "Each node has a label, which is zero to 63 octets"
+        supports: "DNS labels are at most 63 octets"
   - id: rfc1035
     title: "RFC 1035: Domain Names - Implementation and Specification"
     url: https://www.rfc-editor.org/rfc/rfc1035
@@ -26,6 +29,9 @@ references:
     accessed: 2026-11-30
     section: "5 Resource Record Sets; 6 Zone Cuts; 8 Time to Live; 9 The TC (truncated) header bit; 10 Naming issues"
     kind: spec
+    anchors:
+      - quote: "a maximum value of 2147483647"
+        supports: "Maximum TTL value is 2147483647"
   - id: rfc2308
     title: "RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)"
     url: https://www.rfc-editor.org/rfc/rfc2308
@@ -100,6 +106,9 @@ references:
     accessed: 2026-11-30
     section: "dig: QUERY OPTIONS"
     kind: official-docs
+    anchors:
+      - quote: "The default timeout is 5 seconds"
+        supports: "dig +timeout default is 5 seconds"
   - id: systemd-resolved
     title: "systemd-resolved.service(8)"
     url: https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html

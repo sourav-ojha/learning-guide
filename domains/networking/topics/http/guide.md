@@ -14,6 +14,11 @@ references:
     accessed: 2026-11-30
     section: "1.2, 3.7, 5.3, 6, 7, 8.4, 8.6, 8.8, 9.2, 9.3, 10.2.3, 12.5, 13, 15"
     kind: spec
+    anchors:
+      - quote: "A proxy MUST NOT automatically retry non-idempotent requests"
+        supports: "Proxies must never auto-retry non-idempotent requests"
+      - quote: "A server generating a 401 (Unauthorized) response MUST send a"
+        supports: "A 401 response must carry a WWW-Authenticate challenge"
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
@@ -23,6 +28,11 @@ references:
     accessed: 2026-11-30
     section: "3.2 Request Target; 3.3 Reconstructing the Target URI; 6 Message Body; 8 Handling Incomplete Messages; 9.3 Persistence; 9.5 Failures and Timeouts; 11.2 Request Smuggling"
     kind: spec
+    anchors:
+      - quote: "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field"
+        supports: "HTTP/1.1 request without Host (or with several) must get 400"
+      - quote: "the server MUST close the connection after responding to such a request"
+        supports: "Server must close the connection after a request with both Content-Length and Transfer-Encoding"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -32,6 +42,9 @@ references:
     accessed: 2026-11-30
     section: "8.1.1 Malformed Messages; 8.2.2 Connection-Specific Header Fields; 8.3.1 Request Pseudo-Header Fields"
     kind: spec
+    anchors:
+      - quote: "An endpoint MUST NOT generate an HTTP/2 message containing"
+        supports: "HTTP/2 messages with Connection-specific fields are malformed"
   - id: rfc9114
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114
@@ -50,6 +63,9 @@ references:
     accessed: 2026-11-30
     section: "4.1 Calculating Cache Keys with the Vary Header Field; 4.4 Invalidating Stored Responses"
     kind: spec
+    anchors:
+      - quote: "the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match"
+        supports: "A cache must not reuse a stored response when Vary-nominated request fields differ"
   - id: rfc6585
     title: "RFC 6585: Additional HTTP Status Codes"
     url: https://www.rfc-editor.org/rfc/rfc6585
@@ -59,6 +75,9 @@ references:
     accessed: 2026-11-30
     section: "3. 428 Precondition Required; 4. 429 Too Many Requests"
     kind: spec
+    anchors:
+      - quote: "Responses with the 429 status code MUST NOT be stored by a cache"
+        supports: "429 responses must not be cached"
   - id: rfc5789
     title: "RFC 5789: PATCH Method for HTTP"
     url: https://www.rfc-editor.org/rfc/rfc5789
@@ -68,6 +87,9 @@ references:
     accessed: 2026-11-30
     section: "2. The PATCH Method"
     kind: spec
+    anchors:
+      - quote: "PATCH is neither safe nor idempotent"
+        supports: "PATCH is not idempotent by default"
   - id: rfc9457
     title: "RFC 9457: Problem Details for HTTP APIs"
     url: https://www.rfc-editor.org/rfc/rfc9457
@@ -77,6 +99,9 @@ references:
     accessed: 2026-11-30
     section: "3. The Problem Details JSON Object"
     kind: spec
+    anchors:
+      - quote: "Generators MUST use the same status code in the actual HTTP response"
+        supports: "Problem details status member must match the real HTTP status"
   - id: curl-manpage
     title: "curl.1 the man page"
     url: https://curl.se/docs/manpage.html
@@ -84,6 +109,11 @@ references:
     accessed: 2026-11-30
     section: "-L/--location, --post301, --retry, -v/--verbose"
     kind: official-docs
+    anchors:
+      - quote: "Transient error means either: a timeout, an FTP 4xx response code or an HTTP 408, 429, 500, 502, 503, 504, 522 or 524 response code"
+        supports: "curl --retry treats 408, 429, 500, 502, 503, 504 as transient"
+      - quote: "18 Partial file. Only a part of the file was transferred"
+        supports: "curl exit code 18 means partial transfer"
   - id: aws-alb-troubleshooting
     title: "Troubleshoot your Application Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
@@ -91,6 +121,11 @@ references:
     accessed: 2026-11-30
     section: "The load balancer generates an HTTP error"
     kind: official-docs
+    anchors:
+      - quote: "Check whether the keep-alive duration of the target is shorter than the idle timeout value of the load balancer"
+        supports: "ALB 502 cause: target keep-alive shorter than LB idle timeout"
+      - quote: "The target returns a content-length header that is larger than the entity body"
+        supports: "ALB 504 cause: Content-Length larger than the body"
 ---
 
 ## Why it matters
@@ -332,7 +367,7 @@ The second writer re-reads, reapplies its change and retries. A 204 response to 
 
 ## Trade-offs
 
-- **PUT, POST or PATCH for updates.** PUT is idempotent and so retry-safe, but the client must send the whole representation. PATCH sends less and is not idempotent unless made conditional with `If-Match` [@rfc5789]. POST to create needs a deduplication scheme of your own, since HTTP gives it no retry safety [@rfc9110].
+- **PUT, POST or PATCH for updates.** PUT is idempotent and so retry-safe, but the client must send the whole representation. PATCH sends less and is not idempotent in general, though it can be issued so that it is, and conditional requests such as `If-Match` help prevent collisions [@rfc5789]. POST to create needs a deduplication scheme of your own, since HTTP gives it no retry safety [@rfc9110].
 - **Requiring `If-Match` on writes.** Eliminates lost updates and makes retries harmless; costs a read before every write and a 412 handling path in every client. 428 makes the requirement explicit [@rfc6585].
 - **301/308 versus 302/307.** Permanent redirects are cached and hard to retract; use temporary ones until the move is certain. Prefer 307/308 for API endpoints so methods and bodies survive [@rfc9110].
 - **`Vary` breadth.** Each listed field splits the cache. The specification allows omitting `Vary` when the variance matters less than its cost to caching [@rfc9110].
