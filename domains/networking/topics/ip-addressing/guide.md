@@ -44,6 +44,12 @@ references:
         supports: "127/8 loopback must never appear outside a host"
       - quote: "It MUST NOT be sent, except as a source address as part of an initialization procedure"
         supports: "0.0.0.0 valid only as a source while learning an address"
+      - quote: "then the destination is on the corresponding connected network, and the datagram is to be transmitted directly to the destination host"
+        supports: "If the network bits match, the destination is on the connected network and is delivered directly"
+      - quote: "then the destination is accessible only through a gateway"
+        supports: "Otherwise the host sends the packet to its default gateway"
+      - quote: "A datagram with this destination address will be received by every host on the connected physical network but will not be forwarded outside that network"
+        supports: "Limited Broadcast 255.255.255.255: everyone on this link; never forwarded"
   - id: rfc1918
     title: "RFC 1918: Address Allocation for Private Internets"
     url: https://www.rfc-editor.org/rfc/rfc1918
@@ -159,6 +165,10 @@ references:
         supports: "VPC CIDR block cannot be resized"
       - quote: "the CIDR block is automatically modified to its canonical form"
         supports: "API rewrites non-canonical CIDR input"
+      - quote: "AWS Cloud9 and Amazon SageMaker AI use 172.17.0.0/16"
+        supports: "AWS says some of its services (for example Cloud9 and SageMaker AI) use 172.17.0.0/16, so avoid it for a VPC"
+      - quote: "To avoid conflicts, don't use this range when creating your VPC"
+        supports: "Avoid 172.17.0.0/16 for a VPC because some AWS services use it"
   - id: aws-peering-basics
     title: "Amazon VPC Peering Guide: How VPC peering connections work"
     url: https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html
@@ -190,11 +200,11 @@ references:
     kind: official-docs
     anchors:
       - quote: "Docker's built-in default is equivalent to: { \"default-address-pools\" : [ { \"base\" : \"172.17.0.0/16\""
-        supports: "Docker default address pools start at 172.17.0.0/16"
+        supports: "Docker documents its default address pools: the built-in default starts at 172.17.0.0/16"
       - quote: "{ \"base\" : \"172.28.0.0/14\" , \"size\" : 16 }, { \"base\" : \"192.168.0.0/16\" , \"size\" : 20 } ] }"
-        supports: "The default pool list ends with 172.28.0.0/14 (to 172.31.255.255) and 192.168.0.0/16"
+        supports: "Docker's default pools are 172.17.0.0/16 through 172.31.255.255 (the list ends with 172.28.0.0/14) plus 192.168.0.0/16"
       - quote: "{ \"base\" : \"192.168.0.0/16\" , \"size\" : 20 }"
-        supports: "Docker default pools include 192.168.0.0/16"
+        supports: "Docker's default pools include 192.168.0.0/16, and 172.17.0.0 upward within 172.16.0.0/12, so those private blocks overlap Docker's default pools"
       - quote: "These pools can be configured in /etc/docker/daemon.json"
         supports: "default pools are configurable via default-address-pools"
   - id: man-ip-route

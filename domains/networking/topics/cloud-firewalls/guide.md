@@ -17,6 +17,8 @@ references:
         supports: "Security groups are stateful: responses are allowed regardless of rules in the other direction"
       - quote: "Security groups do not filter traffic destined to and from the following"
         supports: "DNS, DHCP, metadata, Time Sync and router traffic is not filtered by security groups"
+      - quote: "Consider creating network ACLs with rules similar to your security groups, to add an additional layer of security to your VPC"
+        supports: "AWS suggests considering NACLs as an additional layer"
   - id: sg-rules
     title: "Security group rules"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
@@ -41,6 +43,8 @@ references:
         supports: "NACL rule numbers range 1 to 32766"
       - quote: "a subnet can be associated with only one network ACL"
         supports: "A subnet has exactly one NACL"
+      - quote: "which means that information about previously sent or received traffic is not saved"
+        supports: "NACLs are stateless: you must allow return traffic yourself"
   - id: nacl-custom
     title: "Custom network ACLs for your VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html
@@ -59,6 +63,8 @@ references:
         supports: "NAT gateway ephemeral ports 1024-65535"
       - quote: "you can open ephemeral ports 1024-65535. However, you can also add rules to the ACL to deny traffic on any malicious ports within that range"
         supports: "opening 1024-65535 for replies and placing specific denies earlier"
+      - quote: "your load balancer can't carry out health checks on the instances"
+        supports: "Health checks fail after adding a NACL deny: a deny on 0.0.0.0/0 or the subnet CIDR blocks load balancer probes"
   - id: nacl-default
     title: "Default network ACL for a VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html
@@ -85,6 +91,16 @@ references:
         supports: "default 432000 s on instance types other than Nitro v6"
       - quote: "An untracked flow of traffic is immediately interrupted if the rule that enables the flow is removed or modified"
         supports: "Untracked flows are cut immediately when the admitting rule is removed"
+      - quote: "and there is a corresponding rule in the other direction that permits all response traffic (0.0.0.0/0 or ::/0) for any port (0-65535)"
+        supports: "If a rule allows all traffic (0.0.0.0/0) in one direction and the opposite direction allows everything on all ports, that flow is not tracked"
+      - quote: "The response traffic for an untracked flow is allowed based on the inbound or outbound rule that permits the response traffic, not based on tracking information"
+        supports: "For an untracked flow, response traffic is allowed by the rule itself, not by tracking"
+      - quote: "The security group continues to allow packets until existing connections time out"
+        supports: "Tracking is why a stuck long-lived connection may persist after you revoke access: tracked connections are not interrupted when the rule changes"
+      - quote: "configure TCP keep alives to be sent at intervals of less than 5 minutes"
+        supports: "Long-lived connections: use keepalives under 5 minutes so they keep their tracked state and are not dropped by the idle timeout on newer instance types"
+      - quote: "To ensure that traffic is immediately interrupted, or that all traffic is subject to firewall rules regardless of the tracking state, you can use a network ACL"
+        supports: "Custom NACLs give explicit deny and immediate cut-off, regardless of connection tracking"
 ---
 
 ## Why it matters
