@@ -20,6 +20,24 @@ references:
         supports: "MSL is 2 minutes, so TIME-WAIT is 2xMSL"
       - quote: "the delay MUST be less than 0.5 seconds"
         supports: "Delayed ACK must be under 500 ms"
+      - quote: "an acknowledgment of sequence number X indicates that all octets up to but not including X have been received"
+        supports: "An acknowledgement number X means I have everything up to but not including X (cumulative ACK)"
+      - quote: "There are security issues that result if an off-path attacker is able to predict or guess ISN values"
+        supports: "Each connection starts at an ISN chosen to be hard for an off-path attacker to guess"
+      - quote: "For this specification the MSL is taken to be 2 minutes"
+        supports: "The RFC requires TIME-WAIT to last 2xMSL, with MSL taken as 2 minutes"
+      - quote: "SHOULD send the first zero-window probe when a zero window has existed for the retransmission timeout period"
+        supports: "The sender must stop, then probe periodically; first probe after one RTO"
+      - quote: "SHOULD increase exponentially the interval between successive probes"
+        supports: "Zero-window probes back off exponentially so a lost window-reopening ACK cannot deadlock the connection"
+      - quote: "The sending TCP peer must regularly transmit at least one octet of new data"
+        supports: "The sender must keep probing as long as probes are acknowledged, so a lost window-reopening ACK cannot deadlock the connection"
+      - quote: "Since there can be problematic interactions between the Nagle algorithm and delayed acknowledgments"
+        supports: "RFC 9293 calls the Nagle and delayed-ACK interaction problematic and notes some implementations use minor variations"
+      - quote: "there MUST be a way for an application to disable the Nagle algorithm on an individual connection"
+        supports: "RFC 9293 requires a per-connection way to disable Nagle"
+      - quote: "selects a new 32-bit ISN"
+        supports: "Sequence space is 32 bits and each connection starts at an initial sequence number (ISN)"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -46,6 +64,8 @@ references:
         supports: "Initial RTO is 1 second before any RTT measurement"
       - quote: "A maximum value MAY be placed on RTO provided it is at least 60 seconds"
         supports: "RTO ceiling, if any, must be at least 60 s"
+      - quote: "if it is less than 1 second, then the RTO SHOULD be rounded up to 1 second"
+        supports: "The RFC recommends a 1 second RTO floor; Linux instead uses a lower floor"
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
@@ -98,6 +118,8 @@ references:
         supports: "the default of 6 SYN retries corresponds to about 127 s before connect fails"
       - quote: "tcp_keepalive_time (integer; default: 7200; since Linux 2.2)"
         supports: "Linux keepalive idle default is 7200 s"
+      - quote: "The default value is 6, which corresponds to retrying for up to approximately 127 seconds"
+        supports: "SYN at t=0, retransmitted after 1, 2, 4, 8, 16, 32 s, failing 64 s later: about 127 s"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -108,6 +130,14 @@ references:
     anchors:
       - quote: "yields a hypothetical timeout of 924.6 seconds"
         supports: "tcp_retries2 default 15 gives a lower bound of about 924.6 s"
+      - quote: "The default value of 15 yields a hypothetical timeout of 924.6 seconds and is a lower bound for the effective timeout"
+        supports: "Linux gives up on an established connection after tcp_retries2 (default 15) backed-off retransmissions, about 924 seconds at minimum"
+      - quote: "Possible Values: 1000 - 120,000 Default: 120,000"
+        supports: "Linux uses a 120 s RTO ceiling (tcp_rto_max_ms 120,000) by default"
+      - quote: "Tail loss probe (TLP) converts RTOs occurring due to tail losses into fast recovery"
+        supports: "Linux normally sends a tail loss probe first, which turns such a loss into fast recovery; only when that fails does the RTO fire"
+      - quote: "With this the final timeout for an active TCP connection attempt will happen after 131seconds"
+        supports: "Current kernels send the first few SYN retries at a constant 1 s interval, which the kernel documentation totals as 131 s"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -127,6 +157,12 @@ references:
         supports: "Linux TIME-WAIT is a fixed 60 seconds"
       - quote: "#define TCP_RTO_MAX ((unsigned)(120*HZ))"
         supports: "Linux RTO ceiling is 120 s"
+      - quote: "define TCP_RTO_MIN ((unsigned)(HZ/5))"
+        supports: "Linux uses a 200 ms RTO floor (HZ/5) by default"
+      - quote: "maximal time to delay before sending an ACK"
+        supports: "Linux's delayed-ACK timer ranges from 40 ms to 200 ms (TCP_DELACK_MAX is HZ/5, TCP_DELACK_MIN is HZ/25)"
+      - quote: "minimal time to delay before sending an ACK"
+        supports: "Delayed-ACK gap on an idle network: Nagle waiting on a delayed ACK, 40 ms (HZ/25) or more"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -225,6 +261,8 @@ references:
     anchors:
       - quote: "TCP_KEEPCNT=10 TCP_KEEPINTVL=1"
         supports: "Node setKeepAlive uses 10 probes 1 s apart"
+      - quote: "then the socket will automatically end the writable side when the readable side ends"
+        supports: "Node avoids this: with the default allowHalfOpen false it ends the writable side automatically when the peer's FIN arrives"
   - id: node-http
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
