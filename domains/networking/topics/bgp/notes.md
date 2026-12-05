@@ -61,8 +61,6 @@ references:
         supports: "max-prefix limit per peer is recommended"
       - quote: "only customer prefixes SHOULD be accepted, all others SHOULD be discarded"
         supports: "customer inbound filtering: accept only customer prefixes"
-      - quote: "general filtering outside of these is RECOMMENDED"
-        supports: "default route not normally accepted or advertised"
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
     url: https://www.rfc-editor.org/rfc/rfc7908
@@ -88,7 +86,7 @@ references:
 - BGP exchanges reachability between autonomous systems (ASes) over TCP port 179 [@rfc4271]. It is a policy protocol: what you announce and accept is configuration, not discovery.
 - Each route carries an AS_PATH; a speaker prepends its own AS when advertising to an external peer [@rfc4271].
 - Nothing in base BGP proves that the origin AS is entitled to a prefix. That is what origin validation adds [@rfc6811].
-- Leaks and hijacks are mostly filtering failures. The defence is filters at every customer and peer boundary [@rfc7454].
+- Leaks mostly arise from accidental misconfiguration [@rfc7908]. The recommended defence is filtering at customer and peer boundaries [@rfc7454].
 
 ## Key mechanisms
 
@@ -118,7 +116,7 @@ references:
 - IPv4 prefixes longer than /24 are generally neither announced nor accepted (as of RFC 7454, 2015; may change), so /24 is the practical floor [@rfc7454].
 - Limit prefixes per session so a leak from a peer shuts the session down instead of filling your table [@rfc7454].
 - Accept only a customer's own prefixes from them; towards customers, filter non-globally-routable prefixes, overly specific routes and (unless they want it) the default route [@rfc7454].
-- Publish ROAs matching what you announce, and reject Invalid on your edge [@rfc6811] [@rfc7454].
+- Publish ROAs matching what you announce, and decide your policy for Invalid routes: RFC 6811 calls it a local policy matter to be applied with care [@rfc6811].
 
 ## Terminology
 

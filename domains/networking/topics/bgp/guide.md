@@ -55,8 +55,6 @@ references:
         supports: "max-prefix limit per peer is recommended"
       - quote: "only customer prefixes SHOULD be accepted, all others SHOULD be discarded"
         supports: "customer inbound filtering: accept only customer prefixes"
-      - quote: "general filtering outside of these is RECOMMENDED"
-        supports: "default route not normally accepted or advertised"
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
     url: https://www.rfc-editor.org/rfc/rfc7908
@@ -86,8 +84,8 @@ BGP stitches the internet's networks together, and also connects your cloud VPN 
 - An AS announces prefixes to neighbours; neighbours choose among candidates and re-announce, prepending their AS [@rfc4271].
 - Selection is policy first (local preference), then shortest AS_PATH, then tie-breaks [@rfc4271].
 - The most specific prefix wins at forwarding time ([longest-prefix match](glossary:longest-prefix-match)), regardless of which route BGP preferred for the covering prefix. This is why hijacks use more-specifics (derived from forwarding rules).
-- Hijacks and leaks are accepted because neighbours do not filter. Prefix filters, max-prefix limits and origin validation are the defences [@rfc7454] [@rfc6811].
-- Withdrawing your prefixes (or losing sessions) makes you unreachable globally within the time updates propagate [@rfc4271].
+- Leaks mostly arise from accidental misconfiguration [@rfc7908]. Prefix filters, max-prefix limits and origin validation are the recommended defences [@rfc7454] [@rfc6811]; none stops a forged path that keeps the valid origin AS.
+- Closing a session removes every route learned over it [@rfc4271]. Inference: if you withdraw your prefixes or lose all sessions, others lose their route to you once the updates propagate.
 
 Defer: iBGP design, route reflectors, communities, MED tuning, confederations, BGPsec.
 

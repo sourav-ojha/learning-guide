@@ -12,6 +12,15 @@ references:
     accessed: 2026-12-02
     section: "1 Overview; 2.1 Stream Types and Identifiers; 4.1 Data Flow Control; 5.1 Connection ID; 7 Cryptographic and Transport Handshake; 8.1 Address Validation; 9 Connection Migration; 10.1 Idle Timeout; 10.3 Stateless Reset"
     kind: spec
+    anchors:
+      - quote: "clients must ensure that UDP datagrams containing Initial packets have UDP payloads of at least 1200 bytes"
+        supports: "Client Initial datagrams must carry at least 1200 bytes of UDP payload"
+      - quote: "an endpoint must limit the amount of data it sends to the unvalidated address to three times the amount of data received from that address"
+        supports: "before address validation a server sends no more than three times the bytes received"
+      - quote: "a server in a deployment that does not implement a solution to maintain connection continuity when the client address changes should indicate that migration is not supported"
+        supports: "servers without a connection-continuity solution should set disable_active_migration"
+      - quote: "this version of QUIC does not allow servers to migrate"
+        supports: "only clients migrate in version 1"
   - id: rfc9001
     title: "RFC 9001: Using TLS to Secure QUIC"
     url: https://www.rfc-editor.org/rfc/rfc9001
@@ -19,6 +28,13 @@ references:
     accessed: 2026-12-02
     section: "4 Carrying TLS Messages; 4.6 0-RTT; 5 Packet Protection; 8.1 Protocol Negotiation; 9.2 Replay Attacks with 0-RTT"
     kind: spec
+    anchors:
+      - quote: "endpoints must use ALPN for this purpose"
+        supports: "ALPN is required unless another mechanism agrees the application protocol"
+      - quote: "disabling 0-RTT entirely is the most effective defense against replay attack"
+        supports: "disabling 0-RTT is the most effective defence against replay"
+      - quote: "these packets are not considered to have confidentiality or integrity protection"
+        supports: "Initial packets give no real confidentiality"
   - id: rfc9002
     title: "RFC 9002: QUIC Loss Detection and Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc9002
@@ -26,6 +42,19 @@ references:
     accessed: 2026-12-02
     section: "6 Loss Detection; 7 Congestion Control; 7.2 Initial and Minimum Congestion Window"
     kind: spec
+    anchors:
+      - quote: "pto = smoothed_rtt + max(4*rttvar, kGranularity) + max_ack_delay"
+        supports: "probe timeout formula"
+      - quote: "expressed as an RTT multiplier, is 9/8"
+        supports: "recommended time threshold for loss is 9/8 RTT"
+      - quote: "implementations should not use a packet threshold less than 3"
+        supports: "recommended packet threshold of 3"
+      - quote: "endpoints should use an initial congestion window of ten times the maximum datagram size"
+        supports: "initial window is ten datagrams (a recommendation)"
+      - quote: "limiting the window to the larger of 14,720 bytes or twice the maximum datagram size"
+        supports: "initial window cap is the larger of 14,720 bytes or two datagrams"
+      - quote: "a sender-side congestion controller for QUIC similar to TCP NewReno"
+        supports: "specified controller is similar to NewReno"
   - id: rfc9308
     title: "RFC 9308: Applicability of the QUIC Transport Protocol"
     url: https://www.rfc-editor.org/rfc/rfc9308
@@ -33,6 +62,15 @@ references:
     accessed: 2026-12-02
     section: "2 The Necessity of Fallback; 3.2 Session Resumption versus Keep-Alive; 4.5 Stream Limit Commitments; 11 Information Exposure and the Connection ID; 11.1 Server-Generated Connection ID; 11.2 Mitigating Timing Linkability with Connection ID Migration"
     kind: spec
+    anchors:
+      - quote: "UDP applications can assume that any NAT binding or other state entry can expire after just thirty seconds of inactivity"
+        supports: "NAT UDP state can expire after about 30 s idle"
+      - quote: "there is no mechanism to reduce limits"
+        supports: "stream limits cannot be reduced"
+      - quote: "routing infrastructure (in particular, load balancers) uses the address/port 4-tuple to direct traffic"
+        supports: "4-tuple L4 balancers break on NAT rebinding"
+      - quote: "of networks block all UDP traffic, though there is little evidence of other forms of systematic disadvantage"
+        supports: "some networks block UDP, so a TCP path is kept"
 ---
 
 ## Why it matters
@@ -68,7 +106,7 @@ client                                   server
  |--------------------------------------->|
 ```
 
-TLS bytes travel in CRYPTO frames and QUIC's own packet protection replaces TLS record protection [@rfc9001]. Four encryption levels exist (Initial, 0-RTT, Handshake, 1-RTT) [@rfc9001]. Initial packets use keys derived from the client's first Destination Connection ID, so they give no real confidentiality [@rfc9001]. Client Initial datagrams must carry at least 1200 bytes of UDP payload, and until the client's address is validated a server sends no more than three times the bytes received, which bounds amplification [@rfc9000]. ALPN is required [@rfc9001].
+TLS bytes travel in CRYPTO frames and QUIC's own packet protection replaces TLS record protection [@rfc9001]. Four encryption levels exist (Initial, 0-RTT, Handshake, 1-RTT) [@rfc9001]. Initial packets use keys derived from the client's first Destination Connection ID, so they give no real confidentiality [@rfc9001]. Client Initial datagrams must carry at least 1200 bytes of UDP payload, and until the client's address is validated a server sends no more than three times the bytes received, which bounds amplification [@rfc9000]. Endpoints must use ALPN unless another mechanism agrees the application protocol [@rfc9001].
 
 0-RTT lets a client send application data in its first flight using a prior session's parameters, but TLS cannot fully prevent replay; the application must define what is safe to send, and disabling 0-RTT is the most effective defence [@rfc9001]. Practical rule: only idempotent requests (derived).
 
@@ -78,7 +116,7 @@ Each endpoint picks the IDs its peer must use; packets with a non-zero-length ID
 
 ### Loss recovery and congestion control
 
-A packet is declared lost when unacknowledged and either 3 packets newer were acknowledged, or enough time (9/8 of RTT) passed [@rfc9002]. The probe timeout is smoothed_rtt plus max(4 x rttvar, 1 ms) plus max_ack_delay, and it sends probes rather than declaring loss [@rfc9002]. The specified controller resembles NewReno, but senders may use another such as CUBIC [@rfc9002]. The initial window is ten datagrams, capped at max(14,720 bytes, 2 datagrams) [@rfc9002]. Because this logic is in the application's QUIC library, congestion behaviour varies by implementation (derived; see [TCP congestion control](topic:tcp-congestion-control)).
+An unacknowledged in-flight packet is declared lost when it was sent a packet threshold before an acknowledged packet or long enough ago; the recommended initial values are 3 packets and a time threshold of 9/8 of the RTT [@rfc9002]. The probe timeout is smoothed_rtt plus max(4 x rttvar, kGranularity) plus max_ack_delay, and it sends probes rather than declaring loss [@rfc9002]. The specified controller resembles NewReno, but senders may use another such as CUBIC [@rfc9002]. Endpoints should use an initial window of ten datagrams, limited to the larger of 14,720 bytes or two datagrams [@rfc9002]. Because this logic is in the application's QUIC library, congestion behaviour varies by implementation (derived; see [TCP congestion control](topic:tcp-congestion-control)).
 
 ## Practical examples
 

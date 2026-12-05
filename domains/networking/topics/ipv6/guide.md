@@ -23,6 +23,9 @@ references:
     accessed: 2026-12-02
     section: "4 Message Formats; 4.2 Router Advertisement Message Format; 4.6.2 Prefix Information; 6.1 Message Validation; 7.2 Address Resolution"
     kind: spec
+    anchors:
+      - quote: "The IP Hop Limit field has a value of 255, i.e., the packet could not possibly have been forwarded by a router"
+        supports: "ND messages with Hop Limit other than 255 fail validation; 255 means not forwarded by a router"
   - id: rfc4862
     title: "RFC 4862: IPv6 Stateless Address Autoconfiguration"
     url: https://www.rfc-editor.org/rfc/rfc4862
@@ -32,6 +35,11 @@ references:
     accessed: 2026-12-02
     section: "5.4 Duplicate Address Detection; 5.5 Creation of Global Addresses"
     kind: spec
+    anchors:
+      - quote: "Duplicate Address Detection MUST be performed on all unicast addresses prior to assigning them to an interface"
+        supports: "DAD must be performed on every unicast address before assignment, whatever its source"
+      - quote: "An address assigned to an interface whose use is discouraged, but not forbidden"
+        supports: "deprecated addresses: use discouraged, not forbidden"
   - id: rfc8305
     title: "RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency"
     url: https://www.rfc-editor.org/rfc/rfc8305
@@ -41,6 +49,11 @@ references:
     accessed: 2026-12-02
     section: "3 Hostname Resolution; 4 Sorting Addresses; 5 Connection Attempts"
     kind: spec
+    anchors:
+      - quote: "The recommended value for the Resolution Delay is 50 milliseconds"
+        supports: "Resolution Delay recommended value 50 ms"
+      - quote: "One recommended value for a default delay is 250 milliseconds"
+        supports: "Connection Attempt Delay: 250 ms is one recommended default"
   - id: rfc4890
     title: "RFC 4890: Recommendations for Filtering ICMPv6 Messages in Firewalls"
     url: https://www.rfc-editor.org/rfc/rfc4890
@@ -50,12 +63,20 @@ references:
     accessed: 2026-12-02
     section: "4.3 Recommendations for ICMPv6 Transit Traffic; 4.4 Recommendations for ICMPv6 Local Configuration Traffic"
     kind: spec
+    anchors:
+      - quote: "the Packet Too Big error message is needed to determine the MTU along a path"
+        supports: "Packet Too Big must be allowed or path MTU discovery breaks"
+      - quote: "These messages must not be dropped if the node is to successfully participate in an IPv6 network"
+        supports: "ND/address-configuration ICMPv6 to a node's own interfaces must not be dropped"
   - id: aws-dhcp-options
     title: "Amazon VPC User Guide: DHCP option sets in Amazon VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_DHCP_Options.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "can only retrieve its IPv6 address from the IPv6 DHCP server"
+        supports: "dual-stack subnet instance gets only its IPv6 address from DHCPv6, no DNS"
   - id: aws-how-it-works
     title: "Amazon VPC User Guide: How Amazon VPC works"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html
@@ -63,19 +84,22 @@ references:
     accessed: 2026-12-02
     section: "Access the internet"
     kind: official-docs
+    anchors:
+      - quote: "your route tables must include separate routes for IPv6 traffic"
+        supports: "IPv6 needs its own routes in route tables"
 ---
 
 ## Why it matters
 
-Most cloud and mobile clients already prefer IPv6 when a AAAA record exists, so an IPv6 path you forgot about (a security group, a missing route, a blocked ICMPv6 type) shows up as slow or failing connections only for some users.
+Dual-stack clients following RFC 8305 prefer IPv6 when a AAAA record exists [@rfc8305], so an IPv6 path you forgot about (a security group, a missing route, a blocked ICMPv6 type) shows up as slow or failing connections only for some users.
 
 ## The 80/20
 
 1. Read an address: eight hex groups, `::` once, link-local `fe80::/10`, multicast `ff00::/8` [@rfc4291]. Nothing else to memorise to start.
-2. There is no ARP and no broadcast. Neighbor Discovery runs on ICMPv6 and multicast, so ICMPv6 is part of the link layer in effect [@rfc4861].
+2. There is no ARP and no broadcast. Neighbor Discovery runs on ICMPv6 and multicast, so ICMPv6 is effectively part of the link layer (inference) [@rfc4861].
 3. Hosts configure themselves from Router Advertisements; DHCPv6 is optional and signalled by the M/O flags [@rfc4861] [@rfc4862].
 4. Filtering ICMPv6 like ICMPv4 breaks things: Packet Too Big and ND must be allowed [@rfc4890].
-5. Dual-stack clients try IPv6 first and fall back fast, so broken IPv6 degrades latency before it causes outages [@rfc8305].
+5. Dual-stack clients try IPv6 first and fall back quickly (RFC 8305 sets the delays), so broken IPv6 tends to show up as added latency (inference) [@rfc8305].
 6. On AWS, IPv6 has its own routes and gateway behaviour [@aws-how-it-works].
 
 Defer: transition mechanisms (NAT64, 464XLAT), extension headers, privacy-address algorithms, prefix delegation.
@@ -98,13 +122,13 @@ NS and NA replace ARP request and reply ([Ethernet and ARP](topic:ethernet-arp))
 ### Address configuration
 
 - **SLAAC.** The host appends an interface identifier to each RA prefix whose A flag is set; prefix plus identifier must be 128 bits [@rfc4862].
-- **DAD.** Every unicast address is tested before assignment, whatever its source; an address in use is not assigned. The RFC notes DAD is not fully reliable [@rfc4862].
-- **Lifetimes.** Deprecated addresses serve existing connections but not new ones when an alternative exists [@rfc4862].
+- **DAD.** DAD must be performed on every unicast address before assignment, whatever its source, unless the interface's DupAddrDetectTransmits is zero; an address in use is not assigned. The RFC notes DAD is not fully reliable [@rfc4862].
+- **Lifetimes.** A deprecated address is one whose use is discouraged but not forbidden; it should be used only by applications already using it, and packets to and from it are still delivered [@rfc4862].
 - **DHCPv6.** Signalled by M (addresses) and O (other info) [@rfc4861]. On AWS a dual-stack instance gets only its address from the IPv6 DHCP server; an IPv6-only subnet also gets DNS names [@aws-dhcp-options].
 
 ### Dual stack and Happy Eyeballs
 
-A client sends the AAAA query then the A query without waiting for both. If A returns first it waits up to a 50 ms Resolution Delay for AAAA. Addresses are sorted (RFC 6724, not read here) and interleaved by family; attempts start one at a time, 250 ms apart by default, and the first success cancels the rest [@rfc8305].
+A client should send the AAAA query then the A query, and should not wait for both answers before connecting. If A returns first it waits for AAAA for a Resolution Delay, recommended as 50 ms. Addresses are sorted (RFC 6724, not read here) and interleaved by family; attempts start one at a time, with a Connection Attempt Delay for which 250 ms is one recommended default, and the first success cancels the rest [@rfc8305].
 
 ## Practical examples
 
@@ -125,7 +149,7 @@ AWS: a subnet with an IPv6 CIDR still needs an IPv6 route (to an internet gatewa
 
 | Symptom | Cause | Confirm |
 |---|---|---|
-| Connections to a dual-stack host hang about a quarter second | IPv6 attempt fails, fallback after Connection Attempt Delay [@rfc8305] | `curl -6` fails, `curl -4` works |
+| Connections to a dual-stack host hang for roughly the Connection Attempt Delay (250 ms recommended) | IPv6 attempt fails, fallback after Connection Attempt Delay [@rfc8305] | `curl -6` fails, `curl -4` works |
 | IPv6 works then stalls on large transfers | Packet Too Big dropped on the path [@rfc4890] | Allow type 2; compare small and large requests |
 | Host has link-local only | No RA received or RA filtered | `ip -6 route` has no default; capture ICMPv6 type 134 |
 | No neighbours resolve | NS/NA blocked on the firewall | `ip -6 neigh` stuck INCOMPLETE [@rfc4861] |
