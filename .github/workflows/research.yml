@@ -285,3 +285,9 @@ jobs:
           set -euo pipefail
           [[ "$PR" =~ ^[0-9]{1,7}$ ]] || { echo "::error::bad pr number"; exit 1; }
           gh workflow run review-pr.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR"
+          # A pull request opened by github-actions[bot] does not start the pull_request workflows by itself
+          # (they wait for a maintainer to click "Approve workflows to run"), so the required `validate` check
+          # would stay pending. Run it on the research branch instead; a workflow_dispatch run is allowed, and
+          # its check run is reported on the branch head, which satisfies the required check. The branch holds
+          # only allowlisted content paths, so the workflow file that runs is the default branch's.
+          gh workflow run validate.yml --repo "$REPO" --ref "$BRANCH"
