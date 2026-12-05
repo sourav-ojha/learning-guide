@@ -3,7 +3,7 @@ domain: networking
 topic: ip-routing
 type: notes
 title: IP routing and forwarding
-updated: 2026-12-01
+updated: 2026-12-05
 references:
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"
@@ -89,7 +89,7 @@ references:
 
 - Forwarding is a per-packet lookup of the destination address in a table; the most specific (longest) matching prefix wins [@rfc1812].
 - Every IP-speaking node has a route table, hosts included. A host's table is usually one connected prefix plus a default route.
-- Routing (how the table gets filled: static, DHCP, BGP, OSPF) is the control plane. Forwarding (the lookup per packet) is the data plane. A packet is never routed by a protocol, only by the table.
+- Routing (how the table gets filled: static, DHCP, BGP, OSPF) is the control plane. Forwarding (the lookup per packet) is the data plane.
 - Routers are stateless about flows. Each packet is decided alone, and the return path is a separate decision, so asymmetric routing is normal.
 - Each hop decrements TTL; at zero the packet is discarded [@rfc791]. That bounds loops and powers traceroute [@traceroute-man].
 
@@ -101,12 +101,6 @@ references:
 - **TTL.** Every module that processes a datagram decreases TTL by at least one [@rfc791]. The router that reaches zero returns ICMP time-exceeded, revealing its address [@traceroute-man].
 - **Linux as a router.** Forwarding between interfaces is off by default (`net.ipv4.ip_forward=0`) [@kernel-ip-sysctl].
 - **Reverse-path filter.** `rp_filter` strict mode drops a packet if its source is not best reachable via the arrival interface; loose mode only requires that the source be reachable at all [@kernel-ip-sysctl].
-
-```
-dst 10.0.5.9   routes: 10.0.0.0/16 -> pcx      <- /16 matches
-                       10.0.5.0/24 -> nat      <- /24 matches, longer: wins
-                       0.0.0.0/0   -> igw      <- /0 matches, shortest
-```
 
 ## Facts worth remembering
 
@@ -131,7 +125,7 @@ dst 10.0.5.9   routes: 10.0.0.0/16 -> pcx      <- /16 matches
 
 ## Practical implications
 
-- To predict behaviour, list all routes containing the destination and pick the longest. A /32 or a more specific route is the way to steer one host.
+- To predict behaviour, list all routes containing the destination and pick the longest.
 - `ip route get <dst>` asks the kernel what it would do without sending a packet [@iproute2-route]. Use it before capturing.
 - Asymmetric paths break anything stateful in the middle. In AWS, a transit gateway keeps traffic in the originating Availability Zone, so a stateful appliance in another zone can see only half of a flow; appliance mode pins the flow [@aws-tgw].
 - Strict `rp_filter` drops legitimate asymmetric traffic on multi-homed Linux hosts; the kernel documentation suggests loose mode there [@kernel-ip-sysctl].
@@ -142,10 +136,5 @@ dst 10.0.5.9   routes: 10.0.0.0/16 -> pcx      <- /16 matches
 | Term | Meaning |
 |---|---|
 | FIB | Forwarding information base: the table the data plane consults per packet |
-| Default route | `0.0.0.0/0`; matches when nothing longer does |
-| [Next hop](glossary:next-hop) | The address the packet is handed to next |
-| [On-link](glossary:on-link) | Destination inside a directly connected prefix |
-| [TTL (IP)](glossary:ttl-ip) | Per-hop counter; discard at zero |
 | [Longest-prefix match](glossary:longest-prefix-match) | Rule that picks the most specific matching route |
-| [Asymmetric routing](glossary:asymmetric-routing) | Forward and return paths differ |
 | [Reverse-path filtering](glossary:reverse-path-filtering) | Dropping packets whose source is not reachable via the arrival interface |
