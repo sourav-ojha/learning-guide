@@ -12,6 +12,13 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2 An Overview of Denial-of-Service Threats; 3 Attack Amplifiers; 4 DoS Mitigation Strategies"
     kind: spec
+    anchors:
+      - quote: "the first line of defense against DoS attacks must be to provision your service so that it can handle a foreseeable legitimate peak load"
+        supports: "First defence is to provision for foreseeable peak load"
+      - quote: "Such flows need to be filtered at some point closer to the attacker"
+        supports: "Bandwidth-flood filtering must move closer to the attacker"
+      - quote: "in principle it is not possible to distinguish between a sufficiently subtle DoS attack and a flash crowd"
+        supports: "A subtle attack is indistinguishable from a flash crowd in principle"
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
     url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks
@@ -32,12 +39,24 @@ references:
     accessed: 2026-12-02
     section: "2 Attack Description; 3 Common Defenses"
     kind: spec
+    anchors:
+      - quote: "merely attempts to exhaust the backlog of half-open connections associated with a port number"
+        supports: "SYN flood fills a port's half-open backlog"
+      - quote: "commonly implemented schemes are incompatible with some TCP options"
+        supports: "SYN cookies come at the cost of some TCP options"
   - id: cf-rapid-reset
     title: "HTTP/2 Rapid Reset: deconstructing the record-breaking attack"
     url: https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/
     org: Cloudflare
     accessed: 2026-12-02
     kind: engineering
+    anchors:
+      - quote: "peaked just above 201 million requests per second"
+        supports: "Rapid Reset peak just above 201 million requests per second"
+      - quote: "When a client cancels a stream, it instantly gets the ability to open another stream in its place"
+        supports: "Cancelled streams stop counting against the concurrency limit"
+      - quote: "Cloudflare reduced maximum stream concurrency to 64"
+        supports: "Cloudflare lowered concurrency limit to 64"
 ---
 
 ## Why it matters
@@ -47,7 +66,7 @@ Availability fails in ways code review does not catch: a link saturated with tra
 ## The 80/20
 
 - **Name the exhausted resource.** Bandwidth, state, or application work. The control depends on it [@rfc4732].
-- **Bandwidth attacks are not solved at your server.** Filtering after the link fills does little; it must happen nearer the source or at a network with more capacity [@rfc4732].
+- **Bandwidth attacks are not solved at your server.** Filtering after the link fills does little; it needs to happen closer to the attacker [@rfc4732]. Absorbing it at a network with more capacity than the attack is a derivation, not an RFC 4732 claim.
 - **Reflection is spoofing plus amplification.** Small forged requests produce large replies at the victim [@cisa-ta14-017a].
 - **Application attacks look like valid traffic.** They need per-client behaviour limits and patched software [@cf-rapid-reset].
 - **Layer it:** provision for peak, edge absorption, rate limits, origin protection. No single layer suffices (derivation).
@@ -62,7 +81,7 @@ RFC 4732 groups attacks on end systems by what they consume: application resourc
 
 ### State exhaustion
 
-The SYN flood fills a port's half-open backlog from spoofed sources while links stay idle [@rfc4987]. Defences: [SYN cookies](glossary:syn-cookie) hold no state until the ACK, at the cost of TCP options; a proxy completes the handshake instead [@rfc4987]. RFC 4732 states the principle: avoid keeping state for unverified hosts [@rfc4732].
+The SYN flood fills a port's half-open backlog from spoofed sources while links stay idle [@rfc4987]. Defences: [SYN cookies](glossary:syn-cookie) hold no state until the ACK, but commonly implemented schemes are incompatible with some TCP options; a proxy completes the handshake instead [@rfc4987]. RFC 4732 states the principle: avoid keeping state for unverified hosts [@rfc4732].
 
 ### Reflection and amplification
 
@@ -77,7 +96,7 @@ The victim sees traffic from legitimate servers, so source blocking by reputatio
 
 ### Application-layer attacks
 
-HTTP/2 Rapid Reset (CVE-2023-44487): a client opens a stream and immediately cancels it with RST_STREAM. Cancelled streams stop counting against the concurrent-stream limit, so the client can issue a new request at once, while the server may already have forwarded the work upstream [@cf-rapid-reset]. Cloudflare reported over 201 million requests per second from about 20,000 machines [@cf-rapid-reset]. Its response combined monitoring client-sent RST_STREAM frames, closing abusive connections, and blocking offending IPs from HTTP/2 for a time [@cf-rapid-reset].
+HTTP/2 Rapid Reset (CVE-2023-44487): a client opens a stream and immediately cancels it with RST_STREAM. Cancelled streams stop counting against the concurrent-stream limit, so the client can issue a new request at once, while the server may already have forwarded the work upstream [@cf-rapid-reset]. Cloudflare reported a peak just above 201 million requests per second from a botnet of about 20,000 machines [@cf-rapid-reset]. Its response combined monitoring client-sent RST_STREAM frames, closing abusive connections, and blocking offending IPs from HTTP/2 for a time [@cf-rapid-reset].
 
 ### Layered mitigation (derivation, supported by the sources above)
 
@@ -128,7 +147,7 @@ if requests_per_10s(client_ip, path=/login) > 20: challenge or 429
 1. Check bandwidth versus state versus CPU.
 2. Capture a sample (see [packet analysis](topic:packet-analysis)): source diversity, ports, protocol.
 3. Large UDP from 53/123/11211 etc: reflection; engage upstream.
-4. Half-open pile-up: enable SYN cookies, edge proxy.
+4. Half-open pile-up: SYN cookies (RFC 4987 says they should not be enabled by default, because of the TCP-option cost, so enable them deliberately) or an edge proxy.
 5. Valid-looking requests: find the abused route, add rate limits, patch.
 6. After mitigation, check for collateral damage.
 

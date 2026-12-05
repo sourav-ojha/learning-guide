@@ -11,12 +11,22 @@ references:
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "First step does DAG check to disallow loops and other CFG validation"
+        supports: "Verifier step 1: DAG check disallows loops"
+      - quote: "In cls_bpf and act_bpf programs the verifier allows direct access to the packet data via skb->data and skb->data_end pointers"
+        supports: "Direct packet access in cls_bpf/act_bpf programs is via skb->data and skb->data_end"
+      - quote: "the program author did check if (skb->data + 14 > skb->data_end) goto err"
+        supports: "Direct packet access is allowed only after the program checks skb->data + n against skb->data_end (example, cls_bpf)"
   - id: kernel-maps
     title: "BPF maps (Linux kernel documentation)"
     url: https://docs.kernel.org/bpf/maps.html
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "provide generic storage of different types for sharing data between kernel and user space"
+        supports: "Maps share data between kernel and user space"
   - id: cilium-bpf-progtypes
     title: "BPF and XDP Reference Guide: Program Types (Cilium documentation)"
     url: https://docs.cilium.io/en/stable/reference-guides/bpf/progtypes/
@@ -24,18 +34,28 @@ references:
     accessed: 2026-12-02
     section: "XDP; tc (traffic control)"
     kind: official-docs
+    anchors:
+      - quote: "It runs the BPF program at the earliest possible point in software, namely at the moment the network driver receives the packet"
+        supports: "XDP is the earliest driver hook"
+      - quote: "as opposed to ingress only in the case of XDP"
+        supports: "XDP is ingress only"
+      - quote: "will not operate at the performance rate of the native or offloaded modes"
+        supports: "Generic XDP is not fast"
   - id: cilium-routing
     title: "Routing (Cilium documentation)"
     url: https://docs.cilium.io/en/stable/network/concepts/routing/
     org: Cilium
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "When no configuration is provided, Cilium automatically runs in this mode as it is the mode with the fewest requirements"
+        supports: "Tunnel (VXLAN or Geneve) is the Cilium default mode"
 ---
 
 ## Core ideas
 
 - eBPF programs are loaded into the kernel and attached to hooks; the verifier gates what loads [@kernel-verifier].
-- The verifier decides at load time whether a program is safe: loops rejected, pointers and packet access bounds-checked [@kernel-verifier].
+- The verifier decides at load time whether a program is safe: loops rejected, pointer types and memory access checked [@kernel-verifier].
 - Programs share state with user space through maps [@kernel-maps].
 - XDP runs first, in the driver, before an skb exists; tc runs later with an skb and covers egress too [@cilium-bpf-progtypes].
 - Most engineers meet eBPF through a product (a CNI, load balancer or observability agent), not by writing programs.
@@ -57,8 +77,8 @@ references:
 |---|---|
 | Verifier step 1 | DAG check that disallows loops [@kernel-verifier] |
 | Verifier step 2 | Simulates every instruction on all paths [@kernel-verifier] |
-| Packet access | Only after an explicit bounds check [@kernel-verifier] |
-| Map lookup result | Must be NULL-checked [@kernel-verifier] |
+| Direct packet access (cls_bpf/act_bpf, as this page describes it) | Only after the program checks `skb->data` plus the length against `skb->data_end` [@kernel-verifier] |
+| Map lookup result | Typed pointer-or-NULL; becomes a usable map-value pointer only once checked != NULL [@kernel-verifier] |
 | Map types | Hash, array, LRU variants, LPM trie, XSK map, devmap, cpumap, others [@kernel-maps] |
 | Cilium default mode | Tunnel (VXLAN or Geneve); native routing is opt-in [@cilium-routing] |
 

@@ -17,6 +17,11 @@ references:
     org: man7.org (Linux man-pages)
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "veth devices are always created in interconnected pairs."
+        supports: "veth is always created in pairs"
+      - quote: "When either device is down, the link state of the pair is down."
+        supports: "If either end is down the pair's link is down"
   - id: docker-bridge
     title: "Docker Engine documentation: Bridge network driver"
     url: https://docs.docker.com/engine/network/drivers/bridge/
@@ -24,6 +29,13 @@ references:
     accessed: 2026-12-02
     section: "Differences between user-defined bridges and the default bridge; Default host binding address"
     kind: official-docs
+    anchors:
+      - quote: "bridge networks become unstable and inter-container communications may break when 1000 containers or more connect to a single network"
+        supports: "Reported limit: 1000 containers or more on one bridge network"
+      - quote: "the default is to make the container's port 80 available on all host addresses, IPv4 and IPv6"
+        supports: "Publish default bind is all IPv4 and IPv6 addresses"
+      - quote: "is considered a legacy detail of Docker and is not recommended for production use"
+        supports: "Docs advise against the default bridge in production"
   - id: docker-fw
     title: "Docker Engine documentation: Packet filtering and firewalls"
     url: https://docs.docker.com/engine/network/packet-filtering-firewalls/
@@ -31,12 +43,20 @@ references:
     accessed: 2026-12-02
     section: "Firewall backend; Docker and ufw"
     kind: official-docs
+    anchors:
+      - quote: "Docker creates firewall rules for bridge networks."
+        supports: "Rules cover bridge networks (no rules for ipvlan, macvlan, host)"
+      - quote: "you should not modify the rules created by Docker"
+        supports: "Docker says not to modify its rules"
   - id: docker-drivers
     title: "Docker Engine documentation: Network drivers"
     url: https://docs.docker.com/engine/network/drivers/
     org: Docker
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "The default network driver. If you don't specify a driver, this is the type of network you are creating."
+        supports: "Default driver is bridge"
 ---
 
 ## Core ideas
@@ -45,7 +65,7 @@ references:
 - A **veth pair** is a two-ended virtual cable. One end sits in the container, the other on the host [@veth-man].
 - On a Docker bridge network the host ends attach to a Linux bridge; the bridge is the container's gateway and the host is its router.
 - Outbound traffic is masqueraded, so outsiders see only the host IP [@docker-bridge]. Inbound needs an explicit published port.
-- Docker writes the firewall rules itself, so host firewall tools may not see or control published ports [@docker-fw].
+- Docker writes the firewall rules itself, and published-port traffic is diverted before ufw's chains, so ufw may not filter it [@docker-fw].
 
 ## Key mechanisms
 
@@ -65,7 +85,7 @@ references:
 | Default bridge DNS | None between containers (IP only); user-defined bridges resolve names [@docker-bridge] |
 | Publish default bind | All IPv4 and IPv6 addresses; `-p 127.0.0.1:8080:80` style narrows it [@docker-bridge] |
 | Bridge scope | One Docker host only [@docker-bridge] |
-| Reported limit | Bridges can become unstable at about 1000 or more containers [@docker-bridge] |
+| Reported limit | Bridge networks can become unstable when 1000 containers or more connect to a single network [@docker-bridge] |
 | Other drivers | host, none, overlay, ipvlan, macvlan [@docker-drivers] |
 
 ## Common misconceptions
