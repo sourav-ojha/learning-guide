@@ -19,12 +19,6 @@ references:
         supports: ""dropped by kernel" counts packets lost for lack of buffer space"
       - quote: "The default unit of file_size is millions of bytes (1,000,000 bytes, not 1,048,576 bytes)"
         supports: "-C default unit is millions of bytes"
-      - quote: "If no time format is specified, each new file will overwrite the previous"
-        supports: "-G needs a strftime name or files overwrite"
-      - quote: "captures packets from all regular"
-        supports: "-i any captures all regular interfaces"
-      - quote: "will not be done in promiscuous mode"
-        supports: "any pseudo-interface is not promiscuous"
   - id: pcap-filter
     title: "pcap-filter(7) man page"
     url: https://www.tcpdump.org/manpages/pcap-filter.7.html
@@ -35,8 +29,6 @@ references:
     anchors:
       - quote: "this also implies that the packet is the first fragment or is not fragmented"
         supports: "IPv4 port match applies only to unfragmented packets or the first fragment"
-      - quote: "usually a better fit for use cases that require the value to be strictly one of the 33 CIDR masks"
-        supports: "net a.b.c.d/len is usually the better fit for CIDR prefixes"
   - id: wireshark-tcp-analysis
     title: "Wireshark User's Guide: TCP Analysis"
     url: https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html
@@ -44,16 +36,8 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "which tells the sender to pause its transmission"
-        supports: "Zero window tells the sender to pause"
       - quote: "in most cases this indicates a performance or capacity problem on the receiving end"
         supports: "Zero window is usually a receiver performance or capacity problem"
-      - quote: "Set when the current sequence number is greater than the next expected sequence number"
-        supports: "Previous segment not captured definition"
-      - quote: "our segment size exceeds the window size in the reverse direction"
-        supports: "Window full definition"
-      - quote: "Analysis is done once for each TCP packet when a capture file is first opened"
-        supports: "Analysis runs per packet as the file opens"
   - id: wireshark-tls
     title: "Wireshark Wiki: TLS"
     url: https://wiki.wireshark.org/TLS
@@ -64,10 +48,6 @@ references:
     anchors:
       - quote: "The cipher suite selected by the server is not using (EC)DHE"
         supports: "RSA private key method works only for non-(EC)DHE suites"
-      - quote: "The key log file is generally recommended since it works in all cases"
-        supports: "Key log file preferred because it works in all cases"
-      - quote: "It does not work with TLS 1.3"
-        supports: "RSA private key method does not work with TLS 1.3"
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
     url: https://www.rfc-editor.org/rfc/rfc9293
@@ -78,14 +58,10 @@ references:
     section: "3.5.2 Reset Generation; 3.8.1 Retransmission Timeout; 3.8.6.1 Zero-Window Probing"
     kind: spec
     anchors:
-      - quote: "then a reset is sent in response to any incoming segment except another reset"
-        supports: "From CLOSED a reset answers any non-RST segment"
       - quote: "SHOULD send the first zero-window probe when a zero window has existed for the retransmission timeout period"
         supports: "First zero-window probe is a SHOULD at one RTO"
       - quote: "SHOULD increase exponentially the interval between successive probes"
         supports: "Probe interval SHOULD grow exponentially"
-      - quote: "the retransmission timeout (RTO) must be dynamically determined"
-        supports: "RTO is computed dynamically"
 ---
 
 ## Why it matters
@@ -106,7 +82,7 @@ Defer: custom BPF byte offsets, `tshark` scripting, congestion-control analysis 
 
 ### Capturing
 
-tcpdump takes a filter expression in pcap-filter syntax [@tcpdump-man]. Primitives are `host`, `net` (CIDR `net a.b.c.d/len` recommended), `port`, `portrange`, `tcp`, `udp`, `icmp`, qualifiers `src` and `dst`, and operators `and`, `or`, `not` [@pcap-filter]. A port match on IPv4 applies only to unfragmented packets or the first fragment [@pcap-filter]. Option effects that matter on a production host [@tcpdump-man]:
+tcpdump takes a filter expression in pcap-filter syntax [@tcpdump-man]. Primitives are `host`, `net` (for CIDR prefixes, `net a.b.c.d/len` is usually a better fit than `net` with `mask`), `port`, `portrange`, `tcp`, `udp`, `icmp`, qualifiers `src` and `dst`, and operators `and`, `or`, `not` [@pcap-filter]. A port match on IPv4 applies only to unfragmented packets or the first fragment [@pcap-filter]. Option effects that matter on a production host [@tcpdump-man]:
 
 | Option | Effect |
 |---|---|
@@ -133,10 +109,10 @@ Capture at A and at B for the same flow. Packet seen at A, missing at B: lost or
 
 - **Handshake:** SYN, SYN-ACK, ACK. Repeated SYNs with no SYN-ACK means the server or path is silent.
 - **Reset:** RST is sent when a segment arrives that is not for the current connection; a segment hitting a CLOSED port gets one, unless it is itself a RST [@rfc9293]. A RST after data on an established flow from a middlebox needs the source and TTL examined (practice).
-- **Retransmission:** TCP resends using a dynamically computed retransmission timeout [@rfc9293]. Wireshark marks resent sequence space as retransmission, and a retransmission inferred from duplicate ACKs as fast retransmission [@wireshark-tcp-analysis]. Dup ACK is a zero-length repeat ACK [@wireshark-tcp-analysis].
-- **Zero window:** the receiver advertises no space; the sender must probe, first after the retransmission timeout then at exponentially increasing intervals [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Often an application not draining its socket [@wireshark-tcp-analysis].
-- **Window full:** the sender has filled the last advertised window [@wireshark-tcp-analysis].
-- **Previous segment not captured:** the sequence is ahead of expected, i.e. the capture missed data [@wireshark-tcp-analysis]. Check kernel drops before blaming the network.
+- **Retransmission:** TCP resends using a dynamically computed retransmission timeout [@rfc9293]. Wireshark marks resent sequence space as retransmission, and a retransmission inferred from duplicate ACKs as fast retransmission [@wireshark-tcp-analysis]. Dup ACK is a zero-length segment repeating the last acknowledgment number with an unchanged non-zero window, or carrying valid SACK data [@wireshark-tcp-analysis].
+- **Zero window:** the receiver advertises no space; the sender MUST probe the closed window; it SHOULD send the first probe after the retransmission timeout and SHOULD increase the interval exponentially [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Wireshark says that in most cases this indicates a performance or capacity problem on the receiving end [@wireshark-tcp-analysis]; an application not draining its socket is one possible cause (inference).
+- **Window full:** the segment size exceeds the window size last advertised in the reverse direction [@wireshark-tcp-analysis].
+- **Previous segment not captured:** the sequence is ahead of expected, which Wireshark flags; that the capture missed data is an inference [@wireshark-tcp-analysis]. Check kernel drops before blaming the network.
 
 The analysis is on by default and runs per packet as the file opens [@wireshark-tcp-analysis].
 

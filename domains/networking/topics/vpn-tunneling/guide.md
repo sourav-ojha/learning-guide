@@ -14,6 +14,13 @@ references:
     accessed: 2026-12-02
     section: "3.2 How IPsec Works; 4.1 Security Associations; 4.4.1 The Security Policy Database (SPD)"
     kind: spec
+    anchors:
+      - quote: "a security gateway MUST support tunnel mode"
+        supports: "Gateways must support tunnel mode"
+      - quote: "An SA is a simplex \"connection\" that affords security services"
+        supports: "each SA is one-way, so a session uses a pair"
+      - quote: "The SPD contains an ordered list of these entries"
+        supports: "SPD is an ordered list of entries with action BYPASS, DISCARD or PROTECT"
   - id: rfc3948
     title: "RFC 3948: UDP Encapsulation of IPsec ESP Packets"
     url: https://www.rfc-editor.org/rfc/rfc3948
@@ -22,6 +29,9 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2.1 UDP-Encapsulated ESP Header Format"
     kind: spec
+    anchors:
+      - quote: "only one NAT mapping in the NAT; no need to send separate IKE keepalives"
+        supports: "IKE and UDP-encapsulated ESP share ports so only one NAT mapping is needed"
   - id: rfc4459
     title: "RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling"
     url: https://www.rfc-editor.org/rfc/rfc4459
@@ -31,6 +41,11 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 3.2 Signalling the Lower MTU to the Sources"
     kind: spec
+    anchors:
+      - quote: "this is highly problematic for at least three reasons"
+        supports: "fragmenting the encapsulated packet is highly problematic (overhead, computation, reassembly buffering)"
+      - quote: "there is ample evidence that in IPv4, PMTUD is far from reliable due to, for example firewalls"
+        supports: "PMTUD is far from reliable in IPv4 (firewalls dropping ICMP)"
   - id: wg-protocol
     title: "WireGuard: Protocol and Cryptography"
     url: https://www.wireguard.com/protocol/
@@ -38,6 +53,9 @@ references:
     accessed: 2026-12-02
     section: "Protocol overview"
     kind: official-docs
+    anchors:
+      - quote: "the server does not even respond at all to an unauthorized client; it is silent and invisible"
+        supports: "unauthenticated senders get no reply"
   - id: wg-cryptokey
     title: "WireGuard: Cryptokey Routing"
     url: https://www.wireguard.com/#cryptokey-routing
@@ -45,6 +63,9 @@ references:
     accessed: 2026-12-02
     section: "Cryptokey Routing"
     kind: official-docs
+    anchors:
+      - quote: "if its source IP is 10.10.10.230, then it's allowed onto the interface; otherwise it's dropped"
+        supports: "inbound inner source must be in the peer's AllowedIPs or it is dropped"
   - id: aws-vpn-quotas
     title: "AWS Site-to-Site VPN quotas"
     url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
@@ -52,6 +73,13 @@ references:
     accessed: 2026-12-02
     section: "Maximum transmission unit (MTU)"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-05
+    anchors:
+      - quote: "Site-to-Site VPN supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
+        supports: "AWS Site-to-Site VPN MTU 1446 and MSS 1406"
+      - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery"
+        supports: "AWS Site-to-Site VPN has no PMTUD"
 ---
 
 ## Why it matters

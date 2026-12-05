@@ -15,6 +15,13 @@ references:
     accessed: 2026-11-30
     section: "1, 1.2, 2, 2.1-2.3, 4.2, 4.2.1, 4.2.10, 4.4.2, 4.6.1, 5, 5.1, 5.4, 6, 6.2, 8, 9.2, D.4, E.3, E.5"
     kind: spec
+    anchors:
+      - quote: "Servers MUST NOT use any value greater than 604800 seconds (7 days)"
+        supports: "Server-issued ticket lifetime is at most 7 days (604800 s)"
+      - quote: "The length MUST NOT exceed 2^14 bytes"
+        supports: "Max plaintext per record is 2^14 bytes"
+      - quote: "a certificate that specifies a trust anchor MAY be omitted from the chain"
+        supports: "The root may be omitted from the server's chain"
   - id: rfc5246
     title: "RFC 5246: The Transport Layer Security (TLS) Protocol Version 1.2"
     url: https://www.rfc-editor.org/rfc/rfc5246
@@ -33,6 +40,9 @@ references:
     accessed: 2026-11-30
     section: "3 Server Name Indication"
     kind: spec
+    anchors:
+      - quote: "Literal IPv4 and IPv6 addresses are not permitted"
+        supports: "SNI cannot carry an IP literal"
   - id: rfc7301
     title: "RFC 7301: Transport Layer Security (TLS) Application-Layer Protocol Negotiation Extension"
     url: https://www.rfc-editor.org/rfc/rfc7301
@@ -42,6 +52,9 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction; 3.1; 3.2 Protocol Selection"
     kind: spec
+    anchors:
+      - quote: "the server SHALL respond with a fatal \"no_application_protocol\" alert"
+        supports: "No ALPN overlap yields fatal no_application_protocol alert"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -51,6 +64,9 @@ references:
     accessed: 2026-11-30
     section: "3.1 HTTP/2 Version Identification; 3.2 Starting HTTP/2 for https URIs; 9.2 Use of TLS Features"
     kind: spec
+    anchors:
+      - quote: "Implementations of HTTP/2 MUST use TLS version 1.2"
+        supports: "HTTP/2 over TLS requires TLS 1.2 or higher"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -69,6 +85,9 @@ references:
     accessed: 2026-11-30
     section: "1.3 Overview of Recommendations; 6.3 Matching the DNS Domain Name Portion; 6.4"
     kind: spec
+    anchors:
+      - quote: "The wildcard character appears only as the complete content of the left-most label"
+        supports: "Wildcard only as the whole left-most label"
   - id: rfc8996
     title: "RFC 8996: Deprecating TLS 1.0 and TLS 1.1"
     url: https://www.rfc-editor.org/rfc/rfc8996
@@ -78,6 +97,9 @@ references:
     accessed: 2026-11-30
     section: "4 Do Not Use TLS 1.0; 5 Do Not Use TLS 1.1"
     kind: spec
+    anchors:
+      - quote: "TLS 1.1 MUST NOT be used"
+        supports: "TLS 1.0 and 1.1 must not be used or negotiated (TLS 1.0 has the matching sentence)"
   - id: rfc9325
     title: "RFC 9325: Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
     url: https://www.rfc-editor.org/rfc/rfc9325
@@ -87,6 +109,11 @@ references:
     accessed: 2026-11-30
     section: "3.1.1, 3.4, 3.7, 3.8, 3.10"
     kind: spec
+    anchors:
+      - quote: "MUST prefer to negotiate TLS 1.3 over earlier versions of TLS"
+        supports: "If TLS 1.3 is implemented it must be preferred"
+      - quote: "keys MUST be changed regularly, e.g., once every week"
+        supports: "Ticket-encryption keys must be rotated regularly"
   - id: rfc8470
     title: "RFC 8470: Using Early Data in HTTP"
     url: https://www.rfc-editor.org/rfc/rfc8470
@@ -96,6 +123,9 @@ references:
     accessed: 2026-11-30
     section: "4 Using Early Data in HTTP Clients; 5.1 The Early-Data Header Field; 5.2 The 425 (Too Early) Status Code"
     kind: spec
+    anchors:
+      - quote: "MUST NOT send unsafe methods (or methods whose safety is not known) in early data"
+        supports: "Unsafe methods must not be sent in early data"
   - id: rfc9849
     title: "RFC 9849: TLS Encrypted Client Hello"
     url: https://www.rfc-editor.org/rfc/rfc9849
@@ -112,6 +142,9 @@ references:
     accessed: 2026-11-30
     section: "OPTIONS (-connect, -servername, -showcerts, -alpn, -sess_out, -sess_in, -verify_return_error); NOTES; HISTORY"
     kind: official-docs
+    anchors:
+      - quote: "designed to continue the handshake after any certificate verification errors"
+        supports: "s_client continues after verification errors"
   - id: node-tls
     title: "Node.js documentation: TLS (SSL)"
     url: https://nodejs.org/api/tls.html
@@ -126,6 +159,9 @@ references:
     accessed: 2026-11-30
     section: "NODE_EXTRA_CA_CERTS=file; NODE_TLS_REJECT_UNAUTHORIZED=value; --use-bundled-ca, --use-openssl-ca; --use-system-ca"
     kind: official-docs
+    anchors:
+      - quote: "variable is only read when the Node.js process is first launched"
+        supports: "NODE_EXTRA_CA_CERTS is read once at startup"
   - id: node-errors
     title: "Node.js documentation: Errors"
     url: https://nodejs.org/api/errors.html
@@ -169,7 +205,7 @@ S -> C  [NewSessionTicket] ...                               later
 
 **Resumption (PSK)**: server issues a ticket after the handshake; client presents it next time; no certificate is sent. Same round trips as a full 1.3 handshake, less data and CPU. Forward secrecy only if an (EC)DHE exchange is added [@rfc8446].
 
-**0-RTT**: request sent with the ClientHello under PSK-derived keys. Not forward secret; replayable. HTTP rules: safe methods only, `Early-Data: 1` from intermediaries, `425 Too Early` to refuse [@rfc8446] [@rfc8470].
+**0-RTT**: request sent with the ClientHello under PSK-derived keys. Not forward secret; replayable. HTTP rules: clients send only safe methods in early data, intermediaries must add `Early-Data: 1`, a server can answer `425 Too Early` to refuse [@rfc8446] [@rfc8470].
 
 **Chain validation (client)** [@rfc5280] [@rfc9525]:
 
@@ -185,22 +221,22 @@ S -> C  [NewSessionTicket] ...                               later
 |---|---|
 | Max plaintext per record: 2^14 bytes | [@rfc8446] |
 | TLS 1.3 records carry legacy version `0x0303`; real version is in `supported_versions` | [@rfc8446] |
-| Session ticket lifetime: at most 7 days (604800 s) | [@rfc8446] |
-| Server sends leaf first; root may be omitted; intermediates must be sent | [@rfc8446] |
+| Session ticket `ticket_lifetime`: servers must not exceed 7 days (604800 s) | [@rfc8446] |
+| Server's own certificate first; a trust-anchor certificate may be omitted. Inference: intermediates must be sent, because trust stores hold roots | [@rfc8446] |
 | SNI cannot carry an IP literal | [@rfc6066] |
-| ALPN ID for HTTP/2 over TLS: `h2`; HTTP/2 requires TLS 1.2+ and SNI | [@rfc9113] |
-| No ALPN overlap: fatal alert `no_application_protocol` (120) | [@rfc7301] |
+| ALPN ID for HTTP/2 over TLS: `h2`; HTTP/2 over TLS must use TLS 1.2 or higher, and the TLS implementation must support SNI | [@rfc9113] |
+| No ALPN overlap: server responds with fatal alert `no_application_protocol` (120) | [@rfc7301] |
 | Alerts: `handshake_failure` 40, `protocol_version` 70, `unknown_ca` 48, `unrecognized_name` 112 | [@rfc8446] |
-| TLS 1.0 and 1.1 must not be negotiated | [@rfc8996] |
+| TLS 1.0 and 1.1 must not be used or negotiated | [@rfc8996] |
 | Node default minimum version: TLS 1.2; `rejectUnauthorized` default `true` | [@node-tls] |
-| Node trusts a bundled Mozilla CA snapshot by default, not the OS store | [@node-cli] |
+| Node: bundled Mozilla CA snapshot fixed at release time; default store is selectable at build time; `--use-system-ca` adds the OS store | [@node-cli] |
 | curl: TLS handshake time = `time_appconnect - time_connect` | [@curl-manpage] |
 
 ## Common misconceptions
 
 - **"HTTPS hides which site I visit."** The hostname is visible in SNI (and usually DNS) unless ECH is in use [@rfc9849].
 - **"Resumption makes TLS 1.3 faster by a round trip."** It saves the certificate and signature; only 0-RTT removes the round trip [@rfc8446].
-- **"0-RTT is free speed."** Early data can be replayed; non-idempotent requests must not use it [@rfc8446] [@rfc8470].
+- **"0-RTT is free speed."** Early data can be replayed; unsafe methods (or methods whose safety is not known) must not be sent in early data [@rfc8470]; replay risk is in [@rfc8446].
 - **"It works in my browser."** Trust is per client. A server that omits its intermediate fails in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` [@node-tls].
 - **"`*.example.com` covers everything under example.com."** One label only; not the apex, not `a.b.example.com` [@rfc9525].
 - **"s_client connected, so the certificate is fine."** `s_client` continues after verification errors by design [@openssl-s-client].
@@ -211,7 +247,7 @@ S -> C  [NewSessionTicket] ...                               later
 - Always pass `-servername` (or use `curl --resolve`) when testing by IP, or you test the default certificate, not yours [@openssl-s-client] [@curl-manpage].
 - Private CA in Node: `NODE_EXTRA_CA_CERTS=/path/ca.pem`, read once at startup. Passing `ca` replaces the default roots. `NODE_TLS_REJECT_UNAUTHORIZED=0` removes server authentication entirely [@node-cli].
 - Map errors before guessing: `CERT_HAS_EXPIRED` (also check the clock), `ERR_TLS_CERT_ALTNAME_INVALID` (wrong certificate or missing SNI), `SELF_SIGNED_CERT_IN_CHAIN` (private CA or intercepting proxy) [@node-tls] [@node-errors].
-- Behind a load balancer, resumption needs ticket keys shared across nodes and rotated. Baseline: support TLS 1.2, prefer 1.3 [@rfc9325].
+- Behind a load balancer, resumption needs ticket keys shared across nodes and rotated. Baseline: implementations must support TLS 1.2; should support TLS 1.3 and, if implemented, must prefer it [@rfc9325]. Ticket-encryption keys must be changed regularly, e.g. weekly [@rfc9325].
 - Termination options: edge (plaintext inside), re-encrypt (check that the proxy verifies the backend; encryption alone authenticates nobody), passthrough (no L7 features).
 
 ## Terminology

@@ -12,6 +12,15 @@ references:
     accessed: 2026-12-02
     section: "3 Storing Responses; 3.5; 4.1 Calculating Cache Keys with the Vary Header Field; 4.2 Freshness; 4.3 Validation; 4.4 Invalidating Stored Responses; 5.2 Cache-Control"
     kind: spec
+    anchors:
+      - quote: 'A shared cache MUST NOT use a cached response to a request with an Authorization header field'
+        supports: 'a shared cache must not reuse a response to an Authorization request unless it carries must-revalidate, public or s-maxage'
+      - quote: 'A cache MUST NOT use heuristics to determine freshness when an explicit expiration time is present in the stored response.'
+        supports: 'heuristic freshness must not be used when an explicit expiration time exists'
+      - quote: 'A cache MUST invalidate the target URI'
+        supports: 'a cache must invalidate the target URI on a non-error response to an unsafe method'
+      - quote: 'the cache MUST generate an error response rather than reuse the stale response. The generated status code SHOULD be 504 (Gateway Timeout)'
+        supports: 'must-revalidate: a disconnected cache generates an error, 504 recommended (SHOULD)'
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -19,6 +28,11 @@ references:
     accessed: 2026-12-02
     section: "8.8.1 Weak versus Strong; 8.8.2 Last-Modified; 8.8.3 ETag; 12.5.5 Vary; 15.4.5 304 Not Modified"
     kind: spec
+    anchors:
+      - quote: 'The server generating a 304 response MUST generate any of the following header fields that would have been sent in a 200 (OK) response'
+        supports: 'a 304 must carry the Cache-Control, Expires, ETag, Vary, Date and Content-Location fields a 200 would have had'
+      - quote: 'Weak validators are only usable when the client does not require exact equality with previously obtained representation data, such as when validating a cache entry'
+        supports: 'weak ETags suit cache validation but not uses needing exact equality'
   - id: rfc8246
     title: "RFC 8246: HTTP Immutable Responses"
     url: https://www.rfc-editor.org/rfc/rfc8246
@@ -26,6 +40,9 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2 The Immutable Cache-Control Extension"
     kind: spec
+    anchors:
+      - quote: 'Clients SHOULD NOT issue a conditional request during the response''s freshness lifetime (e.g., upon a reload) unless explicitly overridden by the user'
+        supports: 'immutable: clients should not revalidate during freshness, even on reload'
   - id: rfc5861
     title: "RFC 5861: HTTP Cache-Control Extensions for Stale Content"
     url: https://www.rfc-editor.org/rfc/rfc5861
@@ -33,6 +50,9 @@ references:
     accessed: 2026-12-02
     section: "3 The stale-while-revalidate Cache-Control Extension; 4 The stale-if-error Cache-Control Extension"
     kind: spec
+    anchors:
+      - quote: 'an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned'
+        supports: 'stale-if-error errors include 500, 502, 503, 504'
 ---
 
 ## Why it matters

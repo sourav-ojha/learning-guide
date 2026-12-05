@@ -14,6 +14,13 @@ references:
     accessed: 2026-12-02
     section: "3.2 How IPsec Works; 4.1 Security Associations; 4.4.1 The Security Policy Database (SPD)"
     kind: spec
+    anchors:
+      - quote: "a security gateway MUST support tunnel mode"
+        supports: "Gateways must support tunnel mode"
+      - quote: "the Security Parameters Index (SPI) by itself suffices to specify an SA"
+        supports: "for unicast the SPI identifies the SA"
+      - quote: "IPsec security services are offered at the IP layer"
+        supports: "IPsec provides its security services at the IP layer"
   - id: rfc3948
     title: "RFC 3948: UDP Encapsulation of IPsec ESP Packets"
     url: https://www.rfc-editor.org/rfc/rfc3948
@@ -22,6 +29,9 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2.1 UDP-Encapsulated ESP Header Format"
     kind: spec
+    anchors:
+      - quote: "The UDP port numbers are the same as those used by IKE traffic"
+        supports: "UDP-encapsulated ESP uses the same UDP port numbers as IKE (4500 per the RFC's port-4500 sections)"
   - id: rfc4459
     title: "RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling"
     url: https://www.rfc-editor.org/rfc/rfc4459
@@ -31,6 +41,11 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 3.2 Signalling the Lower MTU to the Sources"
     kind: spec
+    anchors:
+      - quote: "there is ample evidence that in IPv4, PMTUD is far from reliable due to, for example firewalls"
+        supports: "PMTUD is far from reliable in IPv4 (firewalls dropping ICMP)"
+      - quote: "Obviously, this does not work for UDP or other protocols that have no MSS"
+        supports: "MSS clamping does nothing for UDP"
   - id: wg-protocol
     title: "WireGuard: Protocol and Cryptography"
     url: https://www.wireguard.com/protocol/
@@ -38,6 +53,11 @@ references:
     accessed: 2026-12-02
     section: "Protocol overview"
     kind: official-docs
+    anchors:
+      - quote: "ChaCha20 for symmetric encryption, authenticated with Poly1305"
+        supports: "primitives: ChaCha20-Poly1305"
+      - quote: "a window of roughly 2000 prior values"
+        supports: "replay window of about 2,000"
   - id: wg-cryptokey
     title: "WireGuard: Cryptokey Routing"
     url: https://www.wireguard.com/#cryptokey-routing
@@ -45,6 +65,9 @@ references:
     accessed: 2026-12-02
     section: "Cryptokey Routing"
     kind: official-docs
+    anchors:
+      - quote: "when sending packets, the list of allowed IPs behaves as a sort of routing table, and when receiving packets, the list of allowed IPs behaves as a sort of access control list"
+        supports: "AllowedIPs acts as routing table outbound and inbound source filter"
   - id: aws-vpn-quotas
     title: "AWS Site-to-Site VPN quotas"
     url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
@@ -52,6 +75,11 @@ references:
     accessed: 2026-12-02
     section: "Maximum transmission unit (MTU)"
     kind: official-docs
+    volatility: fast
+    verify_by: 2027-06-05
+    anchors:
+      - quote: "Site-to-Site VPN supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
+        supports: "AWS Site-to-Site VPN MTU 1446 and MSS 1406"
 ---
 
 ## Core ideas
