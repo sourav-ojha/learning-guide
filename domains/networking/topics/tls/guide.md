@@ -582,7 +582,7 @@ Other shapes:
 | Re-encrypt to backend | Encryption on every hop, L7 features kept | Two handshakes; backend certificates to manage; authenticates the backend only if the proxy validates it, which an ALB does not [@aws-alb-target-groups] |
 | TCP passthrough | Key stays in the app; client certificates reach it | No HTTP routing or inspection; LB can use only SNI; rotation on every instance |
 
-**Minimum version.** TLS 1.0 and 1.1 must not be negotiated [@rfc8996]. Current guidance: support 1.2, support and prefer 1.3 [@rfc9325]. Go 1.3-only when you can enumerate the clients. Node's default minimum is TLS 1.2 [@node-tls].
+**Minimum version.** TLS 1.0 and 1.1 must not be negotiated [@rfc8996]. Current guidance: implementations must support 1.2, should support 1.3 and, if implemented, must prefer it [@rfc9325]. Go 1.3-only when you can enumerate the clients. Node's default minimum is TLS 1.2 [@node-tls].
 
 **0-RTT.** Saves a round trip on resumed connections for replay-safe requests. Enable it only where something enforces that (safe methods at the edge, `425` handling at the origin) [@rfc8470]; the general advice is to avoid it unless the application protocol defines when it is safe [@rfc9325].
 

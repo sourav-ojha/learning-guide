@@ -205,7 +205,7 @@ S -> C  [NewSessionTicket] ...                               later
 
 **Resumption (PSK)**: server issues a ticket after the handshake; client presents it next time; no certificate is sent. Same round trips as a full 1.3 handshake, less data and CPU. Forward secrecy only if an (EC)DHE exchange is added [@rfc8446].
 
-**0-RTT**: request sent with the ClientHello under PSK-derived keys. Not forward secret; replayable. HTTP rules: clients send only safe methods in early data, intermediaries must add `Early-Data: 1`, a server can answer `425 Too Early` to refuse [@rfc8446] [@rfc8470].
+**0-RTT**: request sent with the ClientHello under PSK-derived keys. Not forward secret; replayable. HTTP rules: clients send only safe methods, intermediaries add `Early-Data: 1`, servers may answer `425 Too Early` [@rfc8446] [@rfc8470].
 
 **Chain validation (client)** [@rfc5280] [@rfc9525]:
 
@@ -221,22 +221,22 @@ S -> C  [NewSessionTicket] ...                               later
 |---|---|
 | Max plaintext per record: 2^14 bytes | [@rfc8446] |
 | TLS 1.3 records carry legacy version `0x0303`; real version is in `supported_versions` | [@rfc8446] |
-| Session ticket `ticket_lifetime`: servers must not exceed 7 days (604800 s) | [@rfc8446] |
-| Server's own certificate first; a trust-anchor certificate may be omitted. Inference: intermediates must be sent, because trust stores hold roots | [@rfc8446] |
+| Server `ticket_lifetime`: at most 7 days (604800 s) | [@rfc8446] |
+| Server's certificate first; trust anchor may be omitted. Inference: send intermediates | [@rfc8446] |
 | SNI cannot carry an IP literal | [@rfc6066] |
-| ALPN ID for HTTP/2 over TLS: `h2`; HTTP/2 over TLS must use TLS 1.2 or higher, and the TLS implementation must support SNI | [@rfc9113] |
-| No ALPN overlap: server responds with fatal alert `no_application_protocol` (120) | [@rfc7301] |
+| ALPN ID for HTTP/2: `h2`; HTTP/2 over TLS needs TLS 1.2+ and SNI support | [@rfc9113] |
+| No ALPN overlap: server sends fatal alert `no_application_protocol` (120) | [@rfc7301] |
 | Alerts: `handshake_failure` 40, `protocol_version` 70, `unknown_ca` 48, `unrecognized_name` 112 | [@rfc8446] |
 | TLS 1.0 and 1.1 must not be used or negotiated | [@rfc8996] |
 | Node default minimum version: TLS 1.2; `rejectUnauthorized` default `true` | [@node-tls] |
-| Node: bundled Mozilla CA snapshot fixed at release time; default store is selectable at build time; `--use-system-ca` adds the OS store | [@node-cli] |
+| Node: bundled Mozilla CA snapshot; `--use-system-ca` adds the OS store | [@node-cli] |
 | curl: TLS handshake time = `time_appconnect - time_connect` | [@curl-manpage] |
 
 ## Common misconceptions
 
 - **"HTTPS hides which site I visit."** The hostname is visible in SNI (and usually DNS) unless ECH is in use [@rfc9849].
 - **"Resumption makes TLS 1.3 faster by a round trip."** It saves the certificate and signature; only 0-RTT removes the round trip [@rfc8446].
-- **"0-RTT is free speed."** Early data can be replayed; unsafe methods (or methods whose safety is not known) must not be sent in early data [@rfc8470]; replay risk is in [@rfc8446].
+- **"0-RTT is free speed."** Early data can be replayed; send no unsafe methods in it [@rfc8470] [@rfc8446].
 - **"It works in my browser."** Trust is per client. A server that omits its intermediate fails in Node with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` [@node-tls].
 - **"`*.example.com` covers everything under example.com."** One label only; not the apex, not `a.b.example.com` [@rfc9525].
 - **"s_client connected, so the certificate is fine."** `s_client` continues after verification errors by design [@openssl-s-client].
@@ -247,7 +247,7 @@ S -> C  [NewSessionTicket] ...                               later
 - Always pass `-servername` (or use `curl --resolve`) when testing by IP, or you test the default certificate, not yours [@openssl-s-client] [@curl-manpage].
 - Private CA in Node: `NODE_EXTRA_CA_CERTS=/path/ca.pem`, read once at startup. Passing `ca` replaces the default roots. `NODE_TLS_REJECT_UNAUTHORIZED=0` removes server authentication entirely [@node-cli].
 - Map errors before guessing: `CERT_HAS_EXPIRED` (also check the clock), `ERR_TLS_CERT_ALTNAME_INVALID` (wrong certificate or missing SNI), `SELF_SIGNED_CERT_IN_CHAIN` (private CA or intercepting proxy) [@node-tls] [@node-errors].
-- Behind a load balancer, resumption needs ticket keys shared across nodes and rotated. Baseline: implementations must support TLS 1.2; should support TLS 1.3 and, if implemented, must prefer it [@rfc9325]. Ticket-encryption keys must be changed regularly, e.g. weekly [@rfc9325].
+- Behind a load balancer, resumption needs ticket keys shared across nodes and rotated regularly, e.g. weekly [@rfc9325]. Baseline: support TLS 1.2; prefer 1.3 if implemented [@rfc9325].
 - Termination options: edge (plaintext inside), re-encrypt (check that the proxy verifies the backend; encryption alone authenticates nobody), passthrough (no L7 features).
 
 ## Terminology
