@@ -346,7 +346,7 @@ The backend learns about the client only from what the proxy put in the HTTP mes
 
 ### Step 6: authenticate and encrypt (TLS)
 
-On the established TCP connection the client sends a ClientHello. It carries the server name wanted (SNI) so a multi-site server can pick the certificate [@rfc6066], and the application protocols offered (ALPN), one of which the server picks with no extra round trip [@rfc7301]. In TLS 1.3 all handshake messages after ServerHello are encrypted, and once the client has sent its Finished and validated the server's it may send application data, one round trip after the ClientHello [@rfc8446].
+On the established TCP connection the client sends a ClientHello. It carries the server name wanted (SNI) so a multi-site server can pick the certificate [@rfc6066], and the application protocols offered (ALPN), one of which the server picks with no extra round trip [@rfc7301]. In TLS 1.3 handshake messages after ServerHello are encrypted; the client may send data after its Finished, one round trip after the ClientHello [@rfc8446].
 
 Once TLS is up, only an endpoint that terminates it sees the HTTP request; everything else still sees L2 to L4. See [TLS](topic:tls).
 

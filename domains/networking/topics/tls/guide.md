@@ -223,6 +223,8 @@ references:
     anchors:
       - quote: "Default: 'TLSv1.2' , unless changed using CLI options."
         supports: "Node default minimum TLS version is 1.2"
+      - quote: "verified against the list of supplied CAs. An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "tls.connect rejectUnauthorized default true; on failure the error event carries err.code"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -550,7 +552,7 @@ Certificate failures are detected by the **client**. Node codes are from [@node-
 
 | Node `err.code` | OpenSSL string (num) | Usual cause | Confirm |
 |---|---|---|---|
-| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf | Chain has a single entry `0` |
+| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf (inference: the Node page defines only the code) | Chain has a single entry `0` |
 | `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` | unable to get local issuer certificate (20) | Issuer of a sent certificate not found: gap in the chain, or root absent from this client's store | Compare last `i:` with the store; retry with `-CAfile` |
 | `SELF_SIGNED_CERT_IN_CHAIN` | self-signed certificate in certificate chain (19) | Chain ends in an untrusted root: private CA or TLS-inspecting proxy | Read the top `s:`/`i:` |
 | `DEPTH_ZERO_SELF_SIGNED_CERT` | self-signed certificate (18) | Leaf is self-signed | `0 s:` equals `i:` |
