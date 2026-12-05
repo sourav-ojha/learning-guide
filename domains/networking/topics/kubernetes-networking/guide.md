@@ -12,6 +12,9 @@ references:
     accessed: 2026-12-03
     section: "The Kubernetes network model"
     kind: official-docs
+    anchors:
+      - quote: "Pods can communicate with each other directly, without the use of proxies or address translation (NAT)"
+        supports: "Pods reach each other across nodes without proxies or NAT"
   - id: k8s-service
     title: "Kubernetes documentation: Service"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
@@ -19,6 +22,9 @@ references:
     accessed: 2026-12-03
     section: "Defining a Service; Virtual IP mechanism for Services, using iptables mode"
     kind: official-docs
+    anchors:
+      - quote: "By default and for convenience, the targetPort is set to the same value as the port field."
+        supports: "targetPort defaults to port"
   - id: k8s-vips
     title: "Kubernetes documentation: Virtual IPs and Service Proxies"
     url: https://kubernetes.io/docs/reference/networking/virtual-ips/
@@ -26,6 +32,11 @@ references:
     accessed: 2026-12-03
     section: "iptables proxy mode"
     kind: official-docs
+    anchors:
+      - quote: "A backend is chosen (either based on session affinity or randomly)"
+        supports: "backend chosen at random unless session affinity applies"
+      - quote: "In Kubernetes 1.37, this is iptables"
+        supports: "iptables is the default kube-proxy mode in Kubernetes 1.37"
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
@@ -40,6 +51,9 @@ references:
     accessed: 2026-12-03
     section: "Installation; Network Plugin Requirements"
     kind: official-docs
+    anchors:
+      - quote: "These command-line parameters were removed in Kubernetes 1.24"
+        supports: "cni-bin-dir and network-plugin flags removed in 1.24"
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -47,6 +61,9 @@ references:
     accessed: 2026-12-03
     section: "The two sorts of pod isolation; The NetworkPolicy resource"
     kind: official-docs
+    anchors:
+      - quote: "both the egress policy on the source pod and the ingress policy on the destination pod need to allow the connection"
+        supports: "both ends must allow"
   - id: k8s-ingress
     title: "Kubernetes documentation: Ingress"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
@@ -54,6 +71,9 @@ references:
     accessed: 2026-12-03
     section: "What is Ingress?"
     kind: official-docs
+    anchors:
+      - quote: "You must have an Ingress controller to satisfy an Ingress."
+        supports: "Ingress needs a controller"
   - id: man-resolv
     title: "resolv.conf(5) - Linux manual page"
     url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
@@ -61,6 +81,9 @@ references:
     accessed: 2026-12-03
     section: "search; options (ndots)"
     kind: official-docs
+    anchors:
+      - quote: "Resolver queries having fewer than ndots dots (default is 1) in them will be attempted using each component of the search path in turn"
+        supports: "fewer dots than ndots: search path tried in turn"
 ---
 
 ## Why it matters
@@ -143,11 +166,11 @@ spec:
 | Ingress routes nothing | No controller [@k8s-ingress] | Check controller pods and IngressClass |
 | Slow or failing external lookups | Search-list expansion with ndots [@k8s-dns] | `resolv.conf`, packet capture of DNS |
 | Slow rule updates in large clusters | Per-Service and endpoint iptables rules [@k8s-vips] | Review kube-proxy sync config |
-| Stale rules after kube-proxy removed | Rules can persist until reboot [@k8s-vips] | Inspect nat table |
+| Stale rules after kube-proxy removed | Rules can persist, in some cases until reboot [@k8s-vips] | Inspect nat table |
 
 ## Trade-offs
 
-- **ClusterIP vs headless:** VIP load balancing per connection vs clients seeing all pod IPs [@k8s-dns].
+- **ClusterIP vs headless:** VIP load balancing (a backend is chosen when a client connects) vs clients seeing all pod IPs [@k8s-dns].
 - **LoadBalancer per Service vs Ingress or Gateway:** one provider load balancer each, vs shared L7 routing that needs a controller [@k8s-net] [@k8s-ingress].
 - **Ingress vs Gateway API:** Ingress is frozen; Gateway API is the recommended direction [@k8s-ingress].
 - **Lower ndots or FQDNs:** fewer wasted queries, but short names stop working for non-qualified lookups (derivation).

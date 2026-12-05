@@ -12,6 +12,13 @@ references:
     accessed: 2026-12-02
     section: "3 Secondary servers; 5 How many secondaries?; 7 Serial number maintenance"
     kind: spec
+    anchors:
+      - quote: "It is recommended that three servers be provided for most organisation level zones, with at least one which must be well removed from the others"
+        supports: "Three authoritative servers recommended for most organisation zones, at least one well removed from the others"
+      - quote: "are not included in the count of servers"
+        supports: "Stealth servers (authoritative but not listed in NS records) do not count toward the number of servers"
+      - quote: "Never simply decrease the serial number."
+        supports: "Serial number must not simply be decreased; increment stepwise to wrap it"
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"
     url: https://www.rfc-editor.org/rfc/rfc9364
@@ -19,6 +26,9 @@ references:
     accessed: 2026-12-02
     section: "Abstract; 1 Introduction"
     kind: spec
+    anchors:
+      - quote: "describes a set of protocols that provide origin authentication of DNS data"
+        supports: "DNSSEC provides origin authentication of DNS data"
   - id: rfc6781
     title: "RFC 6781: DNSSEC Operational Practices, Version 2"
     url: https://www.rfc-editor.org/rfc/rfc6781
@@ -26,12 +36,22 @@ references:
     accessed: 2026-12-02
     section: "2 Keeping the Chain of Trust Intact; 3.3 Key Effectivity Period; 4.1 Key Rollovers"
     kind: spec
+    anchors:
+      - quote: "broken chains of trust will result in data being marked as Bogus"
+        supports: "A broken chain of trust makes data Bogus"
+      - quote: "a reasonable key effectivity period for KSKs that have a parent zone is one year"
+        supports: "KSK about a year when regularly rolled"
+      - quote: "an intended key effectivity period of a month is reasonable for Zone Signing Keys"
+        supports: "Online ZSK about a month where exposure is fairly high"
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"
     url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "respond to DNS queries with up to eight healthy records selected at random"
+        supports: "Multivalue answer returns up to eight healthy records chosen at random"
 ---
 
 ## Core ideas
@@ -46,7 +66,7 @@ references:
 
 - **Delegation.** The parent zone's NS records point at the child's servers; secondaries obtain zone data from the primary using DNS mechanisms [@rfc2182].
 - **Secondaries.** At least two listed servers, three recommended for most zones, at least one far from the others [@rfc2182].
-- **Serial numbers** only increase; lowering one needs stepwise increments verified at each step [@rfc2182].
+- **Serial numbers** must be incremented on every change; never simply decrease one, increment stepwise and verify all secondaries at each step [@rfc2182].
 - **Routing policies** (Route 53): simple, failover, geolocation, geoproximity, latency, IP-based, multivalue (up to eight healthy records at random), weighted, AZ-affinity [@r53-routing].
 - **DNSSEC keys.** ZSK rollover by pre-publish (four stages) or double-signature (three stages, more signatures); KSK rollover also involves the parent DS [@rfc6781].
 
@@ -56,7 +76,7 @@ references:
 |---|---|
 | Recommended authoritative servers | 2 minimum, 3 for most organisation zones, 4 or 5 for higher reliability [@rfc2182] |
 | Stealth servers | Not in NS records, not counted toward the total [@rfc2182] |
-| Suggested key lifetimes | KSK about a year if rolled regularly; online ZSK about a month [@rfc6781] |
+| Reasonable key effectivity periods | KSK one year if rolled regularly; ZSK about a month when stored online with fairly high exposure [@rfc6781] |
 | Multivalue answer | Up to 8 healthy records [@r53-routing] |
 
 ## Common misconceptions
