@@ -22,8 +22,6 @@ references:
     anchors:
       - quote: "hardirq -> softirq -> NAPI poll"
         supports: "interrupt-driven receive: hardirq, softirq, NAPI poll"
-      - quote: "the poll method should return exactly budget"
-        supports: "poll returns budget when work remains and is serviced again"
   - id: kernel-ip-sysctl
     title: "IP Sysctl (Linux kernel documentation)"
     url: https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html

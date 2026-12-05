@@ -18,12 +18,20 @@ references:
     org: gRPC
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "encoded as 4 byte unsigned integer (big endian)"
+        supports: "gRPC message length prefix is 4 bytes big-endian"
   - id: grpc-keepalive
     title: "gRPC Keepalive"
     url: https://github.com/grpc/grpc/blob/master/doc/keepalive.md
     org: gRPC
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "GRPC_ARG_HTTP2_MIN_RECV_PING_INTERVAL_WITHOUT_DATA_MS|N/A|300000 (5 minutes)"
+        supports: "Server minimum ping interval without data is 5 minutes by default"
+      - quote: "GRPC_ARG_HTTP2_MAX_PING_STRIKES|N/A|2"
+        supports: "Server max ping strikes default 2"
   - id: whatwg-sse
     title: "HTML Standard: Server-sent events"
     url: https://html.spec.whatwg.org/multipage/server-sent-events.html
@@ -31,12 +39,18 @@ references:
     accessed: 2026-12-02
     section: "9.2 The EventSource interface (reconnection, parsing, authoring notes)"
     kind: spec
+    anchors:
+      - quote: "a client can be told to stop reconnecting using the HTTP 204 No Content response code"
+        supports: "HTTP 204 stops SSE reconnection"
   - id: nginx-websocket
     title: "nginx: WebSocket proxying"
     url: https://nginx.org/en/docs/http/websocket.html
     org: nginx
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "it is not passed from a client to proxied server"
+        supports: "Upgrade is hop-by-hop and not passed to the proxied server"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
@@ -44,6 +58,11 @@ references:
     accessed: 2026-12-02
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
+    anchors:
+      - quote: "The valid range is 1 through 4000 seconds"
+        supports: "ALB idle timeout range 1 to 4000 s"
+      - quote: "sets the HTTP client keepalive duration value for load balancers to 3600 seconds, or 1 hour"
+        supports: "ALB client keepalive duration default 3600 s"
 ---
 
 ## Core ideas

@@ -64,8 +64,8 @@ references:
     section: "Cryptokey Routing"
     kind: official-docs
     anchors:
-      - quote: "when sending packets, the list of allowed IPs behaves as a sort of routing table, and when receiving packets, the list of allowed IPs behaves as a sort of access control list"
-        supports: "AllowedIPs acts as routing table outbound and inbound source filter"
+      - quote: "when receiving packets, the list of allowed IPs behaves as a sort of access control list"
+        supports: "AllowedIPs acts as the inbound source filter"
   - id: aws-vpn-quotas
     title: "AWS Site-to-Site VPN quotas"
     url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
