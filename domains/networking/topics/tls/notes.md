@@ -152,6 +152,13 @@ references:
     accessed: 2026-11-30
     section: "X509 certificate error codes; Session resumption; tls.connect(options); tls.DEFAULT_MIN_VERSION"
     kind: official-docs
+    anchors:
+      - quote: "default: 'TLSv1.2' , unless changed using CLI options"
+        supports: "tls.DEFAULT_MIN_VERSION default is TLSv1.2"
+      - quote: "the server certificate is verified against the list of supplied CAs"
+        supports: "rejectUnauthorized verifies the server certificate; default true"
+      - quote: "unable to verify the first certificate"
+        supports: "Verify error code UNABLE_TO_VERIFY_LEAF_SIGNATURE means the first certificate could not be verified"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -176,6 +183,13 @@ references:
     accessed: 2026-11-30
     section: "--write-out; --resolve; --connect-to; --cacert; --insecure; --tls-earlydata; --tlsv1.2; --tls-max"
     kind: official-docs
+    anchors:
+      - quote: "the time, in seconds, it took from the start until the SSL/SSH/etc connect/handshake to the remote host was completed"
+        supports: "time_appconnect is measured from the start to handshake completion"
+      - quote: "the time, in seconds, it took from the start until the TCP connect to the remote host (or proxy) was completed"
+        supports: "time_connect is measured from the start to TCP connect completion"
+      - quote: "provide a custom address for a specific host and port pair"
+        supports: "--resolve overrides the address for a host and port"
 ---
 
 ## Core ideas
@@ -230,7 +244,7 @@ S -> C  [NewSessionTicket] ...                               later
 | TLS 1.0 and 1.1 must not be used or negotiated | [@rfc8996] |
 | Node default minimum version: TLS 1.2; `rejectUnauthorized` default `true` | [@node-tls] |
 | Node: bundled Mozilla CA snapshot; `--use-system-ca` adds the OS store | [@node-cli] |
-| curl: TLS handshake time = `time_appconnect - time_connect` | [@curl-manpage] |
+| curl: handshake time = `time_appconnect - time_connect` (inference) | [@curl-manpage] |
 
 ## Common misconceptions
 

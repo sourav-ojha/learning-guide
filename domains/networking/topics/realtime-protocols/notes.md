@@ -12,6 +12,15 @@ references:
     accessed: 2026-12-02
     section: "1.3 Opening Handshake; 4.1 Client Requirements; 4.2.2 Sending the Server's Opening Handshake; 5.5 Control Frames; 5.5.2 Ping; 5.5.3 Pong"
     kind: spec
+    anchors:
+      - quote: "an HTTP/1.1 or higher GET request, including a \"Request-URI\""
+        supports: "Opening handshake is an HTTP/1.1-or-higher GET"
+      - quote: "an endpoint MUST send a Pong frame in response, unless it already received a Close frame"
+        supports: "Ping must be answered with Pong"
+      - quote: "A Pong frame MAY be sent unsolicited. This serves as a unidirectional heartbeat"
+        supports: "Unsolicited Pong is allowed as a one-way heartbeat"
+      - quote: "a single port can be used by both HTTP clients talking to that server and WebSocket clients"
+        supports: "WebSocket shares the HTTP port"
   - id: grpc-http2
     title: "gRPC over HTTP2"
     url: https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md

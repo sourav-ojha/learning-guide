@@ -43,6 +43,13 @@ references:
     accessed: 2026-11-30
     section: "Description; Errors"
     kind: official-docs
+    anchors:
+      - quote: "upon attempting to bind to an ephemeral port, it was determined that all port numbers in the ephemeral port range are currently in use"
+        supports: "Binding port 0 fails with EADDRINUSE when the whole ephemeral range is in use"
+      - quote: "the address is protected, and the user is not the superuser"
+        supports: "EACCES on bind to a protected (privileged) port"
+      - quote: "the requested address was not local"
+        supports: "EADDRNOTAVAIL on bind when the address is not on a local interface"
   - id: linux-accept2
     title: "accept(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/accept.2.html

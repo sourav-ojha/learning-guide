@@ -13,6 +13,11 @@ references:
     accessed: 2026-12-03
     section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
+    anchors:
+      - quote: "the selection of ephemeral port numbers must result in a unique five-tuple"
+        supports: "Ephemeral port selection must yield a unique 5-tuple"
+      - quote: "they are not a replacement for cryptographic methods of protecting a transport- protocol instance"
+        supports: "Port randomization is obfuscation, not cryptographic protection"
   - id: linux-ip7
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
@@ -40,6 +45,13 @@ references:
     accessed: 2026-11-30
     section: "Description; Errors"
     kind: official-docs
+    anchors:
+      - quote: "upon attempting to bind to an ephemeral port, it was determined that all port numbers in the ephemeral port range are currently in use"
+        supports: "Binding port 0 fails with EADDRINUSE when the whole ephemeral range is in use"
+      - quote: "the address is protected, and the user is not the superuser"
+        supports: "EACCES on bind to a protected (privileged) port"
+      - quote: "the requested address was not local"
+        supports: "EADDRNOTAVAIL on bind when the address is not on a local interface"
   - id: linux-accept2
     title: "accept(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/accept.2.html
@@ -64,6 +76,17 @@ references:
     accessed: 2026-12-05
     section: "DESCRIPTION; NOTES"
     kind: official-docs
+    anchors:
+      - quote: "the soft limit is the value that the kernel enforces for the corresponding resource"
+        supports: "The soft limit is what the kernel enforces"
+      - quote: "an unprivileged process may set only its soft limit to a value in the range from 0 up to the hard limit"
+        supports: "A process may raise its soft limit only up to the hard limit"
+      - quote: "one with the CAP_SYS_RESOURCE capability in the initial user namespace) may make arbitrary changes to either limit value"
+        supports: "Raising the hard limit needs CAP_SYS_RESOURCE"
+      - quote: "to exceed this limit yield the error EMFILE"
+        supports: "Exceeding RLIMIT_NOFILE yields EMFILE"
+      - quote: "a child process created via fork(2) inherits its parent's resource limits"
+        supports: "Children inherit limits across fork"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
