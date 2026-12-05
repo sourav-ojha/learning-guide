@@ -85,7 +85,7 @@ A CDN is the first server your users actually talk to. It explains why users in 
 2. **Hit ratio controls origin load.** Origin traffic is what the cache does not absorb; a small drop in hit ratio multiplies origin load (derivation below).
 3. **Tiers and shielding protect origin.** They reduce how many CDN locations can miss to your origin [@cf-tiered][@cf-origin-shield].
 4. **Your headers are the cache policy.** Cache key and TTL decide everything; `CDN-Cache-Control` lets the edge differ from browsers [@rfc9213].
-5. **Purge is the escape hatch, not the plan.** Use versioned URLs [@cf-purge].
+5. **Purge is the escape hatch, not the plan.** Use versioned URLs (inference).
 6. **The edge adds failure modes**: stale content, cache key mistakes, a second layer of 5xx and timeouts.
 
 Defer: multi-CDN, edge compute, video packaging, vendor pricing.
@@ -94,7 +94,7 @@ Defer: multi-CDN, edge compute, video packaging, vendor pricing.
 
 ### Getting to an edge
 
-With DNS steering, the CDN's authoritative servers answer with an edge address. They normally see only the recursive resolver's IP, which is poor when a resolver is far from its clients. EDNS Client Subnet lets the resolver pass a truncated client prefix [@rfc7871]. The RFC strongly encourages truncating to 24 bits for IPv4 and 56 for IPv6, recommends ECS be off by default, and notes the privacy cost: the prefix is visible along the resolution chain [@rfc7871]. Anycast alternatives are covered in the [anycast topic](topic:anycast-global-traffic).
+With DNS steering, the CDN's authoritative servers answer with an edge address. They normally see only the recursive resolver's IP, which is poor when a resolver is far from its clients. EDNS Client Subnet lets the resolver pass a truncated client prefix [@rfc7871]. RFC 7871 is Informational and describes existing behaviour. It strongly encourages truncating IPv4 addresses to 24 bits and recommends 56 bits for IPv6, recommends the feature be turned off by default, and notes the privacy cost: the prefix is visible along the resolution chain [@rfc7871]. Anycast alternatives are covered in the [anycast topic](topic:anycast-global-traffic).
 
 ### Edge, mid-tier, origin
 
@@ -143,7 +143,7 @@ Worked calculation (derived): 5,000 req/s, 98% hit ratio gives 100 req/s to orig
 
 - Long TTL plus versioned URLs: best hit ratio, needs a build pipeline.
 - Short TTL: fresh but heavy origin load; mitigate with `stale-while-revalidate` [@rfc5861].
-- Extra tier: lower origin load, extra hop and cost on misses [@cf-origin-shield].
+- Extra tier: lower origin load, extra hop on misses (inference) and extra cost [@cf-origin-shield].
 - ECS: better steering, less privacy [@rfc7871].
 
 ## Troubleshooting

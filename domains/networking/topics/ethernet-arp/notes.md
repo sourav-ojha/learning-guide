@@ -69,7 +69,7 @@ references:
 - ARP is a broadcast request ("who has this IP?") and a unicast reply, cached in a table [@rfc826].
 - The protocol does not specify cache aging; it is left to implementations [@rfc826].
 - A switch (Linux bridge as the documented example) learns source MACs per port and floods frames with unknown destinations [@linux-bridge].
-- Most "can't reach host on the same subnet" faults are an unresolved or wrong ARP entry, not routing.
+- (Inference, unsourced) Many "can't reach host on the same subnet" faults are an unresolved or wrong ARP entry, not routing.
 
 ## Key mechanisms
 

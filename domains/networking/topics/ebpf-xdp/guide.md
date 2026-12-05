@@ -11,6 +11,15 @@ references:
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "First step does DAG check to disallow loops and other CFG validation"
+        supports: "Verifier rejects loops at load time (first of two steps)"
+      - quote: "Either a pointer to a map value, or NULL; map accesses (see BPF maps ) return this type, which becomes a PTR_TO_MAP_VALUE when checked != NULL"
+        supports: "Map lookup result is pointer-or-NULL and becomes a usable map value pointer only once checked != NULL"
+      - quote: "In cls_bpf and act_bpf programs the verifier allows direct access to the packet data via skb->data and skb->data_end pointers"
+        supports: "Direct packet access in cls_bpf/act_bpf programs is via skb->data and skb->data_end"
+      - quote: "the program author did check if (skb->data + 14 > skb->data_end) goto err"
+        supports: "Direct packet access is allowed only after the program checks skb->data + n against skb->data_end (example, cls_bpf)"
   - id: kernel-maps
     title: "BPF maps (Linux kernel documentation)"
     url: https://docs.kernel.org/bpf/maps.html
@@ -24,12 +33,22 @@ references:
     accessed: 2026-12-02
     section: "XDP; tc (traffic control)"
     kind: official-docs
+    anchors:
+      - quote: "It runs the BPF program at the earliest possible point in software, namely at the moment the network driver receives the packet"
+        supports: "XDP runs in the driver at the earliest software point"
+      - quote: "will not operate at the performance rate of the native or offloaded modes"
+        supports: "Generic XDP is slower than native or offloaded"
+      - quote: "as opposed to ingress only in the case of XDP"
+        supports: "XDP is ingress only; tc has ingress and egress"
   - id: cilium-routing
     title: "Routing (Cilium documentation)"
     url: https://docs.cilium.io/en/stable/network/concepts/routing/
     org: Cilium
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "When no configuration is provided, Cilium automatically runs in this mode as it is the mode with the fewest requirements"
+        supports: "Cilium's encapsulation (tunnel) mode is what runs with no configuration"
 ---
 
 ## Why it matters
@@ -51,9 +70,9 @@ Defer: writing programs, helpers and kfuncs, BTF/CO-RE, AF_XDP, hardware offload
 
 ### Programs, verifier, maps
 
-A program is compiled to eBPF bytecode and loaded; the verifier first checks the control-flow graph is acyclic (no loops), then simulates every instruction on every path while tracking register and stack state [@kernel-verifier]. Memory access is limited to valid pointer types and bounds-checked; map lookups must be NULL-checked; direct packet access requires a prior check against the packet end pointer [@kernel-verifier]. Practical result: programs that look right but lack a check fail to load, with a verifier log.
+A program is compiled to eBPF bytecode and loaded; the verifier first checks the control-flow graph is acyclic (no loops), then simulates every instruction on every path while tracking register and stack state [@kernel-verifier]. Load/store instructions are allowed only with registers of valid pointer types and are bounds and alignment checked; a map lookup returns a pointer-or-NULL type that becomes usable only once checked != NULL; in cls_bpf and act_bpf programs, direct packet access is via `skb->data` and `skb->data_end`, and a read is safe only after the program has checked the range against `data_end` [@kernel-verifier]. Practical result: programs that look right but lack a check fail to load, with a verifier log.
 
-Maps are generic storage for sharing data between kernel and user space; types include hash, array, LRU variants, LPM trie (prefix matching), devmap, cpumap and XSK map [@kernel-maps]. A load balancer's backend table or a policy allow-list is typically a map the control plane updates while the program keeps running (practice, not stated in the sources).
+Maps are generic storage for sharing data between kernel and user space; types include hash, array, LRU variants, LPM trie, devmap, cpumap and XSK map [@kernel-maps]. A load balancer's backend table or a policy allow-list is typically a map the control plane updates while the program keeps running (practice, not stated in the sources).
 
 ### XDP
 

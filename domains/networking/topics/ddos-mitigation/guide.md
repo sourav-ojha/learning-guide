@@ -66,7 +66,7 @@ Availability fails in ways code review does not catch: a link saturated with tra
 ## The 80/20
 
 - **Name the exhausted resource.** Bandwidth, state, or application work. The control depends on it [@rfc4732].
-- **Bandwidth attacks are not solved at your server.** Filtering after the link fills does little; it must happen nearer the source or at a network with more capacity [@rfc4732].
+- **Bandwidth attacks are not solved at your server.** Filtering after the link fills does little; it needs to happen closer to the attacker [@rfc4732]. Absorbing it at a network with more capacity than the attack is a derivation, not an RFC 4732 claim.
 - **Reflection is spoofing plus amplification.** Small forged requests produce large replies at the victim [@cisa-ta14-017a].
 - **Application attacks look like valid traffic.** They need per-client behaviour limits and patched software [@cf-rapid-reset].
 - **Layer it:** provision for peak, edge absorption, rate limits, origin protection. No single layer suffices (derivation).
@@ -81,7 +81,7 @@ RFC 4732 groups attacks on end systems by what they consume: application resourc
 
 ### State exhaustion
 
-The SYN flood fills a port's half-open backlog from spoofed sources while links stay idle [@rfc4987]. Defences: [SYN cookies](glossary:syn-cookie) hold no state until the ACK, at the cost of TCP options; a proxy completes the handshake instead [@rfc4987]. RFC 4732 states the principle: avoid keeping state for unverified hosts [@rfc4732].
+The SYN flood fills a port's half-open backlog from spoofed sources while links stay idle [@rfc4987]. Defences: [SYN cookies](glossary:syn-cookie) hold no state until the ACK, but commonly implemented schemes are incompatible with some TCP options; a proxy completes the handshake instead [@rfc4987]. RFC 4732 states the principle: avoid keeping state for unverified hosts [@rfc4732].
 
 ### Reflection and amplification
 
@@ -96,7 +96,7 @@ The victim sees traffic from legitimate servers, so source blocking by reputatio
 
 ### Application-layer attacks
 
-HTTP/2 Rapid Reset (CVE-2023-44487): a client opens a stream and immediately cancels it with RST_STREAM. Cancelled streams stop counting against the concurrent-stream limit, so the client can issue a new request at once, while the server may already have forwarded the work upstream [@cf-rapid-reset]. Cloudflare reported over 201 million requests per second from about 20,000 machines [@cf-rapid-reset]. Its response combined monitoring client-sent RST_STREAM frames, closing abusive connections, and blocking offending IPs from HTTP/2 for a time [@cf-rapid-reset].
+HTTP/2 Rapid Reset (CVE-2023-44487): a client opens a stream and immediately cancels it with RST_STREAM. Cancelled streams stop counting against the concurrent-stream limit, so the client can issue a new request at once, while the server may already have forwarded the work upstream [@cf-rapid-reset]. Cloudflare reported a peak just above 201 million requests per second from a botnet of about 20,000 machines [@cf-rapid-reset]. Its response combined monitoring client-sent RST_STREAM frames, closing abusive connections, and blocking offending IPs from HTTP/2 for a time [@cf-rapid-reset].
 
 ### Layered mitigation (derivation, supported by the sources above)
 

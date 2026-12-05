@@ -19,8 +19,6 @@ references:
         supports: "A node must be ready for requests before they arrive; coupling route to service availability is desirable"
       - quote: "nodes should be configured such that rapid oscillations are avoided"
         supports: "Avoid rapid advertise/withdraw oscillation, e.g. with a minimum delay before re-advertising"
-      - quote: "Load-balancing between Anycast Nodes is typically difficult to achieve"
-        supports: "Load balancing across anycast nodes is typically hard"
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"
     url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy.html
@@ -49,8 +47,6 @@ references:
         supports: "With no healthy endpoint, traffic goes to all endpoints"
       - quote: "By default, the weight for an endpoint is 128—that is, half of the maximum value for a weight, 255"
         supports: "Endpoint weight default 128, max 255"
-      - quote: "the security groups of your endpoints must also allow ICMP traffic"
-        supports: "Endpoint security groups must allow ICMP for PMTUD"
 ---
 
 ## Core ideas

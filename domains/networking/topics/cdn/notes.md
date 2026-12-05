@@ -95,7 +95,7 @@ references:
 
 ## Facts worth remembering
 
-- ECS: resolvers are strongly encouraged to truncate to /24 (IPv4) and /56 (IPv6); a client can send prefix length 0 to hide its address [@rfc7871].
+- ECS: resolvers are strongly encouraged to truncate IPv4 to 24 bits and 56 bits are recommended for IPv6; a user can hide the full address by configuring client software, if possible, to send source prefix-length 0 [@rfc7871].
 - `stale-if-error` applies to 500, 502, 503, 504 [@rfc5861].
 - CloudFront bills Origin Shield per request; GET/HEAD with TTL under 3600 s count as dynamic, so Shield is always an extra layer for them [@cf-origin-shield].
 - Origin Shield is a property of the origin; choose the AWS Region with lowest latency to the origin [@cf-origin-shield].
@@ -104,8 +104,8 @@ references:
 
 ## Common misconceptions
 
-- "A CDN only helps static files." Tiering, connection reuse and consolidation also help dynamic content, but Origin Shield is documented as a poor fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
-- "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are untouched.
+- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as a poor fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
+- "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are not purged by a CDN purge (inference).
 - "More cache layers always cost less." Shield adds per-request charges [@cf-origin-shield].
 
 ## Practical implications

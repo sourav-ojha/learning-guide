@@ -45,8 +45,6 @@ references:
         supports: "GA idle timeout 340 s TCP, 30 s UDP"
       - quote: "If Global Accelerator doesn’t have any healthy endpoints to route traffic to in a standard accelerator, it routes requests to all endpoints"
         supports: "With no healthy endpoint, traffic goes to all endpoints"
-      - quote: "The percentage is applied only to traffic that is already directed to the endpoint group"
-        supports: "Traffic dial applies to traffic already directed to the group"
       - quote: "the security groups of your endpoints must also allow ICMP traffic"
         supports: "Endpoint security groups must allow ICMP for PMTUD"
 ---

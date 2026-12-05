@@ -55,7 +55,7 @@ references:
 ## Core ideas
 
 - Classify by the resource exhausted: link bandwidth, per-connection state, or application CPU and memory [@rfc4732].
-- Attacks that exhaust bandwidth cannot be filtered at the victim once the link is full; filtering must move toward the sender [@rfc4732].
+- Filtering a bandwidth flood at the victim's server does no good once the link is full; it must happen closer to the attacker [@rfc4732].
 - Reflection makes the attacker's traffic arrive from innocent servers, multiplied by amplification [@cisa-ta14-017a].
 - A sufficiently subtle attack is indistinguishable from a flash crowd in principle [@rfc4732]; mitigation raises cost rather than guaranteeing prevention.
 - Layers: provision for peak, absorb at an edge, rate-limit, hide the origin (derivation from the sources below).
@@ -73,7 +73,7 @@ references:
 - Amplification factors: NTP 556.9, memcached 10,000 to 51,000 [@cisa-ta14-017a].
 - Rapid Reset peaked just above 201 million requests per second, from a botnet of about 20,000 machines [@cf-rapid-reset].
 - Stream concurrency limits alone do not stop Rapid Reset, because cancelled streams stop counting [@cf-rapid-reset].
-- Lowering Cloudflare's concurrency limit to 64 caused 499 errors for legitimate clients, so it was reverted to 100 [@cf-rapid-reset].
+- Lowering Cloudflare's concurrency limit to 64 caused 499 errors for legitimate clients, so it was changed to 100 [@cf-rapid-reset].
 - RFC 4732 says the first defence is to provision for foreseeable peak load [@rfc4732].
 
 ## Common misconceptions

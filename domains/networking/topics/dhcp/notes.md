@@ -14,6 +14,17 @@ references:
     accessed: 2026-12-02
     section: "3.1 Client-server interaction - allocating a network address; 4.4.1 Initialization and allocation of network address; 4.4.5 Reacquisition and expiration; 4.4.6 DHCPRELEASE"
     kind: spec
+    anchors:
+      - quote: "The client SHOULD perform a final check on the parameters (e.g., ARP for allocated network address)"
+        supports: "Client SHOULD (not MUST) do the final duplicate-address check, e.g. ARP"
+      - quote: "the client MUST send a DHCPDECLINE message to the server and restarts the configuration process"
+        supports: "Client MUST send DECLINE and restart if the allocated address is in use"
+      - quote: "T1 defaults to (0.5 * duration_of_lease). T2 defaults to (0.875 * duration_of_lease)."
+        supports: "T1 defaults to 0.5 and T2 to 0.875 of the lease"
+      - quote: "it MUST NOT continue using the previous network address and SHOULD notify the local users of the problem"
+        supports: "After expiry, if given a new address the client MUST NOT keep using the old one"
+      - quote: "Note that the correct operation of DHCP does not depend on the transmission of DHCPRELEASE messages."
+        supports: "Release is optional; correct DHCP operation does not depend on it"
   - id: rfc2132
     title: "RFC 2132: DHCP Options and BOOTP Vendor Extensions"
     url: https://www.rfc-editor.org/rfc/rfc2132
@@ -29,12 +40,20 @@ references:
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "An EC2 instance in a dual-stack subnet can only retrieve its IPv6 address from the IPv6 DHCP server."
+        supports: "Dual-stack subnet instance gets only its IPv6 address, not DNS settings, from the IPv6 DHCP server"
   - id: aws-dhcp-concepts
     title: "Amazon VPC User Guide: DHCP option set concepts"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/DHCPOptionSetConcepts.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "The default lease time is 140 seconds. Lease renewal typically occurs when half of the lease time has elapsed."
+        supports: "VPC IPv6 default lease 140 s; renewal typically at half the lease"
+      - quote: "For EC2 instances built on the Nitro System , AWS configures 169.254.169.253 as the default domain name server."
+        supports: "Nitro instances get 169.254.169.253 as DNS when the VPC has no option set"
   - id: aws-imds
     title: "Amazon EC2 User Guide: Use instance metadata to manage your EC2 instance"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html

@@ -126,7 +126,7 @@ Worked reasoning (derivation, not captured): a failover moves 10.0.0.9 to a stan
 
 ## Trade-offs
 
-- Longer neighbour reachability time means fewer probes but slower recovery from a moved IP; shorter means the reverse [@linux-arp7].
+- Inference from the base_reachable_time definition [@linux-arp7]: a longer neighbour reachability time means fewer probes but slower recovery from a moved IP; shorter means the reverse.
 - Broadcast ARP replies detect conflicts sooner but are not recommended for general use and increase broadcast traffic by at most a factor of two [@rfc5227].
 - Cloud networks: platforms differ in what L2 behaviour they honour; treat shared-L2 assumptions (gratuitous ARP failover, broadcast discovery) as needing provider-specific verification. This is not sourced here.
 
