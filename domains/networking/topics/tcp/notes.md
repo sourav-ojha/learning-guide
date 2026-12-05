@@ -14,6 +14,11 @@ references:
     accessed: 2026-11-30
     section: "3.4 Sequence Numbers; 3.5 Establishing a Connection; 3.5.2 Reset Generation; 3.6 Closing a Connection; 3.7.4 Nagle Algorithm; 3.8.4 TCP Keep-Alives; 3.8.6 Managing the Window"
     kind: spec
+    anchors:
+      - quote: "MUST default to no less than two hours"
+        supports: "Keepalive idle interval defaults to no less than two hours"
+      - quote: "the delay MUST be less than 0.5 seconds"
+        supports: "Delayed ACK must be under 500 ms"
   - id: rfc6298
     title: "RFC 6298: Computing TCP's Retransmission Timer"
     url: https://www.rfc-editor.org/rfc/rfc6298
@@ -23,6 +28,9 @@ references:
     accessed: 2026-11-30
     section: "2 The Basic Algorithm; 5 Managing the RTO Timer"
     kind: spec
+    anchors:
+      - quote: "A maximum value MAY be placed on RTO provided it is at least 60 seconds"
+        supports: "RTO maximum at least 60 s"
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
@@ -32,6 +40,9 @@ references:
     accessed: 2026-11-30
     section: "3.2 Fast Retransmit/Fast Recovery"
     kind: spec
+    anchors:
+      - quote: "uses the arrival of 3 duplicate ACKs"
+        supports: "3 duplicate ACKs trigger fast retransmit"
   - id: rfc2018
     title: "RFC 2018: TCP Selective Acknowledgment Options"
     url: https://www.rfc-editor.org/rfc/rfc2018
@@ -41,6 +52,9 @@ references:
     accessed: 2026-11-30
     section: "3 Sack Option Format"
     kind: spec
+    anchors:
+      - quote: "can specify a maximum of 4 blocks"
+        supports: "SACK option holds at most 4 blocks (3 with timestamps)"
   - id: rfc7323
     title: "RFC 7323: TCP Extensions for High Performance"
     url: https://www.rfc-editor.org/rfc/rfc7323
@@ -50,6 +64,9 @@ references:
     accessed: 2026-11-30
     section: "2 TCP Window Scale Option"
     kind: spec
+    anchors:
+      - quote: "The maximum scale exponent is limited to 14 for a maximum permissible receive window size of 1 GiB"
+        supports: "Window scale max shift 14, 1 GiB"
   - id: linux-tcp7
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
@@ -57,6 +74,9 @@ references:
     accessed: 2026-11-30
     section: "/proc interfaces; Socket options"
     kind: official-docs
+    anchors:
+      - quote: "retrying for up to approximately 127 seconds"
+        supports: "tcp_syn_retries 6 is about 127 s"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -64,6 +84,9 @@ references:
     accessed: 2026-11-30
     section: "TCP variables"
     kind: official-docs
+    anchors:
+      - quote: "yields a hypothetical timeout of 924.6 seconds"
+        supports: "tcp_retries2 15 gives at least 924.6 s"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -78,6 +101,9 @@ references:
     accessed: 2026-11-30
     section: "TCP_TIMEWAIT_LEN, TCP_DELACK_MIN, TCP_DELACK_MAX"
     kind: other
+    anchors:
+      - quote: "#define TCP_TIMEWAIT_LEN (60*HZ)"
+        supports: "Linux TIME-WAIT is 60 s"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -106,6 +132,9 @@ references:
     accessed: 2026-11-30
     section: "http.createServer() options (noDelay)"
     kind: official-docs
+    anchors:
+      - quote: "v18.0.0 The noDelay option now defaults to true"
+        supports: "Node HTTP server Nagle off since v18"
 ---
 
 ## Core ideas
