@@ -78,6 +78,10 @@ references:
     anchors:
       - quote: "NAT type chains must use priority > -200, which is used by conntrack hooks"
         supports: "NAT chains need a priority above -200 (conntrack)"
+      - quote: "prerouting, output -200 NF_IP_PRI_CONNTRACK Connection tracking processes run early in prerouting and output hooks to associate packets with tracked connections"
+        supports: "Conntrack runs at priority -200 in the prerouting and output hooks"
+      - quote: "Connection tracking adds new tracked connections at final step in input & postrouting hooks"
+        supports: "Conntrack confirms new entries at the end of input and postrouting"
 ---
 
 ## Why it matters

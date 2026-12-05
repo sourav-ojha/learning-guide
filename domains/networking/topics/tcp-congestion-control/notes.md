@@ -27,6 +27,8 @@ references:
     anchors:
       - quote: "Therefore, C SHOULD be set to 0.4"
         supports: "CUBIC constant C should be 0.4"
+      - quote: "The parameter β cubic SHOULD be set to 0.7"
+        supports: "CUBIC beta (decrease factor) should be 0.7"
       - quote: "CUBIC sets the multiplicative window decrease factor to 0.7, whereas Reno uses 0.5"
         supports: "CUBIC decrease factor 0.7, Reno 0.5"
       - quote: "CUBIC maintains a window increase rate that is independent of RTTs outside the Reno-friendly region"
