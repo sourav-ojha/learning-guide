@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
+    anchors:
+      - quote: "sets the idle timeout value for your load balancer to 60 seconds"
+        supports: "ALB idle timeout default is 60 s"
+      - quote: "sets the HTTP client keepalive duration value for load balancers to 3600 seconds"
+        supports: "ALB client keepalive duration default is 3600 s"
   - id: alb-trouble
     title: "Troubleshoot your Application Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
@@ -19,6 +24,11 @@ references:
     accessed: 2026-12-03
     section: "The load balancer generates an HTTP error; A target generates an HTTP error"
     kind: official-docs
+    anchors:
+      - quote: "the connection timeout expired (10 seconds)"
+        supports: "ALB 504: target connect timeout is 10 s"
+      - quote: "Sending a TCP keep-alive does not prevent this timeout"
+        supports: "ALB 408: TCP keepalive does not prevent the idle timeout"
   - id: alb-tg
     title: "Edit target group attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
@@ -26,6 +36,9 @@ references:
     accessed: 2026-12-03
     section: "Deregistration delay; Cross-zone load balancing"
     kind: official-docs
+    anchors:
+      - quote: "By default, Elastic Load Balancing waits 300 seconds before completing the deregistration process"
+        supports: "ALB deregistration delay defaults to 300 s"
   - id: alb-health
     title: "Health checks for Application Load Balancer target groups"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
@@ -33,6 +46,11 @@ references:
     accessed: 2026-12-02
     section: "Health check settings"
     kind: official-docs
+    anchors:
+      - quote: "the load balancer fails open"
+        supports: "When all targets fail health checks in all enabled AZs, the ALB fails open"
+      - quote: "The range is 2–10. The default is 5."
+        supports: "ALB healthy threshold default is 5 (range 2-10)"
   - id: nlb
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
@@ -40,6 +58,11 @@ references:
     accessed: 2026-12-03
     section: "Connection idle timeout; Cross-zone load balancing; DNS name"
     kind: official-docs
+    anchors:
+      - quote: "The default idle timeout value for TCP flows is 350 seconds, but can be updated to any value between 60-6000 seconds"
+        supports: "NLB TCP idle timeout default 350 s, range 60-6000 s"
+      - quote: "idle timeout value for UDP flows to 120 seconds"
+        supports: "NLB UDP flow idle timeout is fixed at 120 s"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html
@@ -47,6 +70,11 @@ references:
     accessed: 2026-12-02
     section: "Target group attributes; Target group health"
     kind: official-docs
+    anchors:
+      - quote: "until the time-to-live (TTL) in the DNS record expires (60 seconds)"
+        supports: "NLB DNS failover record TTL is 60 s"
+      - quote: "The range is 0-3600 seconds. The default value is 300 seconds"
+        supports: "NLB deregistration delay default 300 s (range 0-3600)"
 ---
 
 ## Core ideas

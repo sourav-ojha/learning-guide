@@ -12,6 +12,9 @@ references:
     accessed: 2026-12-02
     section: "How route priority works; Longest prefix match"
     kind: official-docs
+    anchors:
+      - quote: "most specific route that matches the traffic"
+        supports: "Routing uses the most specific (longest prefix) matching route"
   - id: route-tables
     title: "Configure route tables (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Route_Tables.html
@@ -25,6 +28,9 @@ references:
     accessed: 2026-12-02
     section: "Internet gateway basics; IP addresses and NAT"
     kind: official-docs
+    anchors:
+      - quote: "horizontally scaled, redundant, and highly available VPC component"
+        supports: "The internet gateway is horizontally scaled and highly available"
   - id: natgw
     title: "NAT gateways (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
@@ -37,6 +43,11 @@ references:
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    anchors:
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway limit of 55,000 simultaneous connections per unique destination per IPv4 address"
+      - quote: "associating 2 Elastic IP addresses to your public NAT gateway by default"
+        supports: "Public NAT gateway defaults to 2 Elastic IPs"
   - id: subnet-sizing
     title: "Amazon VPC User Guide: Subnet CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
@@ -44,18 +55,29 @@ references:
     accessed: 2026-12-02
     section: "Subnet sizing for IPv4"
     kind: official-docs
+    anchors:
+      - quote: "between a /28 netmask and /16 netmask"
+        supports: "IPv4 subnet sizes range from /28 to /16"
+      - quote: "The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use"
+        supports: "AWS reserves five addresses per subnet (network, router, DNS, future use, broadcast)"
   - id: flow-limits
     title: "Flow log limitations (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Traffic to and from 169.254.169.254 for instance metadata"
+        supports: "Flow logs do not record instance metadata traffic (among other excluded classes)"
   - id: flow-logs
     title: "Logging IP traffic using VPC Flow Logs"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Flow log data is collected outside of the path of your network traffic"
+        supports: "Flow logs are collected out of band without affecting throughput"
   - id: reachability
     title: "What is Reachability Analyzer?"
     url: https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html
@@ -68,6 +90,11 @@ references:
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    anchors:
+      - quote: "up to 60 minutes to expand to a new Availability Zone"
+        supports: "Regional NAT gateway expansion to a new AZ can take up to 60 minutes"
+      - quote: "up to 32 IP addresses per Availability Zone"
+        supports: "Regional NAT gateways support up to 32 addresses per AZ (8 for zonal)"
   - id: whatsnew-regional-nat
     title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
     url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability

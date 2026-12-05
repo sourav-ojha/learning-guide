@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-02
     section: "Security group basics"
     kind: official-docs
+    anchors:
+      - quote: "Security groups are stateful"
+        supports: "Security groups are stateful: responses are allowed regardless of rules in the other direction"
+      - quote: "Security groups do not filter traffic destined to and from the following"
+        supports: "DNS, DHCP, metadata, Time Sync and router traffic is not filtered by security groups"
   - id: sg-rules
     title: "Security group rules"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/security-group-rules.html
@@ -19,6 +24,11 @@ references:
     accessed: 2026-12-02
     section: "Security group rule basics; Security group referencing"
     kind: official-docs
+    anchors:
+      - quote: "You can specify allow rules, but not deny rules"
+        supports: "Security groups are allow-only"
+      - quote: "it has an outbound rule that allows all outbound"
+        supports: "New security groups start with an allow-all outbound rule"
   - id: nacl
     title: "Control subnet traffic with network access control lists"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html
@@ -26,6 +36,11 @@ references:
     accessed: 2026-12-02
     section: "Network ACL basics"
     kind: official-docs
+    anchors:
+      - quote: "Each rule has a number from 1 to 32766"
+        supports: "NACL rule numbers range 1 to 32766"
+      - quote: "a subnet can be associated with only one network ACL"
+        supports: "A subnet has exactly one NACL"
   - id: nacl-custom
     title: "Custom network ACLs for your VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/custom-network-acl.html
@@ -33,18 +48,31 @@ references:
     accessed: 2026-12-02
     section: "Ephemeral ports"
     kind: official-docs
+    anchors:
+      - quote: "Many Linux kernels (including the Amazon Linux kernel) use ports 32768-61000"
+        supports: "Linux ephemeral port range 32768-61000"
+      - quote: "Requests originating from Elastic Load Balancing use ports 1024-65535"
+        supports: "ELB ephemeral ports 1024-65535"
   - id: nacl-default
     title: "Default network ACL for a VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "100 All IPv4 traffic All All 0.0.0.0/0 ALLOW"
+        supports: "Default NACL allows all IPv4 traffic via rule 100"
   - id: sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Max: 432000 seconds Default: 350 seconds for Nitro v6"
+        supports: "Idle TCP tracking timeout: max 432000 s, default 350 s on Nitro v6 (432000 s otherwise)"
+      - quote: "within 600 seconds, the security group for your instance accepts it"
+        supports: "Other protocols: reverse traffic within 600 s is accepted as a response"
 ---
 
 ## Core ideas

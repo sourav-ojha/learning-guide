@@ -18,6 +18,9 @@ references:
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "most specific route that matches the traffic"
+        supports: "Routing uses the most specific (longest prefix) matching route"
   - id: natgw
     title: "NAT gateways (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
@@ -30,18 +33,31 @@ references:
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    anchors:
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway limit of 55,000 simultaneous connections per unique destination per IPv4 address"
+      - quote: "supports 5 Gbps of bandwidth and automatically scales up to 100 Gbps"
+        supports: "NAT gateway bandwidth 5 Gbps, scaling to 100 Gbps"
   - id: subnet-sizing
     title: "Amazon VPC User Guide: Subnet CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "between a /28 netmask and /16 netmask"
+        supports: "IPv4 subnet sizes range from /28 to /16"
+      - quote: "The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use"
+        supports: "AWS reserves five addresses per subnet (network, router, DNS, future use, broadcast)"
   - id: flow-limits
     title: "Flow log limitations (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Traffic to and from 169.254.169.254 for instance metadata"
+        supports: "Flow logs do not record instance metadata traffic (among other excluded classes)"
   - id: reachability
     title: "What is Reachability Analyzer?"
     url: https://docs.aws.amazon.com/vpc/latest/reachability/what-is-reachability-analyzer.html
@@ -54,6 +70,11 @@ references:
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
+    anchors:
+      - quote: "up to 60 minutes to expand to a new Availability Zone"
+        supports: "Regional NAT gateway expansion to a new AZ can take up to 60 minutes"
+      - quote: "up to 32 IP addresses per Availability Zone"
+        supports: "Regional NAT gateways support up to 32 addresses per AZ (8 for zonal)"
   - id: whatsnew-regional-nat
     title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
     url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
