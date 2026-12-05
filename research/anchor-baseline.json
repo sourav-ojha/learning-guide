@@ -1,0 +1,405 @@
+{
+  "_comment": "Ratchet for the anchor gate (scripts/lib/validate-core.mjs). Each entry is a reference that was cited next to numeric or must/should claims without any anchor when the gate was introduced. Human-maintained: automation may not edit this file. Entries are only ever removed (anchor the reference, then delete the entry); never add one to get a build green.",
+  "entries": [
+    {
+      "file": "domains/networking/case-studies/facebook-2021-bgp-dns-outage.md",
+      "ref": "cloudflare-view",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/cloud-connectivity/notes.md",
+      "ref": "aws-dx",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/connection-management/guide.md",
+      "ref": "rfc9112",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/connection-management/notes.md",
+      "ref": "rfc9112",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ddos-mitigation/guide.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/ddos-mitigation/notes.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/dhcp/notes.md",
+      "ref": "rfc2132",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/guide.md",
+      "ref": "dig-man",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/guide.md",
+      "ref": "node-dns",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/guide.md",
+      "ref": "rfc7858",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/guide.md",
+      "ref": "rfc9499",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "chromium-dns",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "node-dns",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "resolv-conf",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "rfc1035",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "rfc7766",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "rfc9499",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/dns/notes.md",
+      "ref": "systemd-resolved",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/http/notes.md",
+      "ref": "rfc6585",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/http/notes.md",
+      "ref": "rfc9111",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/http/notes.md",
+      "ref": "rfc9113",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/icmp-mtu/notes.md",
+      "ref": "rfc792",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/guide.md",
+      "ref": "docker-networking",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/guide.md",
+      "ref": "man-ip-route",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/guide.md",
+      "ref": "rfc4632",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "aws-subnet-sizing",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "docker-networking",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "rfc1918",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "rfc3927",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "rfc4632",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-addressing/notes.md",
+      "ref": "rfc6598",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-routing/notes.md",
+      "ref": "kernel-ip-sysctl",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ip-routing/notes.md",
+      "ref": "rfc1812",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/ipv6/guide.md",
+      "ref": "rfc4291",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/linux-network-stack/guide.md",
+      "ref": "kernel-net-sysctl",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/nat/guide.md",
+      "ref": "whatsnew-regional-nat",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/guide.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/guide.md",
+      "ref": "rfc3833",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/guide.md",
+      "ref": "rfc4987",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/notes.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/guide.md",
+      "ref": "linux-if-ether",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/guide.md",
+      "ref": "rfc1122",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/guide.md",
+      "ref": "rfc3022",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/guide.md",
+      "ref": "rfc791",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "linux-if-ether",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "rfc1035",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "rfc1812",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "rfc894",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "rfc9110",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "rfc9293",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/realtime-protocols/notes.md",
+      "ref": "rfc6455",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/sockets-ports/guide.md",
+      "ref": "linux-bind2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/sockets-ports/guide.md",
+      "ref": "linux-getrlimit2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/sockets-ports/guide.md",
+      "ref": "rfc6056",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/sockets-ports/notes.md",
+      "ref": "linux-bind2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-connect2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-ip-sysctl",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-listen2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-tcp-h",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-tcp-input",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-tcp-ipv4",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-tcp-minisocks",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "linux-tcp7",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "node-net",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "rfc4987",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/deep-dive.md",
+      "ref": "rfc9293",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/guide.md",
+      "ref": "linux-connect2",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/guide.md",
+      "ref": "linux-socket7",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/guide.md",
+      "ref": "ss8",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tcp/notes.md",
+      "ref": "node-net",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tls/guide.md",
+      "ref": "rfc5280",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tls/notes.md",
+      "ref": "curl-manpage",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/tls/notes.md",
+      "ref": "node-tls",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/guide.md",
+      "ref": "rfc8900",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/guide.md",
+      "ref": "tcpdump1",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/notes.md",
+      "ref": "node-dgram",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/notes.md",
+      "ref": "rfc1122",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/notes.md",
+      "ref": "rfc791",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/udp/notes.md",
+      "ref": "rfc8900",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/vpc-fundamentals/guide.md",
+      "ref": "natgw",
+      "reason": "unanchored when the gate was introduced"
+    }
+  ]
+}

@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import { ROOT, loadAll, loadRegistry } from './lib/content.mjs';
-import { validateDomains, validateTransitions } from './lib/validate-core.mjs';
+import { validateDomains, validateTransitions, loadAnchorBaseline } from './lib/validate-core.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => {
@@ -54,7 +54,7 @@ if (pathsStaged) {
     console.error(`FATAL: could not load content: ${e.message}`);
     process.exit(2);
   }
-  ({ errors, warnings } = validateDomains(domains, { registry: loadRegistry() }));
+  ({ errors, warnings } = validateDomains(domains, { registry: loadRegistry(), anchorBaseline: loadAnchorBaseline() }));
 
   if (base) {
     const previous = new Map();
