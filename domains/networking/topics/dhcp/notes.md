@@ -55,15 +55,15 @@ references:
 - DHCP is a four-message broadcast exchange that gives a client an address plus parameters, for a limited time (a lease) [@rfc2131].
 - The lease is a promise that must be renewed; the client does this by itself, first unicast to the same server, then broadcast [@rfc2131].
 - Gateway and DNS servers are DHCP options, not part of the address grant [@rfc2132].
-- In a cloud VPC the DHCP server is the platform's; you influence it only through option sets [@aws-dhcp-options].
+- In an AWS VPC the DHCP servers are Amazon's; you specify the network settings they provide by using DHCP option sets [@aws-dhcp-options].
 - Instance identity and configuration beyond the network come from instance metadata, not DHCP [@aws-imds].
 
 ## Key mechanisms
 
 - **DORA.** DISCOVER (broadcast) then OFFER, then REQUEST (broadcast, naming the chosen server so other servers see their offers declined), then ACK [@rfc2131].
-- **Duplicate check.** The client SHOULD probe the newly received (allocated) address, for example with ARP, and send DECLINE if it is in use [@rfc2131]. See [Ethernet and ARP](topic:ethernet-arp).
-- **Renewal.** T1 defaults to 0.5 of the lease: RENEWING, unicast REQUEST to the leasing server. T2 defaults to 0.875: REBINDING, broadcast REQUEST. At expiry the client returns to INIT and must stop using the address if it gets a different one [@rfc2131].
-- **Release.** Optional; correctness does not depend on it being sent [@rfc2131].
+- **Duplicate check.** The client SHOULD perform a final check on the allocated address, for example with ARP; if it detects the address is already in use it MUST send DECLINE and restart configuration [@rfc2131]. See [Ethernet and ARP](topic:ethernet-arp).
+- **Renewal.** T1 defaults to 0.5 of the lease: RENEWING, unicast REQUEST to the leasing server. T2 defaults to 0.875: REBINDING, broadcast REQUEST. If the lease expires first, the client moves to INIT and MUST stop other network processing; if it is then given a new address it MUST NOT continue using the previous one [@rfc2131].
+- **Release.** A client that no longer needs its address sends DHCPRELEASE; the RFC notes that correct operation of DHCP does not depend on it being sent [@rfc2131].
 - **Relays.** A relay agent forwards client broadcasts to servers on other subnets; a non-zero `giaddr` tells the server where to reply [@rfc2131].
 
 ## Facts worth remembering
@@ -74,22 +74,22 @@ references:
 | Option codes | 1 subnet mask, 3 router, 6 DNS servers, 15 domain name, 50 requested IP, 51 lease time, 58 T1, 59 T2 [@rfc2132] |
 | Infinite lease | 0xffffffff [@rfc2131] |
 | VPC default DNS | A default option set gives `AmazonProvidedDNS` [@aws-dhcp-concepts] |
-| VPC IPv6 lease | Default 140 s; renewal around half the lease [@aws-dhcp-concepts] |
+| VPC IPv6 lease | Default IPv6 preferred lease time 140 s (custom option set: 140 to 4294967295 s); renewal typically at half the lease time [@aws-dhcp-concepts] |
 | VPC option set | One per VPC; one set may serve several VPCs [@aws-dhcp-concepts] |
 
 ## Common misconceptions
 
 - **"DHCP gives only an IP."** It also carries mask, router, DNS and more [@rfc2132].
-- **"The lease expires and the host drops off at once."** Renewal starts at about half the lease [@rfc2131].
-- **"DHCP sets the cloud instance's identity."** Instance ID, tags and similar come from metadata [@aws-imds].
-- **"Editing resolv.conf is enough."** It is read by the resolver [@resolv-conf], but on hosts where a network manager writes it, DHCP renewal may overwrite it. Which tool owns it depends on the distribution; check which service manages it on your hosts.
+- **"The lease expires and the host drops off at once."** By default renewal starts at T1, 0.5 of the lease [@rfc2131].
+- **"DHCP sets the cloud instance's identity."** The instance ID, and tags if you enable access to them, come from instance metadata [@aws-imds].
+- **"Editing resolv.conf is enough."** It is read by the resolver [@resolv-conf], but on hosts where a network manager writes it, DHCP renewal may overwrite it (inference; the man page does not say this). Which tool owns it depends on the distribution; check which service manages it on your hosts.
 
 ## Practical implications
 
-- A `169.254.x.x` address on a host means no DHCP answer ([IP addressing](topic:ip-addressing)).
-- DNS problems on instances usually start in the VPC option set [@aws-dhcp-options].
-- With no option set on Nitro instances AWS configures `169.254.169.253` as DNS; on Xen instances no DNS is configured [@aws-dhcp-concepts].
-- A dual-stack instance gets its IPv6 address from DHCPv6 but no extra settings from it; IPv6-only subnets also get DNS names [@aws-dhcp-options].
+- A `169.254.x.x` address on a host means no DHCP answer (inference: the link-local fallback; see [IP addressing](topic:ip-addressing)).
+- DNS problems on instances often start in the VPC option set (inference from the option set controlling DNS servers) [@aws-dhcp-options].
+- If a VPC has no DHCP option set configured, AWS configures `169.254.169.253` as the default domain name server for Nitro instances; for Xen instances no domain name servers are configured [@aws-dhcp-concepts].
+- An instance in a dual-stack subnet can only retrieve its IPv6 address from the IPv6 DHCP server, not DNS server or domain names; in an IPv6-only subnet it can also retrieve those [@aws-dhcp-options].
 - Containers: not covered here; see [container networking](topic:container-networking).
 
 ## Terminology

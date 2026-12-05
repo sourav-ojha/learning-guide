@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-02
     section: "VPC peering limitations"
     kind: official-docs
+    anchors:
+      - quote: "The MTU for inter-region VPC peering connections is 8500 bytes"
+        supports: "peering MTU 8500 inter-region (9001 in-region)"
+      - quote: "it expires after 7 days"
+        supports: "peering requests expire after 7 days if not accepted"
   - id: aws-tgw
     title: "Amazon VPC Transit Gateways: What is AWS Transit Gateway"
     url: https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
@@ -19,6 +24,11 @@ references:
     accessed: 2026-12-02
     section: "Transit gateway concepts; Pricing"
     kind: official-docs
+    anchors:
+      - quote: "Traffic over VPN connections can have an MTU of 1500 bytes"
+        supports: "TGW MTU 1500 over VPN"
+      - quote: "You are charged hourly for each attachment on a transit gateway"
+        supports: "billed per attachment-hour"
   - id: aws-privatelink
     title: "AWS PrivateLink: What is AWS PrivateLink"
     url: https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
@@ -33,6 +43,11 @@ references:
     accessed: 2026-12-02
     section: "Considerations; Private DNS"
     kind: official-docs
+    anchors:
+      - quote: "default quota of 20 gateway endpoints per Region, which is adjustable"
+        supports: "gateway endpoint default quota 20 per Region"
+      - quote: "An endpoint switches network routes, and disconnects open TCP connections"
+        supports: "gateway-endpoint switch-over resets open TCP connections"
   - id: aws-dx
     title: "AWS Direct Connect User Guide: What is Direct Connect"
     url: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
@@ -54,6 +69,9 @@ references:
     accessed: 2026-12-02
     section: "Bandwidth and throughput; Maximum transmission unit (MTU)"
     kind: official-docs
+    anchors:
+      - quote: "supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
+        supports: "VPN MTU 1446, MSS 1406"
 ---
 
 ## Core ideas
@@ -61,7 +79,7 @@ references:
 - Every option is a routing decision: which route table entry points at which attachment. Connectivity needs routes on both sides plus allowing security rules [@aws-peering].
 - Peering is pairwise and non-transitive; a transit gateway is a hub with its own route tables; endpoints expose one service rather than a network [@aws-peering] [@aws-tgw] [@aws-privatelink].
 - Overlapping address space blocks peering outright [@aws-peering]. Plan [addressing](topic:ip-addressing) before connecting.
-- Hybrid links come in two kinds: encrypted tunnels over the internet (VPN) and a dedicated circuit (Direct Connect) [@aws-vpn-tunnels] [@aws-dx].
+- Hybrid links come in two kinds: tunnels (Site-to-Site VPN, each tunnel using a public IP address) and a dedicated fibre connection (Direct Connect) [@aws-vpn-tunnels] [@aws-dx].
 
 ## Key mechanisms
 
@@ -86,7 +104,7 @@ references:
 - "Peer A to B and A to C gives B to C." Not transitive [@aws-peering].
 - "Peering A to a VPC with a VPN gives me the VPN." Edge-to-edge routing is not supported [@aws-peering].
 - "The S3 gateway endpoint works from on-premises." It does not; use an interface endpoint [@aws-s3-gateway-endpoint].
-- "Direct Connect is encrypted." The docs fetched describe a fibre link with VLAN encapsulation and say nothing of encryption; do not assume it.
+- "Direct Connect is encrypted." The cited Direct Connect page describes a fibre link with VLAN encapsulation and does not mention encryption (inference: do not assume it is encrypted).
 
 ## Practical implications
 

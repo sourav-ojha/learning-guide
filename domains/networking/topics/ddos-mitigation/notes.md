@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2 An Overview of Denial-of-Service Threats; 3 Attack Amplifiers; 4 DoS Mitigation Strategies"
     kind: spec
+    anchors:
+      - quote: "the first line of defense against DoS attacks must be to provision your service so that it can handle a foreseeable legitimate peak load"
+        supports: "First defence is to provision for foreseeable peak load"
+      - quote: "Filtering these attacks at the server does no good because the traffic has already traversed the link that is the scarce resource"
+        supports: "Bandwidth floods cannot usefully be filtered at the server once the link is saturated"
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
     url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks
@@ -25,12 +30,26 @@ references:
     accessed: 2026-12-02
     section: "2 Attack Description; 3 Common Defenses"
     kind: spec
+    anchors:
+      - quote: "merely attempts to exhaust the backlog of half-open connections associated with a port number"
+        supports: "SYN flood fills a port's half-open backlog"
   - id: cf-rapid-reset
     title: "HTTP/2 Rapid Reset: deconstructing the record-breaking attack"
     url: https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/
     org: Cloudflare
     accessed: 2026-12-02
     kind: engineering
+    anchors:
+      - quote: "peaked just above 201 million requests per second"
+        supports: "Rapid Reset peak just above 201 million requests per second"
+      - quote: "a botnet of merely 20,000 machines"
+        supports: "botnet of about 20,000 machines"
+      - quote: "stream concurrency on its own cannot mitigate rapid reset"
+        supports: "Concurrency limits alone do not stop Rapid Reset"
+      - quote: "Cloudflare reduced maximum stream concurrency to 64"
+        supports: "Cloudflare lowered concurrency limit to 64"
+      - quote: "we changed the maximum stream concurrency to 100"
+        supports: "Concurrency limit changed back to 100"
 ---
 
 ## Core ideas

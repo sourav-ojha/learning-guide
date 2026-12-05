@@ -14,18 +14,43 @@ references:
     accessed: 2026-12-02
     section: "Executive Summary; 2.1.1 Packet Filtering; 2.1.2 Stateful Inspection; 2.3; 3.3; 4.3"
     kind: spec
+    anchors:
+      - quote: "all inbound and outbound traffic not expressly permitted by the firewall policy should be blocked"
+        supports: "Default deny: traffic not expressly permitted by policy should be blocked, inbound and outbound"
+      - quote: "they cannot associate multiple requests within a single session to each other"
+        supports: "Stateless packet filters cannot associate packets of one session"
+      - quote: "the entry is removed from the state table after a preconfigured timeout value is reached"
+        supports: "UDP state entries expire on a timer because the firewall cannot tell a session ended"
+      - quote: "it often includes NAT information in its state table"
+        supports: "NAT state is often stored in the same table"
+      - quote: "Traditional packet filtering does not see the identities of the users who are communicating"
+        supports: "Packet filtering cannot see user identity"
+      - quote: "The inner firewall would block access to the database server by anyone outside the accounting network"
+        supports: "Inner boundary example: fencing a database from everyone outside one department"
   - id: nf-conntrack
     title: "Netfilter Conntrack Sysfs variables"
     url: https://www.kernel.org/doc/html/latest/networking/nf_conntrack-sysctl.html
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "This value is set to nf_conntrack_buckets by default"
+        supports: "nf_conntrack_max defaults to the bucket count"
+      - quote: "connection tracking entries are added to the table twice"
+        supports: "each connection is stored twice, once per direction"
+      - quote: "default 432000 (5 days)"
+        supports: "nf_conntrack_tcp_timeout_established default is 432000 s"
   - id: sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "any packets that are sent or received are dropped because a new connection cannot be established"
+        supports: "EC2 drops packets once the per-instance tracked-connection maximum is reached"
+      - quote: "configure TCP keep alives to be sent at intervals of less than 5 minutes"
+        supports: "Keepalive guidance for long-lived connections (Nitro v6 350 s default established timeout)"
 ---
 
 ## Core ideas

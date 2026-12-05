@@ -12,6 +12,13 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 2 An Overview of Denial-of-Service Threats; 3 Attack Amplifiers; 4 DoS Mitigation Strategies"
     kind: spec
+    anchors:
+      - quote: "the first line of defense against DoS attacks must be to provision your service so that it can handle a foreseeable legitimate peak load"
+        supports: "First defence is to provision for foreseeable peak load"
+      - quote: "Such flows need to be filtered at some point closer to the attacker"
+        supports: "Bandwidth-flood filtering must move closer to the attacker"
+      - quote: "in principle it is not possible to distinguish between a sufficiently subtle DoS attack and a flash crowd"
+        supports: "A subtle attack is indistinguishable from a flash crowd in principle"
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
     url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks
@@ -32,12 +39,24 @@ references:
     accessed: 2026-12-02
     section: "2 Attack Description; 3 Common Defenses"
     kind: spec
+    anchors:
+      - quote: "merely attempts to exhaust the backlog of half-open connections associated with a port number"
+        supports: "SYN flood fills a port's half-open backlog"
+      - quote: "commonly implemented schemes are incompatible with some TCP options"
+        supports: "SYN cookies come at the cost of some TCP options"
   - id: cf-rapid-reset
     title: "HTTP/2 Rapid Reset: deconstructing the record-breaking attack"
     url: https://blog.cloudflare.com/technical-breakdown-http2-rapid-reset-ddos-attack/
     org: Cloudflare
     accessed: 2026-12-02
     kind: engineering
+    anchors:
+      - quote: "peaked just above 201 million requests per second"
+        supports: "Rapid Reset peak just above 201 million requests per second"
+      - quote: "When a client cancels a stream, it instantly gets the ability to open another stream in its place"
+        supports: "Cancelled streams stop counting against the concurrency limit"
+      - quote: "Cloudflare reduced maximum stream concurrency to 64"
+        supports: "Cloudflare lowered concurrency limit to 64"
 ---
 
 ## Why it matters

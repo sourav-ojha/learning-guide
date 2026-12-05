@@ -12,18 +12,31 @@ references:
     accessed: 2026-12-02
     section: "Use cases; Choose the AWS Region; Estimate costs; Origin Shield and CloudFront logging"
     kind: official-docs
+    anchors:
+      - quote: "consolidated with other requests for the same object, resulting in as few as one request going to your origin"
+        supports: "Origin Shield consolidates concurrent requests for the same object into as few as one origin request"
+      - quote: "get and head requests that have a time to live (ttl) setting of less than 3600 seconds are considered dynamic requests"
+        supports: "GET/HEAD with TTL under 3600 s count as dynamic requests for Origin Shield billing"
+      - quote: "dynamic content that is proxied to the origin, content with low cacheability, or content that is infrequently requested"
+        supports: "Origin Shield is documented as a possibly poor fit for dynamic proxied, low-cacheability and rarely requested content"
   - id: cf-tiered
     title: "Tiered Cache"
     url: https://developers.cloudflare.com/cache/how-to/tiered-cache/
     org: Cloudflare
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "if the upper-tier does not have the content, only the upper-tier can ask the origin for content"
+        supports: "Cloudflare Tiered Cache: only the upper tier contacts the origin on a miss"
   - id: cf-purge
     title: "Purge cache"
     url: https://developers.cloudflare.com/cache/how-to/purge-cache/
     org: Cloudflare
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "it does not confirm that cloudflare cached the targeted content or evicted any content"
+        supports: "A Cloudflare purge 200 only acknowledges receipt of the request"
   - id: rfc9213
     title: "RFC 9213: Targeted HTTP Cache Control"
     url: https://www.rfc-editor.org/rfc/rfc9213
@@ -33,6 +46,9 @@ references:
     accessed: 2026-12-02
     section: "2 Targeted Cache-Control Header Fields"
     kind: spec
+    anchors:
+      - quote: "it must ignore the cache-control and expires header fields in that response, unless no valid, non-empty value is available"
+        supports: "A cache that finds a valid targeted field uses it and ignores Cache-Control and Expires, else falls back"
   - id: rfc5861
     title: "RFC 5861: HTTP Cache-Control Extensions for Stale Content"
     url: https://www.rfc-editor.org/rfc/rfc5861
@@ -42,6 +58,9 @@ references:
     accessed: 2026-12-02
     section: "3 The stale-while-revalidate Cache-Control Extension; 4 The stale-if-error Cache-Control Extension"
     kind: spec
+    anchors:
+      - quote: "an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned"
+        supports: "stale-if-error applies to 500, 502, 503 and 504"
   - id: rfc7871
     title: "RFC 7871: Client Subnet in DNS Queries"
     url: https://www.rfc-editor.org/rfc/rfc7871
@@ -51,6 +70,9 @@ references:
     accessed: 2026-12-02
     section: "7.1.1; 11.1 Privacy"
     kind: spec
+    anchors:
+      - quote: "recursive resolvers are strongly encouraged to conceal part of the user's IP address by truncating IPv4 addresses to 24 bits. 56 bits are recommended for IPv6"
+        supports: "ECS truncation: strongly encouraged /24 for IPv4, /56 recommended for IPv6"
 ---
 
 ## Why it matters
