@@ -73,7 +73,7 @@ tc programs get an `sk_buff` with metadata such as mark and priority, at the cos
 ### Where you meet it
 
 - **CNIs**: Cilium defaults to tunnel mode (VXLAN or Geneve), and offers native routing, where packets not for a local endpoint go to the kernel routing subsystem [@cilium-routing]. See [overlay networks](topic:overlay-networks).
-- **Load balancers and DDoS filters**: early drop and redirect at XDP (the program-type guide describes early filtering as the use case; it does not name products).
+- **Load balancers and DDoS filters**: early drop and redirect at XDP (the program-type guide lists DDoS mitigation, firewalling and load balancing, and cites Facebook's SHIV and Droplet as one production example).
 - **Observability**: tools attach programs to hooks to count and trace packets; see [network observability](topic:network-observability). This guide names no specific tool; check your tool's documentation for which hooks it attaches to.
 
 ## Practical examples

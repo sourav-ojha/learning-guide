@@ -100,7 +100,7 @@ ss -ti dst 203.0.113.10
 sysctl net.ipv4.tcp_congestion_control   # which algorithm new connections use
 ```
 
-Per ss(8), `-i` shows the congestion algorithm name, `wscale`, `rto` (milliseconds), `rtt:<rtt>/<rttvar>` (milliseconds), `cwnd` and `ssthresh` [@man-ss].
+Per ss(8), `-i` shows the congestion algorithm name, `wscale` (the man page writes the two scale values as `<snd>:<rcv>`; the sample above uses a comma, so treat the separator as version-dependent), `rto` (milliseconds), `rtt:<rtt>/<rttvar>` (milliseconds), `cwnd` and `ssthresh` [@man-ss].
 
 ## Failure modes
 
