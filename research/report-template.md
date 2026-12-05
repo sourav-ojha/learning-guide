@@ -32,6 +32,10 @@ Claims in existing content that a source contradicted, and how each was resolved
 
 New topics (with the five justifications from RULES.md section 5), reordering, prerequisite or classification changes. "None" is a valid answer.
 
+## Lessons checked
+
+The L-numbers from `research/LESSONS.md` that applied to what you added or changed, and what you did about each. Omit rows that did not apply.
+
 ## For the reviewer
 
 The three or four statements most worth checking against their source before promoting this material to `reviewed`.

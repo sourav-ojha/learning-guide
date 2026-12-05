@@ -1,6 +1,6 @@
 You are establishing a new domain in a personal engineering learning guide. Domain id: **{{DOMAIN}}**. Operator notes: **{{FOCUS}}**.
 
-Read first, as binding: `research/RULES.md`, `docs/content-spec.md`, `docs/authoring-brief.md`, `docs/adding-a-domain.md`. Use `domains/networking/` as the reference for structure and level of detail.
+Read first, as binding: `research/RULES.md`, `research/LESSONS.md`, `docs/content-spec.md`, `docs/authoring-brief.md`, `docs/adding-a-domain.md`. Use `domains/networking/` as the reference for structure and level of detail.
 
 The operator has already scaffolded `domains/{{DOMAIN}}/` and registered it. If its `curriculum.yaml` already contains topics, do not rebuild it: develop the highest-ranked unblocked candidates from `research/out/candidates.json` instead (step 4).
 

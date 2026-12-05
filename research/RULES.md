@@ -75,3 +75,7 @@ Every run writes `research/reports/<YYYY-MM-DD>-<domain>-<mode>.md` using `resea
 ## 9. Finishing
 
 Run `npm run validate`. Fix all errors and all warnings on files you touched; a word-budget warning means tighten the text or move depth to a deep dive, not delete evidence. Do not write to `research/state/`; the discovery script maintains it. If validation cannot be made to pass, revert your content changes, keep only the report, and explain what failed. Do not commit, push or open pull requests; the workflow does that.
+
+## 10. Lessons from reviews
+
+`research/LESSONS.md` lists the kinds of mistake that reviews of existing content have found, with the rule and the check for each. It is binding. Before finishing, check every sentence you added or changed against it and list the entries that applied in the report under "Lessons checked". When a review finds a new class of error, the fix goes in with a new entry in the same pull request.
