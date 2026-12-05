@@ -135,7 +135,7 @@ const agent = new http.Agent({
 
 **Fleet arithmetic (derivation, example numbers).** 40 pods x pool of 10 = 400 database connections. If the database allows 200, the fleet cannot fully scale; either shrink pools or add a pooling proxy. Autoscaling to 80 pods doubles the demand.
 
-**NAT port arithmetic.** Each NAT gateway IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Clients that open a connection per request and abandon it consume that budget; pooling and closing idle sockets release it.
+**NAT port arithmetic.** Each NAT gateway IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Inference: clients that open a connection per request and abandon it consume that budget; pooling and closing idle sockets release it.
 
 **Ordering timeouts (derivation).** Client idle 30 s < ALB idle 60 s < app idle 75 s. Anything the client holds is dropped by the client first, so it never reuses a socket another hop has already closed.
 
@@ -146,7 +146,7 @@ const agent = new http.Agent({
 | Intermittent 502 from ALB after quiet periods | App idle timeout shorter than ALB's; a stock Node server's 5 s `keepAliveTimeout` is the classic case [@aws-alb-attributes] [@node-http-agent] | Compare timeouts; packet capture on target shows FIN before request |
 | `ECONNRESET` on first call after idle | NAT/LB dropped state, RST on next packet [@aws-nat-troubleshoot] | Failure correlates with idle time near 350 s or 60 s |
 | Long uploads cut off | Idle timeout while no bytes flow | Send data before the timeout [@aws-alb-attributes] |
-| New connections fail, existing work | NAT connection limit for a destination | CloudWatch `ErrorPortAllocation` above zero (no source port could be allocated); rising `IdleTimeoutCount` suggests clients reusing stale connections [@aws-nat-metrics] |
+| New connections fail, existing work | NAT connection limit for a destination | CloudWatch `ErrorPortAllocation` above zero (no source port could be allocated); rising `IdleTimeoutCount` suggests clients reusing stale connections [@aws-nat-metrics]; the per-destination limit itself is from [@aws-nat-basics] |
 | Requests queue while database is idle | Pool too small or leaked connections | Pool wait metric versus active count |
 | Database refuses connections after scale-out | Sum of pools above server limit | Count clients x pool size (derivation) |
 

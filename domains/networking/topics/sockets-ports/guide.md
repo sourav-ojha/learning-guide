@@ -41,6 +41,13 @@ references:
     accessed: 2026-11-30
     section: "Return value; Errors; accept4()"
     kind: official-docs
+  - id: linux-sock-diag7
+    title: "sock_diag(7) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man7/sock_diag.7.html
+    org: Linux man-pages
+    accessed: 2026-12-05
+    section: "Response to the SOCK_DIAG_BY_FAMILY request (udiag_rqueue, udiag_wqueue)"
+    kind: official-docs
   - id: linux-getrlimit2
     title: "getrlimit(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
@@ -144,7 +151,7 @@ State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
 LISTEN 2      511        127.0.0.1:38507      0.0.0.0:*
 ```
 
-Note the listener: `Send-Q` 511 is the backlog Node passed to `listen`. `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. That is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept.
+Note the listener: for listening sockets, `Recv-Q` is the number of pending connections and `Send-Q` is the backlog size [@linux-sock-diag7]. Here `Send-Q` 511 matches the default backlog Node passes to `listen`, and `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. The reason is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept.
 
 A second bind to the same address, and `reusePort` set only on the second socket:
 
