@@ -12,7 +12,7 @@ references:
     author: R. Droms
     published: 1997-03
     accessed: 2026-12-02
-    section: "3.1 Allocating a new address; 4.4.1 Initialization and allocation of network address; 4.4.5 Reacquisition and expiration; 4.4.6 DHCPRELEASE"
+    section: "3.1 Client-server interaction - allocating a network address; 4.4.1 Initialization and allocation of network address; 4.4.5 Reacquisition and expiration; 4.4.6 DHCPRELEASE"
     kind: spec
   - id: rfc2132
     title: "RFC 2132: DHCP Options and BOOTP Vendor Extensions"

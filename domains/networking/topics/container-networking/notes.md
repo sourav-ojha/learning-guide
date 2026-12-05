@@ -22,7 +22,7 @@ references:
     url: https://docs.docker.com/engine/network/drivers/bridge/
     org: Docker
     accessed: 2026-12-02
-    section: "Differences between user-defined bridges and the default bridge; Published ports"
+    section: "Differences between user-defined bridges and the default bridge; Default host binding address"
     kind: official-docs
   - id: docker-fw
     title: "Docker Engine documentation: Packet filtering and firewalls"

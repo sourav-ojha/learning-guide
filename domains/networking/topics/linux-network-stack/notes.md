@@ -24,7 +24,7 @@ references:
     url: https://www.kernel.org/doc/html/latest/networking/ip-sysctl.html
     org: Linux kernel
     accessed: 2026-12-02
-    section: "IPv4 Variables; TCP variables"
+    section: "/proc/sys/net/ipv4/* Variables; TCP variables"
     kind: official-docs
   - id: kernel-net-sysctl
     title: "/proc/sys/net/ (Linux kernel documentation)"
@@ -44,7 +44,7 @@ references:
     url: https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks
     org: Netfilter project
     accessed: 2026-12-02
-    section: "Hooks; Priority within hook; Conntrack"
+    section: "Hooks; Priority within hook"
     kind: official-docs
 ---
 

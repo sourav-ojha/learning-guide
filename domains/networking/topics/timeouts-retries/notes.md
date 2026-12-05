@@ -41,7 +41,7 @@ references:
     url: https://sre.google/sre-book/handling-overload/
     org: Google
     accessed: 2026-12-02
-    section: "Retries"
+    section: "Deciding to Retry"
     kind: engineering
     anchors:
       - quote: "reduces the growth to just 1.1x in the general case"
