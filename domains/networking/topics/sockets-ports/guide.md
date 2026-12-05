@@ -3,7 +3,7 @@ domain: networking
 topic: sockets-ports
 type: guide
 title: Ports, sockets and the connection tuple
-updated: 2026-12-04
+updated: 2026-12-05
 references:
   - id: rfc6056
     title: "RFC 6056: Recommendations for Transport-Protocol Port Randomization"
@@ -17,7 +17,7 @@ references:
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
     org: Linux man-pages
-    accessed: 2026-12-03
+    accessed: 2026-12-05
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
     anchors:
@@ -44,8 +44,8 @@ references:
     title: "accept(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/accept.2.html
     org: Linux man-pages
-    accessed: 2026-11-30
-    section: "Return value; Errors; accept4()"
+    accessed: 2026-12-05
+    section: "RETURN VALUE; ERRORS"
     kind: official-docs
   - id: linux-sock-diag7
     title: "sock_diag(7) - Linux manual page"
@@ -61,15 +61,17 @@ references:
     title: "getrlimit(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
     org: Linux man-pages
-    accessed: 2026-11-30
-    section: "RLIMIT_NOFILE; prlimit"
+    accessed: 2026-12-05
+    section: "DESCRIPTION; NOTES"
     kind: official-docs
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
     org: Linux kernel
-    accessed: 2026-12-03
+    accessed: 2026-12-05
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
+    volatility: fast
+    verify_by: 2027-06-01
     kind: official-docs
     anchors:
       - quote: "The default values are 32768 and 60999 respectively"
@@ -78,7 +80,7 @@ references:
     title: "Node.js v22 documentation: Net"
     url: https://nodejs.org/docs/latest-v22.x/api/net.html
     org: OpenJS Foundation
-    accessed: 2026-11-30
+    accessed: 2026-12-05
     section: "server.listen(); socket.connect()"
     kind: official-docs
     anchors:
@@ -97,7 +99,7 @@ Two production incidents trace back here. A client service that opens a new conn
 - A connection is identified by its 5-tuple (protocol, source and destination address and port), so one server port can hold many connections as long as each tuple is unique [@rfc6056].
 - `accept()` returns a new descriptor for each connection and leaves the listener unaffected [@linux-accept2]. Every connection therefore costs a file descriptor, and hitting the per-process limit gives `EMFILE` [@linux-getrlimit2] [@linux-accept2].
 - Only one IP socket may bind a given local (address, port); a second bind fails with `EADDRINUSE` [@linux-ip7] unless `SO_REUSEPORT` is used (last bullet). The bind address decides who can reach you: the wildcard binds all local interfaces [@linux-ip7], loopback only the host.
-- Clients get ephemeral ports from `ip_local_port_range` (default 32768 to 60999 on Linux) [@linux-ip-sysctl]. Port selection must yield a unique 5-tuple [@rfc6056], so a client opening many short connections to one destination can run out.
+- Clients get ephemeral ports from `ip_local_port_range` (default 32768 to 60999 in current kernel documentation; check your kernel) [@linux-ip-sysctl]. Port selection must yield a unique 5-tuple [@rfc6056], so a client opening many short connections to one destination can run out.
 - `SO_REUSEPORT` lets several sockets share one address and port, but it must be set on every socket including the first [@linux-socket7].
 
 Defer: `SO_REUSEADDR` details, `ip_local_reserved_ports` and per-namespace sysctls.
@@ -132,7 +134,7 @@ If you bind to port 0 the kernel picks an ephemeral port; Node exposes it as `se
 
 ### Ephemeral ports on the client
 
-A client that calls `connect()` without binding gets a random free local port, and ip(7) gives its local address as `INADDR_ANY` at that point [@linux-ip7]. `ss` shows a concrete source IP once connected (below). On Linux the pool is `net.ipv4.ip_local_port_range`, default 32768–60999 [@linux-ip-sysctl]. The kernel documentation requires the range's start to be at or above `ip_unprivileged_port_start`, and `ip_local_reserved_ports` removes ports from automatic assignment, which is how you keep a service's fixed port from being handed out to a client socket [@linux-ip-sysctl].
+A client that calls `connect()` without binding gets a random free local port, and ip(7) gives its local address as `INADDR_ANY` at that point [@linux-ip7]. `ss` shows a concrete source IP once connected (below). On Linux the pool is `net.ipv4.ip_local_port_range`, default 32768–60999 in the current kernel documentation [@linux-ip-sysctl]. The kernel documentation requires the range's start to be at or above `ip_unprivileged_port_start`, and `ip_local_reserved_ports` removes ports from automatic assignment, which is how you keep a service's fixed port from being handed out to a client socket [@linux-ip-sysctl].
 
 Port selection must produce a **unique 5-tuple** [@rfc6056]. By that rule (our inference, not an RFC statement) the pool is not 28 232 ports per host but per (source IP, destination IP, destination port): connections to different destinations can reuse the same local port.
 
@@ -146,7 +148,7 @@ Limits are set by whoever started the process: a systemd unit, a container runti
 
 ### Sharing a port: `SO_REUSEADDR` and `SO_REUSEPORT`
 
-- **`SO_REUSEADDR`** relaxes `bind` validation. For IPv4 a bind succeeds unless an active listening socket holds the address, and a wildcard listener on a port blocks every other address on that port. On Linux both the old and new socket must set it [@linux-socket7]. Its practical job is restarting a server while old connections linger in TIME-WAIT; the TCP guide explains why TIME-WAIT exists. Node sets it for you (see the [TCP guide](topic:tcp)).
+- **`SO_REUSEADDR`** relaxes `bind` validation. For IPv4 a bind succeeds unless an active listening socket holds the address, and a wildcard listener on a port blocks every other address on that port. On Linux both the old and new socket must set it [@linux-socket7]. Its practical job is restarting a server while old connections linger in TIME-WAIT; the TCP guide explains why TIME-WAIT exists. Node sets it on all its sockets [@node-net] (see the [TCP guide](topic:tcp)).
 - **`SO_REUSEPORT`** (Linux 3.9) lets several sockets bind the same address and port; the kernel spreads incoming connections (TCP) or datagrams (UDP) across them. It must be set on every socket including the first, before `bind`, and all must have the same effective UID, which prevents port hijacking [@linux-socket7]. Node 22.12 added `reusePort` for TCP servers [@node-net]. Use it for one listener per worker thread or process; it is not a way to run two different services on one port.
 
 ## Practical examples
@@ -164,6 +166,8 @@ $ ulimit -Sn; ulimit -Hn
 65536
 65536
 ```
+
+The sample values are from one modern kernel. `somaxconn` is 4096 from Linux 5.4 and was 128 before [@linux-ip-sysctl], so an older host shows a much smaller listen-queue cap. Other defaults can differ too.
 
 One listening port, three client connections. Server and clients share a process here; the client ports (right column) differ, the server port is the same:
 
@@ -189,7 +193,7 @@ s3 EADDRINUSE
 
 The second line shows the `socket(7)` rule: `SO_REUSEPORT` must be set on the first socket too, so the late joiner is refused [@linux-socket7].
 
-**Worked capacity calculation.** Suppose one source IP calls one upstream (one IP, port 443). Usable ports: 60999 − 32768 + 1 = 28 232. If each closed connection occupies its tuple for T seconds in TIME-WAIT (see the [TCP guide](topic:tcp) for the value on your kernel), the sustainable rate of *new* connections to that upstream is about 28 232 / T per second. With T = 60 that is roughly 470/s, with every port consumed. Both numbers are arithmetic, not a measurement. `tcp_tw_reuse` defaults to 2 (loopback traffic only), so it does not help off-host [@linux-ip-sysctl]. Keep-alive pooling removes the problem; widening the range multiplies it only by a small factor.
+**Worked capacity calculation.** Suppose one source IP calls one upstream (one IP, port 443). Usable ports: 60999 − 32768 + 1 = 28 232. If each closed connection occupies its tuple for T seconds in TIME-WAIT (see the [TCP guide](topic:tcp) for the value on your kernel), the sustainable rate of *new* connections to that upstream is about 28 232 / T per second. With T = 60 that is roughly 470/s, with every port consumed. Both numbers are arithmetic, not a measurement. In current kernel documentation `tcp_tw_reuse` defaults to 2 (loopback traffic only), so it does not help off-host [@linux-ip-sysctl]. Keep-alive pooling removes the problem; widening the range multiplies it only by a small factor.
 
 ## Failure modes
 
