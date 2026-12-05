@@ -23,6 +23,9 @@ references:
     accessed: 2026-12-01
     section: "3.1 Internet Header Format (Time to Live)"
     kind: spec
+    anchors:
+      - quote: "must decrease the TTL by at least one even if it process the datagram in less than a second"
+        supports: "Every module decreases TTL by at least one"
   - id: iproute2-route
     title: "ip-route(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
@@ -44,6 +47,11 @@ references:
     accessed: 2026-12-01
     section: "DESCRIPTION; LIST OF AVAILABLE METHODS"
     kind: official-docs
+    anchors:
+      - quote: "traceroute will probe. The default is 30"
+        supports: "traceroute max hops default 30"
+      - quote: "Sets the number of probe packets per hop. The default is 3"
+        supports: "traceroute 3 probes per hop default"
   - id: aws-route-priority
     title: "Amazon VPC User Guide: How route priority works"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html
@@ -51,6 +59,9 @@ references:
     accessed: 2026-12-01
     section: "Longest prefix match; Route priority for static and dynamically propagated routes"
     kind: official-docs
+    anchors:
+      - quote: "we randomly choose which route takes priority"
+        supports: "Overlapping prefix lists: random choice, then fixed"
   - id: aws-route-concepts
     title: "Amazon VPC User Guide: Route table concepts"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html

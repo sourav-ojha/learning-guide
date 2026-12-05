@@ -30,7 +30,7 @@ references:
     author: J. Durand, I. Pepelnjak, G. Doering
     published: 2015-02
     accessed: 2026-12-02
-    section: "6 Filtering; 8 Limiting the Number of Prefixes"
+    section: "6 Filtering; 8 Maximum Prefixes on a Peering"
     kind: spec
   - id: rfc7908
     title: "RFC 7908: Problem Definition and Classification of BGP Route Leaks"
@@ -39,7 +39,7 @@ references:
     author: K. Sriram, D. Montgomery, D. McPherson, E. Osterweil, B. Dickson
     published: 2016-06
     accessed: 2026-12-02
-    section: "2 Definition of a Route Leak; 3 Taxonomy of Route Leaks"
+    section: "2 Working Definition of Route Leaks; 3 Classification of Route Leaks Based on Documented Events"
     kind: spec
 ---
 

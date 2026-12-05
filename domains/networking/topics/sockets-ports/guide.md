@@ -20,6 +20,9 @@ references:
     accessed: 2026-12-03
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
+    anchors:
+      - quote: "The port numbers below 1024 are called privileged ports"
+        supports: "Ports below 1024 are privileged (CAP_NET_BIND_SERVICE)"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -27,6 +30,9 @@ references:
     accessed: 2026-11-30
     section: "SO_REUSEADDR; SO_REUSEPORT"
     kind: official-docs
+    anchors:
+      - quote: "SO_REUSEPORT (since Linux 3.9)"
+        supports: "SO_REUSEPORT requires Linux 3.9"
   - id: linux-bind2
     title: "bind(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/bind.2.html
@@ -41,6 +47,16 @@ references:
     accessed: 2026-11-30
     section: "Return value; Errors; accept4()"
     kind: official-docs
+  - id: linux-sock-diag7
+    title: "sock_diag(7) - Linux manual page"
+    url: https://man7.org/linux/man-pages/man7/sock_diag.7.html
+    org: Linux man-pages
+    accessed: 2026-12-05
+    section: "Response to the SOCK_DIAG_BY_FAMILY request (udiag_rqueue, udiag_wqueue)"
+    kind: official-docs
+    anchors:
+      - quote: "For listening sockets: the backlog size"
+        supports: "Send-Q on a listening socket is the backlog size"
   - id: linux-getrlimit2
     title: "getrlimit(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/getrlimit.2.html
@@ -55,6 +71,9 @@ references:
     accessed: 2026-12-03
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
+    anchors:
+      - quote: "The default values are 32768 and 60999 respectively"
+        supports: "Linux ephemeral port range defaults to 32768-60999"
   - id: node-net
     title: "Node.js v22 documentation: Net"
     url: https://nodejs.org/docs/latest-v22.x/api/net.html
@@ -62,6 +81,11 @@ references:
     accessed: 2026-11-30
     section: "server.listen(); socket.connect()"
     kind: official-docs
+    anchors:
+      - quote: "The default value of this parameter is 511 (not 512)"
+        supports: "Node listen backlog default is 511"
+      - quote: "v22.12.0 The reusePort option is supported"
+        supports: "Node reusePort added in 22.12"
 ---
 
 ## Why it matters
@@ -144,7 +168,7 @@ State  Recv-Q Send-Q Local Address:Port  Peer Address:Port
 LISTEN 2      511        127.0.0.1:38507      0.0.0.0:*
 ```
 
-Note the listener: `Send-Q` 511 is the backlog Node passed to `listen`. `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. That is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept.
+Note the listener: for listening sockets, `Recv-Q` is the number of pending connections and `Send-Q` is the backlog size [@linux-sock-diag7]. Here `Send-Q` 511 matches the default backlog Node passes to `listen` [@node-net], and `Recv-Q` 2 means two completed connections were waiting for `accept()` at that instant. The reason is an inference: the test ran `ss` through a synchronous call that blocked the event loop, so the process could not accept.
 
 A second bind to the same address, and `reusePort` set only on the second socket:
 

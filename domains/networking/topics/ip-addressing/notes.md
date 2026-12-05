@@ -32,6 +32,9 @@ references:
     accessed: 2026-12-02
     section: "3.2.1.3 Addressing; 3.3.1 Routing Outbound Datagrams"
     kind: spec
+    anchors:
+      - quote: "Internal host loopback address. Addresses of this form MUST NOT appear outside a host"
+        supports: "All of 127/8 is loopback and must not leave the host"
   - id: rfc1918
     title: "RFC 1918: Address Allocation for Private Internets"
     url: https://www.rfc-editor.org/rfc/rfc1918
@@ -88,6 +91,9 @@ references:
     accessed: 2026-12-02
     section: "IPv4 VPC CIDR blocks; Manage IPv4 CIDR blocks for a VPC"
     kind: official-docs
+    anchors:
+      - quote: "The allowed block size is between a /16 netmask (65,536 IP addresses) and /28 netmask (16 IP addresses)"
+        supports: "VPC IPv4 block must be between /16 and /28"
   - id: aws-peering-basics
     title: "Amazon VPC Peering Guide: How VPC peering connections work"
     url: https://docs.aws.amazon.com/vpc/latest/peering/vpc-peering-basics.html

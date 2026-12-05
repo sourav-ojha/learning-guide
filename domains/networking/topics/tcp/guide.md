@@ -14,6 +14,11 @@ references:
     accessed: 2026-12-03
     section: "3.3.2 State Machine Overview; 3.4 Sequence Numbers; 3.5 Establishing a Connection; 3.5.1-3.5.3 Half-open connections and resets; 3.6 Closing a Connection; 3.7.4 Nagle Algorithm; 3.8 Data Communication; 3.9.2.2 ICMP Messages; Appendix A.3"
     kind: spec
+    anchors:
+      - quote: "the MSL is taken to be 2 minutes"
+        supports: "MSL is 2 minutes, so TIME-WAIT is 2xMSL"
+      - quote: "the delay MUST be less than 0.5 seconds"
+        supports: "Delayed ACK must be under 500 ms"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -23,6 +28,9 @@ references:
     accessed: 2026-11-30
     section: "4.2.3.6 TCP Keep-Alives"
     kind: spec
+    anchors:
+      - quote: "MUST default to no less than two hours"
+        supports: "Keepalive idle interval defaults to no less than two hours"
   - id: rfc6298
     title: "RFC 6298: Computing TCP's Retransmission Timer"
     url: https://www.rfc-editor.org/rfc/rfc6298
@@ -32,6 +40,11 @@ references:
     accessed: 2026-11-30
     section: "2 The Basic Algorithm; 3 Taking RTT Samples; 5 Managing the RTO Timer"
     kind: spec
+    anchors:
+      - quote: "SHOULD set RTO <- 1 second"
+        supports: "Initial RTO is 1 second before any RTT measurement"
+      - quote: "A maximum value MAY be placed on RTO provided it is at least 60 seconds"
+        supports: "RTO ceiling, if any, must be at least 60 s"
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
@@ -41,6 +54,9 @@ references:
     accessed: 2026-11-30
     section: "3.2 Fast Retransmit/Fast Recovery"
     kind: spec
+    anchors:
+      - quote: "uses the arrival of 3 duplicate ACKs"
+        supports: "Three duplicate ACKs trigger fast retransmit"
   - id: rfc2018
     title: "RFC 2018: TCP Selective Acknowledgment Options"
     url: https://www.rfc-editor.org/rfc/rfc2018
@@ -59,6 +75,9 @@ references:
     accessed: 2026-11-30
     section: "2 TCP Window Scale Option"
     kind: spec
+    anchors:
+      - quote: "The maximum scale exponent is limited to 14 for a maximum permissible receive window size of 1 GiB"
+        supports: "Window scale shift at most 14, max window 1 GiB"
   - id: linux-tcp7
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
@@ -70,6 +89,10 @@ references:
     anchors:
       - quote: "will override keepalive"
         supports: "TCP_USER_TIMEOUT overrides keepalive when both are set"
+      - quote: "retrying for up to approximately 127 seconds"
+        supports: "tcp_syn_retries default 6 is about 127 s before connect fails"
+      - quote: "tcp_keepalive_time (integer; default: 7200; since Linux 2.2)"
+        supports: "Linux keepalive idle default is 7200 s"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -77,6 +100,9 @@ references:
     accessed: 2026-11-30
     section: "TCP variables"
     kind: official-docs
+    anchors:
+      - quote: "yields a hypothetical timeout of 924.6 seconds"
+        supports: "tcp_retries2 default 15 gives a lower bound of about 924.6 s"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -91,6 +117,11 @@ references:
     accessed: 2026-11-30
     section: "TCP_TIMEWAIT_LEN, TCP_DELACK_MIN, TCP_DELACK_MAX, TCP_RTO_MIN, TCP_RTO_MAX"
     kind: other
+    anchors:
+      - quote: "#define TCP_TIMEWAIT_LEN (60*HZ)"
+        supports: "Linux TIME-WAIT is a fixed 60 seconds"
+      - quote: "#define TCP_RTO_MAX ((unsigned)(120*HZ))"
+        supports: "Linux RTO ceiling is 120 s"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -161,6 +192,9 @@ references:
     accessed: 2026-11-30
     section: "socket.setKeepAlive(); socket.setNoDelay(); socket.setTimeout(); Event: 'end'; server.listen()"
     kind: official-docs
+    anchors:
+      - quote: "TCP_KEEPCNT=10 TCP_KEEPINTVL=1"
+        supports: "Node setKeepAlive uses 10 probes 1 s apart"
   - id: node-http
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
@@ -168,6 +202,9 @@ references:
     accessed: 2026-12-03
     section: "http.createServer() options (noDelay); http.request() event order"
     kind: official-docs
+    anchors:
+      - quote: "v18.0.0 The noDelay option now defaults to true"
+        supports: "Node HTTP server disables Nagle by default since v18"
 ---
 
 ## Why it matters

@@ -14,6 +14,11 @@ references:
     accessed: 2026-12-01
     section: "2.2.5.2 Routing; 5.2.1 Forwarding Algorithm; 5.2.2 IP Header Validation; 5.2.4 Determining the Next Hop Address; 5.2.7.1 Destination Unreachable"
     kind: spec
+    anchors:
+      - quote: "Routers must use the most specific matching route (the longest matching network prefix) when forwarding traffic"
+        supports: "Longest matching prefix wins"
+      - quote: "then the router MUST generate a Destination Unreachable, Code 0 (Network Unreachable) ICMP message"
+        supports: "No route at all: router sends ICMP Destination Unreachable"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -23,6 +28,9 @@ references:
     accessed: 2026-12-01
     section: "3.1 Internet Header Format (Time to Live)"
     kind: spec
+    anchors:
+      - quote: "must decrease the TTL by at least one even if it process the datagram in less than a second"
+        supports: "Every module decreases TTL by at least one"
   - id: iproute2-route
     title: "ip-route(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
@@ -30,6 +38,9 @@ references:
     accessed: 2026-12-01
     section: "Route types; ip route get"
     kind: official-docs
+    anchors:
+      - quote: "Packets are discarded silently. The local senders get an EINVAL error"
+        supports: "blackhole route drops silently"
   - id: kernel-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -37,6 +48,11 @@ references:
     accessed: 2026-12-01
     section: "rp_filter; ip_forward"
     kind: official-docs
+    anchors:
+      - quote: "If using asymmetric routing or other complicated routing, then loose mode is recommended"
+        supports: "Kernel docs recommend loose rp_filter for asymmetric routing"
+      - quote: "Default value is 0. Note that some distributions enable it in startup scripts"
+        supports: "rp_filter kernel default 0, some distributions enable it"
   - id: traceroute-man
     title: "traceroute(8) (Linux man-pages)"
     url: https://man7.org/linux/man-pages/man8/traceroute.8.html
@@ -44,6 +60,9 @@ references:
     accessed: 2026-12-01
     section: "DESCRIPTION; LIST OF AVAILABLE METHODS"
     kind: official-docs
+    anchors:
+      - quote: "port of the first probe is 33434"
+        supports: "Default UDP probes start at port 33434"
   - id: aws-route-priority
     title: "Amazon VPC User Guide: How route priority works"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/route-tables-priority.html
@@ -51,6 +70,9 @@ references:
     accessed: 2026-12-01
     section: "Longest prefix match; Route priority for static and dynamically propagated routes"
     kind: official-docs
+    anchors:
+      - quote: "If the destination of a propagated route is identical to the destination of a static route, the static route takes priority"
+        supports: "Static beats propagated for identical destination"
   - id: aws-route-concepts
     title: "Amazon VPC User Guide: Route table concepts"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/RouteTables.html
@@ -58,6 +80,9 @@ references:
     accessed: 2026-12-01
     section: "Route table concepts"
     kind: official-docs
+    anchors:
+      - quote: "there is a local route for IPv4 and a local route for IPv6"
+        supports: "One local route per IP family"
   - id: aws-route-options
     title: "Amazon VPC User Guide: Example routing options"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html
@@ -65,6 +90,11 @@ references:
     accessed: 2026-12-01
     section: "Routing for a middlebox appliance; Routing to a NAT device"
     kind: official-docs
+    anchors:
+      - quote: "You must disable source/destination checking on the appliance"
+        supports: "Middlebox appliance needs source/destination check disabled"
+      - quote: "The appliance must be configured in a separate subnet to the source or destination traffic"
+        supports: "Appliance cannot share a subnet with inspected traffic"
   - id: aws-tgw
     title: "Amazon VPC Transit Gateways: How AWS Transit Gateway works"
     url: https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html
@@ -72,6 +102,9 @@ references:
     accessed: 2026-12-01
     section: "Stateful appliances and appliance mode"
     kind: official-docs
+    anchors:
+      - quote: "uses the same Availability Zone for that VPC attachment for the lifetime of a flow of traffic"
+        supports: "Appliance mode pins a flow to one AZ"
 ---
 
 ## Why it matters

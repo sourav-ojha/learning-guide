@@ -29,7 +29,7 @@ references:
     author: P. Savola
     published: 2006-04
     accessed: 2026-12-02
-    section: "1 Introduction; 3.2 Signalling Mechanisms"
+    section: "1 Introduction; 3.2 Signalling the Lower MTU to the Sources"
     kind: spec
   - id: wg-protocol
     title: "WireGuard: Protocol and Cryptography"

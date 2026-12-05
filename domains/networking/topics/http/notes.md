@@ -14,6 +14,11 @@ references:
     accessed: 2026-11-30
     section: "5.3, 6, 7.2, 7.6.1, 8.6, 8.8.3, 9.2, 12.5, 13, 15"
     kind: spec
+    anchors:
+      - quote: "treat an unrecognized status code as being equivalent to the x00 status code of that class"
+        supports: "Unknown status codes are treated as the x00 of their class"
+      - quote: "An origin server MUST generate an Allow header field in a 405"
+        supports: "405 must carry Allow"
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
@@ -23,6 +28,9 @@ references:
     accessed: 2026-11-30
     section: "3.2 Request Target; 6 Message Body; 9.3 Persistence; 11.2 Request Smuggling"
     kind: spec
+    anchors:
+      - quote: "is always terminated by the first empty line after the header fields, regardless of the header fields present in the message"
+        supports: "1xx, 204, 304 and HEAD responses never have a body"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113

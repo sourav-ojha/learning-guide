@@ -58,7 +58,7 @@ Zone data flows from a primary to secondaries. The serial number must only incre
 
 ### Traffic-steering records
 
-Route 53 offers simple, failover (active-passive), geolocation, geoproximity, latency (best AWS Region), IP-based, multivalue (up to eight healthy records chosen at random), weighted and AZ-affinity policies [@r53-routing]. Limits follow from DNS itself (inference): the authoritative server sees the resolver, not the client; answers are cached for the TTL; so failover takes at least as long as the cached TTL, and a weighted split is per cache fill. Keep TTLs on steering records short, and remember some clients cache longer than the TTL (commonly reported in practice, not specified by the DNS standards).
+Route 53 offers simple, failover (active-passive), geolocation, geoproximity, latency (best AWS Region), IP-based, multivalue (up to eight healthy records chosen at random), weighted and AZ-affinity policies [@r53-routing]. Limits follow from DNS itself (inference): the authoritative server sees the resolver, not the client, unless the resolver sends EDNS Client Subnet; answers are cached for the TTL; so after a record changes or health checks fail, a resolver that cached the old answer keeps serving it for up to one TTL (plus detection time), and a weighted split is per cache fill. Keep TTLs on steering records short, and remember some clients cache longer than the TTL (commonly reported in practice, not specified by the DNS standards).
 
 ### DNSSEC
 

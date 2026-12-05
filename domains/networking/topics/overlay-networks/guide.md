@@ -11,7 +11,7 @@ references:
     org: IETF
     published: 2014-08
     accessed: 2026-12-02
-    section: "1 Introduction; 4.3 Fragmentation and Path MTU; 5 VXLAN Frame Format"
+    section: "1 Introduction; 4.3 Physical Infrastructure Requirements; 5 VXLAN Frame Format"
     kind: spec
   - id: rfc8926
     title: "RFC 8926: Geneve: Generic Network Virtualization Encapsulation"

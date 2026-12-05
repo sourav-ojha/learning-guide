@@ -13,6 +13,11 @@ references:
     published: 2019-12
     accessed: 2026-12-03
     kind: engineering
+    anchors:
+      - quote: "acceptable rate of false timeouts (such as 0.1%)"
+        supports: "Example false-timeout rate 0.1% at p99.9"
+      - quote: "the load on the database will increase 243x"
+        supports: "Three retries at each of five layers gives 243x database load"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -21,12 +26,18 @@ references:
     accessed: 2026-12-02
     section: "9.2.2 Idempotent Methods"
     kind: spec
+    anchors:
+      - quote: "A proxy MUST NOT automatically retry non-idempotent requests"
+        supports: "Proxies must not automatically retry non-idempotent requests"
   - id: grpc-deadlines
     title: "gRPC: Deadlines"
     url: https://grpc.io/docs/guides/deadlines/
     org: gRPC
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "By default, gRPC does not set a deadline"
+        supports: "gRPC has no deadline by default"
   - id: sre-overload
     title: "Site Reliability Engineering: Handling Overload"
     url: https://sre.google/sre-book/handling-overload/
@@ -34,6 +45,11 @@ references:
     accessed: 2026-12-02
     section: "Retries"
     kind: engineering
+    anchors:
+      - quote: "a per-request retry budget of up to three attempts"
+        supports: "Per-request cap of three attempts"
+      - quote: "A request will only be retried as long as this ratio is below 10%"
+        supports: "Per-client retry budget of 10%"
 ---
 
 ## Why it matters
@@ -90,7 +106,7 @@ client -> edge -> service -> backend -> database
 The AWS article says that with three retries at each of five layers the database load rises 243x, making recovery unlikely [@aws-timeouts-retries]. Derivation: 243 is 3^5, which counts 3 attempts per layer; 3 retries is 4 attempts per layer, so the worst case is 4^5 = 1024x. Mitigations:
 
 - Retry at a single point in the stack [@aws-timeouts-retries]; Google's rule is the layer directly above the one that is failing [@sre-overload].
-- Per-request cap (3 attempts) plus per-client budget (retries under 10% of requests), reducing the worst case from just under 3x to about 1.1x [@sre-overload].
+- Per-request cap (3 attempts) plus per-client budget (retries under 10% of requests), reducing the amplification from just under 3x to about 1.1x in the general case [@sre-overload].
 - Token bucket: tokens allow retries, after which they proceed at a fixed rate [@aws-timeouts-retries].
 - Retry only when the dependency appears healthy [@aws-timeouts-retries]; backends that give up should say "overloaded, don't retry" [@sre-overload].
 - Circuit breakers can stop retries, but they add modal behaviour that is hard to test and can slow recovery [@aws-timeouts-retries].

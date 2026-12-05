@@ -14,6 +14,9 @@ references:
     accessed: 2026-11-30
     section: "Format; Fields; Protocol Application"
     kind: spec
+    anchors:
+      - quote: "the minimum value of the length is eight"
+        supports: "UDP length field minimum is 8"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -32,6 +35,11 @@ references:
     accessed: 2026-11-30
     section: "3.1.3 Low Data-Volume Applications; 3.2 Message Size Guidelines; 3.3 Reliability Guidelines; 3.5 Middlebox Traversal Guidelines; 5 Programming Guidelines; 5.2 ICMP Guidelines; 6 Security Considerations"
     kind: spec
+    anchors:
+      - quote: "SHOULD NOT send more than one UDP datagram every 3 seconds"
+        supports: "At most one datagram per 3 s with no RTT estimate"
+      - quote: "UDP applications SHOULD similarly use an initial latency estimate of 1 second"
+        supports: "Initial timeout 1 s with no RTT estimate"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -49,6 +57,9 @@ references:
     accessed: 2026-11-30
     section: "4.5 Fragment Header; 5 Packet Size Issues; 8.1 Upper-Layer Checksums"
     kind: spec
+    anchors:
+      - quote: "within 60 seconds of the reception of the first"
+        supports: "IPv6 reassembly gives up after 60 s"
   - id: rfc8900
     title: "RFC 8900: IP Fragmentation Considered Fragile"
     url: https://www.rfc-editor.org/rfc/rfc8900
@@ -56,7 +67,7 @@ references:
     author: R. Bonica, F. Baker, G. Huston, R. Hinden, O. Troan, F. Gont
     published: 2020-09
     accessed: 2026-11-30
-    section: "3.4 Stateless Firewalls; 3.5 ECMP, LAGs and Load Balancers"
+    section: "3.4 Stateless Firewalls; 3.5 Equal-Cost Multipath, Link Aggregate Groups, and Stateless Load Balancers"
     kind: spec
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
@@ -67,6 +78,9 @@ references:
     accessed: 2026-11-30
     section: "4.3 Mapping Refresh (REQ-5, REQ-6)"
     kind: spec
+    anchors:
+      - quote: "A default value of five minutes or more for the NAT UDP mapping timer is RECOMMENDED"
+        supports: "NAT UDP mapping default of 5 minutes or more recommended"
   - id: rfc9000
     title: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
     url: https://www.rfc-editor.org/rfc/rfc9000
@@ -76,6 +90,9 @@ references:
     accessed: 2026-11-30
     section: "14 Datagram Size"
     kind: spec
+    anchors:
+      - quote: "have UDP payloads of at least 1200 bytes"
+        supports: "QUIC needs 1,200-byte datagrams"
   - id: linux-udp7
     title: "udp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/udp.7.html
@@ -90,6 +107,9 @@ references:
     accessed: 2026-11-30
     section: "SO_RCVBUF; SO_RXQ_OVFL"
     kind: official-docs
+    anchors:
+      - quote: "The kernel doubles this value (to allow space for bookkeeping overhead)"
+        supports: "Linux doubles SO_RCVBUF"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -97,6 +117,9 @@ references:
     accessed: 2026-11-30
     section: "ip_local_port_range"
     kind: official-docs
+    anchors:
+      - quote: "The default values are 32768 and 60999 respectively"
+        supports: "Linux ephemeral ports 32768-60999"
   - id: ss8
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -118,6 +141,9 @@ references:
     accessed: 2026-11-30
     section: "Connection idle timeout"
     kind: official-docs
+    anchors:
+      - quote: "sets the idle timeout value for UDP flows to 120 seconds"
+        supports: "NLB UDP idle timeout 120 s fixed"
   - id: aws-sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
@@ -125,6 +151,9 @@ references:
     accessed: 2026-11-30
     section: "Idle connection tracking timeout"
     kind: official-docs
+    anchors:
+      - quote: "Min: 60 seconds Max: 180 seconds Default: 180 seconds"
+        supports: "Security group UDP stream timeout 180 s"
 ---
 
 ## Core ideas

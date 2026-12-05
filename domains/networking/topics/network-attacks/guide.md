@@ -89,7 +89,7 @@ Defences listed in [@rfc4987], with their costs:
 | Larger backlog | Poor scaling in some implementations [@rfc4987] |
 | Shorter SYN-RECEIVED timer | Can stop some legitimate connections from completing [@rfc4987] |
 | Recycle oldest half-open entry | Fails at high attack rates or small backlogs [@rfc4987] |
-| [SYN cookies](glossary:syn-cookie) | Incompatible with some TCP options; if the final ACK is lost the server application is never told; typically not default [@rfc4987] |
+| [SYN cookies](glossary:syn-cookie) | Incompatible with some TCP options; if the final ACK is lost the server application is never told; RFC 4987 says they are typically not used by default and are enabled under attack conditions or by administrators [@rfc4987]; Linux defaults to 1, active only when the SYN backlog overflows [@linux-ip-sysctl] |
 | Firewall or proxy completes handshake | Moves the problem and changes end-to-end semantics [@rfc4987] |
 
 The RFC also warns that hosts should not rely on filtering to stop spoofed segments [@rfc4987].
@@ -118,7 +118,7 @@ ss -tn state established | wc -l       # stays flat during the attack
 sysctl net.ipv4.tcp_syncookies          # Linux: 0 off, 1 on under pressure
 ```
 
-`tcp_syncookies` is Linux-specific. The kernel documentation says syncookies are sent when a socket's SYN backlog overflows, the default is 1, and setting it to 2 generates them unconditionally for testing [@linux-ip-sysctl]. It also calls them a fallback that must not be used to cope with legitimate load, and warns that they disable TCP extensions [@linux-ip-sysctl].
+`tcp_syncookies` is Linux-specific. The kernel documentation says syncookies are sent when a socket's SYN backlog overflows, the default is 1, and setting it to 2 generates them unconditionally for testing [@linux-ip-sysctl]. It also calls them a fallback that must not be used to cope with legitimate load, and warns that they prevent some TCP extensions from being used [@linux-ip-sysctl].
 
 Which attack applies to which asset (derivation):
 

@@ -40,6 +40,11 @@ references:
     accessed: 2026-11-30
     section: "Frame Format"
     kind: spec
+    anchors:
+      - quote: "thus the maximum length of an IP datagram sent over an Ethernet is 1500 octets"
+        supports: "Max IP datagram on Ethernet is 1500 bytes"
+      - quote: "The type field of the Ethernet frame must contain the value hexadecimal 0800"
+        supports: "EtherType 0x0800 means IPv4"
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"
     url: https://www.rfc-editor.org/rfc/rfc1812
@@ -49,6 +54,11 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction; 5.2.1.2 Unicast; 5.3.1 Time to Live (TTL)"
     kind: spec
+    anchors:
+      - quote: "MUST decrement the TTL by at least one, even if the elapsed time was much less than a second"
+        supports: "Router decrements TTL by at least one"
+      - quote: "router MUST send an ICMP Time Exceeded message, Code 0"
+        supports: "TTL expiry produces ICMP Time Exceeded"
   - id: rfc3022
     title: "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)"
     url: https://www.rfc-editor.org/rfc/rfc3022
@@ -67,6 +77,9 @@ references:
     accessed: 2026-11-30
     section: "3.1 Header Format; 3.5 Establishing a Connection; 3.5.2 Reset Generation"
     kind: spec
+    anchors:
+      - quote: "The pseudo-header is 96 bits for IPv4 and 320 bits for IPv6"
+        supports: "TCP checksum covers a pseudo-header with the IP addresses"
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"
     url: https://www.rfc-editor.org/rfc/rfc1034
@@ -85,6 +98,9 @@ references:
     accessed: 2026-11-30
     section: "4.2 Transport"
     kind: spec
+    anchors:
+      - quote: "on UDP port 53 (decimal)"
+        supports: "DNS queries normally over UDP port 53"
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
     url: https://www.rfc-editor.org/rfc/rfc8446
@@ -94,6 +110,9 @@ references:
     accessed: 2026-11-30
     section: "1.2 Major Differences from TLS 1.2; 2 Protocol Overview"
     kind: spec
+    anchors:
+      - quote: "All handshake messages after the ServerHello are now encrypted"
+        supports: "TLS 1.3 encrypts everything after ServerHello"
   - id: rfc6066
     title: "RFC 6066: Transport Layer Security (TLS) Extensions: Extension Definitions"
     url: https://www.rfc-editor.org/rfc/rfc6066
@@ -112,6 +131,9 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction"
     kind: spec
+    anchors:
+      - quote: "It is desirable to accomplish this negotiation without adding network round-trips between the client and the server"
+        supports: "ALPN negotiates protocol with no extra round trip"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -121,6 +143,11 @@ references:
     accessed: 2026-11-30
     section: "3.7 Intermediaries; 4.2.2 https URI Scheme; 7.2 Host and :authority; 15.6.3 502 Bad Gateway"
     kind: spec
+    anchors:
+      - quote: "TCP port 443 (the reserved port for HTTP over TLS) is the default"
+        supports: "https defaults to TCP port 443"
+      - quote: "did not receive a timely response from an upstream server"
+        supports: "504 means no timely upstream response"
   - id: linux-if-ether
     title: "Linux kernel source: include/uapi/linux/if_ether.h"
     url: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/include/uapi/linux/if_ether.h
@@ -148,6 +175,9 @@ references:
     accessed: 2026-11-30
     section: "Application Load Balancer overview"
     kind: official-docs
+    anchors:
+      - quote: "functions at the application layer, the seventh layer of the Open Systems Interconnection (OSI) model"
+        supports: "ALB is L7"
   - id: aws-nlb
     title: "What is a Network Load Balancer?"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/introduction.html
@@ -155,6 +185,9 @@ references:
     accessed: 2026-11-30
     section: "Network Load Balancer overview"
     kind: official-docs
+    anchors:
+      - quote: "functions at the fourth layer of the Open Systems Interconnection (OSI) model"
+        supports: "NLB is L4"
   - id: curl-manpage
     title: "curl.1 the man page"
     url: https://curl.se/docs/manpage.html
@@ -162,6 +195,11 @@ references:
     accessed: 2026-11-30
     section: "-w, --write-out; --connect-timeout; EXIT CODES"
     kind: official-docs
+    anchors:
+      - quote: "28 Operation timeout"
+        supports: "curl exit code 28 is a timeout"
+      - quote: "35 SSL connect error"
+        supports: "curl exit code 35 is TLS handshake failure"
   - id: man-ip-route
     title: "ip-route(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ip-route.8.html
@@ -183,6 +221,9 @@ references:
     accessed: 2026-11-30
     section: "-e"
     kind: official-docs
+    anchors:
+      - quote: "Print the link-level header on each dump line"
+        supports: "tcpdump -e prints MAC addresses"
 ---
 
 ## Why it matters
@@ -237,7 +278,7 @@ With a destination address in hand, the IP layer picks a next hop. If the destin
 
 ### Step 3: next hop to MAC address (ARP)
 
-Ethernet delivers to MAC addresses, so the host looks up the next hop in its ARP table; on a miss it broadcasts a request and the owner of that IP replies with its MAC [@rfc826]. Entries are cached and must expire [@rfc1122].
+Ethernet delivers to MAC addresses, so the host looks up the next hop in its ARP table; on a miss it broadcasts a request and the owner of that IP replies with its MAC [@rfc826]. Entries are cached, and hosts must have some mechanism to invalidate stale ones [@rfc1122].
 
 For a remote destination the host resolves the MAC of the **gateway**: the frame goes to the gateway while the packet inside names the server's IP. See [Ethernet, ARP and switching](topic:ethernet-arp).
 

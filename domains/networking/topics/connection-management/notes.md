@@ -22,6 +22,11 @@ references:
     accessed: 2026-12-02
     section: "4.2.3.6 TCP Keep-Alives"
     kind: spec
+    anchors:
+      - quote: "MUST default to no less than two hours"
+        supports: "TCP keepalive idle interval defaults to no less than two hours"
+      - quote: "they MUST default to off"
+        supports: "TCP keepalives default to off"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
@@ -29,6 +34,11 @@ references:
     accessed: 2026-12-03
     section: "Connection idle timeout; HTTP client keepalive duration"
     kind: official-docs
+    anchors:
+      - quote: "By default, Elastic Load Balancing sets the idle timeout value for your load balancer to 60 seconds"
+        supports: "ALB idle timeout defaults to 60 seconds"
+      - quote: "We also recommend that you configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer"
+        supports: "Application idle timeout should exceed the ALB idle timeout, or the ALB can return 502"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -36,6 +46,11 @@ references:
     accessed: 2026-12-03
     section: "Internet connection drops after 350 seconds; Cannot initiate more connections"
     kind: official-docs
+    anchors:
+      - quote: "you can enable TCP keepalive on the instance with a value less than 350 seconds"
+        supports: "Enable TCP keepalive below the 350 s NAT idle timeout"
+      - quote: "a NAT gateway returns an RST packet to any resources behind the NAT gateway that attempt to continue the connection"
+        supports: "After timeout the NAT gateway answers later packets with RST, not FIN"
   - id: node-http-agent
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
@@ -43,6 +58,9 @@ references:
     accessed: 2026-12-03
     section: "new Agent([options]); http.globalAgent; server.keepAliveTimeout"
     kind: official-docs
+    anchors:
+      - quote: "The agent now uses HTTP Keep-Alive and a 5 second timeout by default"
+        supports: "http.globalAgent keep-alive enabled with 5 s timeout since v19"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
@@ -50,12 +68,18 @@ references:
     accessed: 2026-12-03
     section: "Characteristics and rules"
     kind: official-docs
+    anchors:
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique"
+        supports: "NAT gateway 55,000 simultaneous connections per IPv4 address per unique destination"
   - id: hikari-sizing
     title: "HikariCP: About Pool Sizing"
     url: https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing
     org: HikariCP project
     accessed: 2026-12-02
     kind: engineering
+    anchors:
+      - quote: "connections = ((core_count * 2) + effective_spindle_count)"
+        supports: "HikariCP pool-size starting formula: cores x 2 + effective spindles"
 ---
 
 ## Core ideas
@@ -67,7 +91,7 @@ references:
 
 ## Key mechanisms
 
-- **Persistence.** After a response the connection stays open unless either side sends `Connection: close`. Either side may close at any time, and clients must be ready to recover [@rfc9112].
+- **Persistence.** After a response the connection stays open unless either side sends `Connection: close`. Either side may close at any time, and implementations ought to be ready to recover [@rfc9112].
 - **Idle race.** A client sends a request just as the server closes an idle connection; the request is lost without a response [@rfc9112].
 - **TCP keepalive.** Probe sent after an idle interval; a dead peer answers with RST, no answer means unreachable. Probe loss alone must not be read as a dead connection [@rfc1122].
 - **Pool.** Idle sockets kept per origin, handed out LIFO or FIFO, capped per origin and in total [@node-http-agent].

@@ -14,6 +14,9 @@ references:
     accessed: 2026-11-30
     section: "Format; Fields; Protocol Application"
     kind: spec
+    anchors:
+      - quote: "the minimum value of the length is eight"
+        supports: "UDP length field minimum is 8 (empty datagram)"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -23,6 +26,11 @@ references:
     accessed: 2026-11-30
     section: "4.1.1 Introduction; 4.1.3.1 Ports; 4.1.3.3 ICMP Messages; 4.1.3.4 UDP Checksums; 4.1.3.5 UDP Multihoming"
     kind: spec
+    anchors:
+      - quote: "it MUST default to checksumming on"
+        supports: "Hosts must default to generating UDP checksums"
+      - quote: "UDP SHOULD send an ICMP Port Unreachable message"
+        supports: "Host should answer a datagram for a port with no socket with ICMP Port Unreachable"
   - id: rfc8085
     title: "RFC 8085: UDP Usage Guidelines"
     url: https://www.rfc-editor.org/rfc/rfc8085
@@ -32,6 +40,11 @@ references:
     accessed: 2026-11-30
     section: "3 Introduction; 3.1.3 Low Data-Volume Applications; 3.2 Message Size Guidelines; 3.3 Reliability Guidelines; 3.4 Checksum Guidelines; 3.5 Middlebox Traversal Guidelines; 5 Programming Guidelines; 5.2 ICMP Guidelines; 6 Security Considerations"
     kind: spec
+    anchors:
+      - quote: "SHOULD NOT transmit them more frequently than once every 15 seconds"
+        supports: "Keepalives no more often than every 15 seconds"
+      - quote: "SHOULD NOT send more than one UDP datagram every 3 seconds"
+        supports: "Low-volume senders with no RTT estimate send at most one datagram per 3 s"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -40,6 +53,9 @@ references:
     accessed: 2026-11-30
     section: "2.3 Function Description (Fragmentation); 3.1 Internet Header Format; 3.2 Discussion (Fragmentation and Reassembly)"
     kind: spec
+    anchors:
+      - quote: "All hosts must be prepared to accept datagrams of up to 576 octets"
+        supports: "Every IPv4 host must accept a 576-byte datagram"
   - id: rfc8200
     title: "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification"
     url: https://www.rfc-editor.org/rfc/rfc8200
@@ -49,6 +65,11 @@ references:
     accessed: 2026-11-30
     section: "4.5 Fragment Header; 5 Packet Size Issues; 8.1 Upper-Layer Checksums; 8.3 Maximum Upper-Layer Payload Size"
     kind: spec
+    anchors:
+      - quote: "IPv6 receivers must discard UDP packets containing a zero checksum"
+        supports: "IPv6 UDP checksum mandatory; zero checksum discarded"
+      - quote: "within 60 seconds of the reception of the first"
+        supports: "IPv6 reassembly timer is 60 seconds"
   - id: rfc8900
     title: "RFC 8900: IP Fragmentation Considered Fragile"
     url: https://www.rfc-editor.org/rfc/rfc8900
@@ -56,7 +77,7 @@ references:
     author: R. Bonica, F. Baker, G. Huston, R. Hinden, O. Troan, F. Gont
     published: 2020-09
     accessed: 2026-11-30
-    section: "3.2 Policy-Based Routing; 3.4 Stateless Firewalls; 3.5 ECMP, LAGs and Load Balancers; 3.7 Security Vulnerabilities; 6.1 For Application and Protocol Developers"
+    section: "3.2 Policy-Based Routing; 3.4 Stateless Firewalls; 3.5 Equal-Cost Multipath, Link Aggregate Groups, and Stateless Load Balancers; 3.7 Security Vulnerabilities; 6.1 For Application and Protocol Developers"
     kind: spec
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
@@ -67,6 +88,11 @@ references:
     accessed: 2026-11-30
     section: "4.3 Mapping Refresh (REQ-5, REQ-6)"
     kind: spec
+    anchors:
+      - quote: "A NAT UDP mapping timer MUST NOT expire in less than two minutes"
+        supports: "NAT UDP mapping timer minimum is 2 minutes"
+      - quote: "A default value of five minutes or more for the NAT UDP mapping timer is RECOMMENDED"
+        supports: "NAT UDP mapping timer default of 5 minutes or more is recommended"
   - id: rfc9000
     title: "RFC 9000: QUIC: A UDP-Based Multiplexed and Secure Transport"
     url: https://www.rfc-editor.org/rfc/rfc9000
@@ -76,6 +102,9 @@ references:
     accessed: 2026-11-30
     section: "1 Overview; 14 Datagram Size"
     kind: spec
+    anchors:
+      - quote: "have UDP payloads of at least 1200 bytes"
+        supports: "QUIC Initial datagrams need UDP payloads of at least 1,200 bytes"
   - id: linux-udp7
     title: "udp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/udp.7.html
@@ -83,6 +112,9 @@ references:
     accessed: 2026-11-30
     section: "DESCRIPTION; Address format; Error handling; /proc interfaces; Socket options; ERRORS"
     kind: official-docs
+    anchors:
+      - quote: "when it is bigger, the packet is truncated and the MSG_TRUNC flag is set"
+        supports: "Datagram larger than the buffer is truncated and MSG_TRUNC set"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -90,6 +122,9 @@ references:
     accessed: 2026-11-30
     section: "SO_RCVBUF; SO_RXQ_OVFL; /proc interfaces (rmem_default, rmem_max)"
     kind: official-docs
+    anchors:
+      - quote: "The kernel doubles this value (to allow space for bookkeeping overhead)"
+        supports: "Kernel doubles the SO_RCVBUF value set"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -97,6 +132,9 @@ references:
     accessed: 2026-11-30
     section: "ip_local_port_range; icmp_ratelimit; icmp_ratemask; UDP variables"
     kind: official-docs
+    anchors:
+      - quote: "The default values are 32768 and 60999 respectively"
+        supports: "Linux ephemeral port range defaults to 32768-60999"
   - id: ss8
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -125,6 +163,9 @@ references:
     accessed: 2026-11-30
     section: "socket.connect(); socket.send(); Note about UDP datagram size; dgram.createSocket() options"
     kind: official-docs
+    anchors:
+      - quote: "Sending a datagram greater than the receiver MTU will not work"
+        supports: "Datagram larger than the receiver MTU is silently dropped"
   - id: aws-nlb
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
@@ -132,6 +173,9 @@ references:
     accessed: 2026-11-30
     section: "Connection idle timeout"
     kind: official-docs
+    anchors:
+      - quote: "sets the idle timeout value for UDP flows to 120 seconds"
+        supports: "NLB UDP idle timeout is 120 s, not configurable"
   - id: aws-sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
@@ -139,6 +183,11 @@ references:
     accessed: 2026-11-30
     section: "Untracked connections; Idle connection tracking timeout"
     kind: official-docs
+    anchors:
+      - quote: "Min: 30 seconds Max: 60 seconds Default: 30 seconds"
+        supports: "Security group UDP timeout 30 s for one-direction or single request-response flows"
+      - quote: "Min: 60 seconds Max: 180 seconds Default: 180 seconds"
+        supports: "Security group UDP stream timeout 180 s"
 ---
 
 ## Why it matters
@@ -232,7 +281,7 @@ NATs, stateful firewalls and load balancers need to know which datagrams belong 
 
 | Device | Idle timeout for UDP state | Source |
 |---|---|---|
-| NAT (requirement) | Must not be under 2 minutes; default of 5 minutes or more recommended. Outbound packets must refresh it; inbound refresh is optional | [@rfc4787] |
+| NAT (requirement) | Must not be under 2 minutes (shorter timers are permitted for specific well-known destination ports); default of 5 minutes or more recommended. Outbound packets must refresh it; inbound refresh is optional | [@rfc4787] |
 | NAT (deployed) | Many use less than the required 2 minutes | [@rfc8085] |
 | AWS security group | 30 s for a flow seen in one direction or with a single request-response; 180 s once it has seen more than one exchange ("stream") | [@aws-sg-conntrack] |
 | AWS Network Load Balancer | 120 s, not configurable. A datagram after that is a new flow and is routed to a new target | [@aws-nlb] |

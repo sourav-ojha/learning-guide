@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-02
     section: "--write-out variables; EXIT CODES"
     kind: official-docs
+    anchors:
+      - quote: "28 Operation timeout. The specified time-out period was reached"
+        supports: "curl exit 28 is a timeout"
+      - quote: "The time, in seconds, it took from the start until the TCP connect to the remote host (or proxy) was completed"
+        supports: "time_connect is cumulative from the start"
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
     url: https://www.rfc-editor.org/rfc/rfc9293
@@ -21,6 +26,9 @@ references:
     accessed: 2026-12-02
     section: "3.5.2 Reset Generation"
     kind: spec
+    anchors:
+      - quote: "If the connection does not exist (CLOSED), then a reset is sent in response to any incoming segment except another reset"
+        supports: "A SYN to a closed port is answered with RST"
   - id: rfc792
     title: "RFC 792: Internet Control Message Protocol"
     url: https://www.rfc-editor.org/rfc/rfc792
@@ -30,6 +38,9 @@ references:
     accessed: 2026-12-02
     section: "Echo or Echo Reply; Time Exceeded; Destination Unreachable"
     kind: spec
+    anchors:
+      - quote: "3 = port unreachable; 4 = fragmentation needed and DF set"
+        supports: "ICMP type 3 code 3 is port unreachable, code 4 fragmentation needed"
 ---
 
 ## Why it matters

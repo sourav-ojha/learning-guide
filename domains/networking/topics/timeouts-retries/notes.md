@@ -13,6 +13,9 @@ references:
     published: 2019-12
     accessed: 2026-12-03
     kind: engineering
+    anchors:
+      - quote: "the load on the database will increase 243x"
+        supports: "243x amplification example"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -21,12 +24,18 @@ references:
     accessed: 2026-12-02
     section: "9.2.2 Idempotent Methods"
     kind: spec
+    anchors:
+      - quote: "A proxy MUST NOT automatically retry non-idempotent requests"
+        supports: "Proxies must not auto-retry non-idempotent requests"
   - id: grpc-deadlines
     title: "gRPC: Deadlines"
     url: https://grpc.io/docs/guides/deadlines/
     org: gRPC
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "By default, gRPC does not set a deadline"
+        supports: "gRPC has no deadline by default"
   - id: sre-overload
     title: "Site Reliability Engineering: Handling Overload"
     url: https://sre.google/sre-book/handling-overload/
@@ -34,6 +43,11 @@ references:
     accessed: 2026-12-02
     section: "Retries"
     kind: engineering
+    anchors:
+      - quote: "reduces the growth to just 1.1x in the general case"
+        supports: "10% retry budget reduces worst-case growth to about 1.1x"
+      - quote: "A request will only be retried as long as this ratio is below 10%"
+        supports: "Retries only while under 10% of requests"
 ---
 
 ## Core ideas
@@ -60,7 +74,7 @@ references:
 | Idempotent methods | PUT, DELETE and safe methods (GET, HEAD, OPTIONS, TRACE) [@rfc9110] |
 | Client rule | SHOULD NOT auto-retry non-idempotent methods; proxies MUST NOT [@rfc9110] |
 | Amplification example | AWS: 3 retries at each of 5 layers, 243x database load [@aws-timeouts-retries]; derivation: 243 = 3^5 counts 3 attempts per layer, while 3 retries (4 attempts) gives 4^5 = 1024x |
-| Google per-client budget | 10% retries, bringing worst case to about 1.1x [@sre-overload] |
+| Google per-client budget | 10% retries, bringing amplification to about 1.1x in the general case [@sre-overload] |
 | Google per-request cap | 3 attempts, worst case just under 3x without a client budget [@sre-overload] |
 
 ## Common misconceptions

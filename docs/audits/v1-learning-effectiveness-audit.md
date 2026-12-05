@@ -688,3 +688,40 @@ P0-1 (fix known defects, remove process language) was carried out on branch `aud
 | D16 README counts | Fixed |
 
 Not done: P0-2 (claim anchors) and P0-3 (core path). Process language was removed by rewording or deleting; the claims behind it were not independently re-verified beyond `tcp_syncookies`, which now cites the kernel documentation. The fixes themselves have not had a second independent review pass.
+
+### Update 2026-12-04: D13 extended to all topics
+
+Every `section` value in every topic's `references` was checked against the live source (1,234 parts across all 48 topics; every URL fetched). Fifteen RFC section titles in 11 topics were wrong or paraphrased (bgp, anycast-global-traffic, ddos-mitigation, dns, ethernet-arp, http-caching, icmp-mtu, overlay-networks, realtime-protocols, udp, vpn-tunneling) and were replaced with the RFC's own titles, read from the RFC text. Not checkable by title and left as they were: bare section-number lists (tls, http), free-text descriptions (for example `REQ-4`, option lists), and NIST PDFs. The only title-style miss still reported (dns, RFC 2181 section 9) is a false positive from the checker stripping parentheses. This corrects labels only; it does not re-verify that each cited section supports the sentence it is attached to.
+
+Still open from P0-1: the independent second review pass of the Appendix A fixes.
+
+### Update 2026-12-05: independent second review of the P0-1 fixes
+
+Three reviewers each took one group of the changed lines (the diff from #13, 25 files, about 300 added lines) and checked every factual sentence against the primary source. They were given the diff and the topic files only, not the audit or the author's reasoning, and made no edits. AWS group: nat, cloud-load-balancers, vpc-fundamentals, network-attacks. Transport group: tcp, sockets-ports, connection-management, timeouts-retries. Advanced group: tcp-congestion-control, latency-performance, kubernetes-networking and the eight-file process-language removals (ebpf-xdp, dhcp, dns-operations, anycast-global-traffic, ethernet-arp).
+
+| Group | Result | Findings |
+|---|---|---|
+| AWS | Pass with minor fixes | 35 supported; 3 overstated, 1 unverified (sysctl value 0, unchanged) |
+| Transport | Pass with minor fixes | 29 supported; 1 overstated, 1 partly unverified |
+| Advanced | Fail until fixed | 31 supported; 6 overstated, 2 unsupported, 2 wrong or partly wrong, 1 missing version caveat, 1 unverified |
+
+All original Appendix A fixes (D1 to D12, D15) held. The reviewers found problems in the process-language rewrites and nearby text, not in the headline defects. Fixed in commits 1d27b6e, c94ac61 and the one that records this note:
+
+- dns-operations: "failover takes at least as long as the cached TTL" was wrong; now "up to one TTL plus detection time", and the resolver-versus-client point notes EDNS Client Subnet.
+- ebpf-xdp: "does not name products" was false (the source cites Facebook's SHIV and Droplet).
+- kubernetes-networking: added the kube-proxy version note (iptables default in 1.37, nftables planned, IPVS deprecated since 1.35; some plugins replace kube-proxy); labelled the no-listener sentence as inference.
+- latency-performance notes: "standard initial window" corrected to RFC 6928 (Experimental).
+- tcp-congestion-control: the `ss` wscale separator is flagged as version-dependent.
+- nat notes, connection-management, cloud-load-balancers notes, network-attacks: re-cited or reworded overstated statements.
+- sockets-ports: Recv-Q and Send-Q on listeners now cite sock_diag(7).
+
+Not changed, by choice: uncited but hedged statements (ethernet-arp cloud broadcast behaviour, dhcp resolv.conf overwrite, ebpf-xdp observability, "percentiles not averages" advice, anycast TTL caching); the 63% fan-out figure is arithmetically correct and labelled a derivation, but was never checked against the paper because only its abstract page is available. The reviewers are model agents; their quotes were spot-checked by me for the four findings that changed text (Kubernetes version note, Cilium page, ss(8) wscale, sock_diag), not for every row. P0-1 acceptance ("a second reviewer pass returns pass") is met after these fixes, but the fixes themselves were not re-reviewed.
+
+
+### Update 2026-12-05: re-review of fixes and anchors for all 19 core-path topics
+
+- **Re-review of the second-review fixes.** A blind reviewer re-checked every sentence changed in `fb7e5ac..6a317e6` against its source: PASS, no WRONG or STALE claims. Four minor wording items were fixed (RFC 4987 syncookie wording, kube-proxy plugin wording, `ss` separator hedge; the Node 511 backlog now cites the Node docs).
+- **Claim anchors.** Every core-path topic now has anchors: 312 across the 19 topics (282 repo-wide before this group; the check reports all quotes found). Anchors cover numbers, defaults, limits and must/should wording that the prose took from a fetched source.
+- **Prose corrections found while anchoring:** RFC 9112 asynchronous close is "ought to", not "must"; ARP cache entries need an invalidation mechanism, they are not required to time out; RFC 4787 allows shorter UDP NAT timers for well-known destination ports; the 1.1x retry figure is "in the general case"; PATCH idempotency and 0-RTT wording now match RFC 5789 and RFC 8446/8470.
+- **Not anchored:** `linux-if-ether` (git.kernel.org serves an anti-bot page), `docker-networking` default pools (source text contains `"`), TLS handshake round-trip counts (derived, not stated), `tcp_syn_retries` 131 s (source typo), several derived MTU and size figures, and many descriptive references.
+- **Limits.** The checker proves a quote is still on the page, not that it supports the claim. Anchors were drafted by model agents and verified mechanically; a human has not reviewed whether each quote supports its `supports` text. The anchor quotes were not independently re-reviewed.

@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc6455
     org: IETF
     accessed: 2026-12-02
-    section: "1.3 Opening Handshake; 4.1 Client Requirements; 4.2.2 Sending the Server Opening Handshake; 5.5 Control Frames; 5.5.2 Ping; 5.5.3 Pong"
+    section: "1.3 Opening Handshake; 4.1 Client Requirements; 4.2.2 Sending the Server's Opening Handshake; 5.5 Control Frames; 5.5.2 Ping; 5.5.3 Pong"
     kind: spec
   - id: grpc-http2
     title: "gRPC over HTTP2"

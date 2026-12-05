@@ -11,12 +11,20 @@ references:
     org: Envoy project
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "selects N random available hosts as specified in the configuration (2 by default)"
+        supports: "Envoy P2C samples N hosts, 2 by default"
+      - quote: "approximately double the keys will move"
+        supports: "Maglev moves roughly twice as many keys as ring hash on host removal"
   - id: grpc-lb
     title: "gRPC Load Balancing"
     url: https://grpc.io/blog/grpc-load-balancing/
     org: gRPC
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "With HTTP/2, LB can distribute the streams from one client among multiple backends"
+        supports: "L7 balancer can spread streams of one HTTP/2 client across backends"
   - id: alb-tg
     title: "Edit target group attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
@@ -24,6 +32,11 @@ references:
     accessed: 2026-12-02
     section: "Deregistration delay; Routing algorithm; Slow start mode; Sticky sessions"
     kind: official-docs
+    anchors:
+      - quote: "waits 300 seconds before completing the deregistration process"
+        supports: "ALB deregistration delay defaults to 300 s"
+      - quote: "the client receives a 500-level error response"
+        supports: "Target closing the connection before the delay elapses gives the client a 5xx"
   - id: alb-health
     title: "Health checks for Application Load Balancer target groups"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
@@ -31,6 +44,11 @@ references:
     accessed: 2026-12-02
     section: "Health check settings"
     kind: official-docs
+    anchors:
+      - quote: "The range is 5–300 seconds. The default is 30 seconds"
+        supports: "Health check interval default 30 s"
+      - quote: "considering an unhealthy target healthy. The range is 2–10. The default is 5"
+        supports: "Healthy threshold default 5"
 ---
 
 ## Why it matters

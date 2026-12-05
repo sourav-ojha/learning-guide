@@ -13,6 +13,9 @@ references:
     accessed: 2026-12-03
     section: "1 Introduction; 2.1 Traditional Ephemeral Port Range; 2.2 Ephemeral Port Selection; 2.3 Collision of instance-ids; 3.2 Ephemeral Port Number Range"
     kind: spec
+    anchors:
+      - quote: "The Dynamic and/or Private Ports, 49152 through 65535"
+        supports: "IANA dynamic range is 49152-65535"
   - id: linux-ip7
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
@@ -20,6 +23,9 @@ references:
     accessed: 2026-12-03
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
+    anchors:
+      - quote: "The port numbers below 1024 are called privileged ports"
+        supports: "Ports below 1024 are privileged"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -27,6 +33,9 @@ references:
     accessed: 2026-11-30
     section: "SO_REUSEADDR; SO_REUSEPORT"
     kind: official-docs
+    anchors:
+      - quote: "SO_REUSEPORT (since Linux 3.9)"
+        supports: "SO_REUSEPORT since Linux 3.9"
   - id: linux-bind2
     title: "bind(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/bind.2.html
@@ -55,6 +64,11 @@ references:
     accessed: 2026-12-03
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
+    anchors:
+      - quote: "The default values are 32768 and 60999 respectively"
+        supports: "Linux ephemeral range 32768-60999"
+      - quote: "Defaults to 4096. (Was 128 before linux-5.4)"
+        supports: "somaxconn default 4096 (128 before 5.4)"
   - id: node-net
     title: "Node.js v22 documentation: Net"
     url: https://nodejs.org/docs/latest-v22.x/api/net.html
@@ -62,6 +76,9 @@ references:
     accessed: 2026-11-30
     section: "server.listen(); socket.connect()"
     kind: official-docs
+    anchors:
+      - quote: "The default value of this parameter is 511 (not 512)"
+        supports: "Node listen backlog 511"
 ---
 
 ## Core ideas

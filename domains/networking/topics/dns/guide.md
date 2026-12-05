@@ -19,13 +19,21 @@ references:
     accessed: 2026-11-30
     section: "3.3.13 SOA RDATA format; 4.1.1 Header section format; 4.2 Transport"
     kind: spec
+    anchors:
+      - quote: "Messages carried by UDP are restricted to 512 bytes"
+        supports: "Classic DNS limits a UDP message to 512 bytes (excluding IP/UDP headers)"
+      - quote: "prefixed with a two byte length field"
+        supports: "DNS over TCP prefixes each message with a two-byte length"
   - id: rfc2181
     title: "RFC 2181: Clarifications to the DNS Specification"
     url: https://www.rfc-editor.org/rfc/rfc2181
     org: IETF
     accessed: 2026-11-30
-    section: "5 Resource Record Sets; 6 Zone Cuts; 8 Time to Live; 9 The TC header bit; 10 Naming issues"
+    section: "5 Resource Record Sets; 6 Zone Cuts; 8 Time to Live; 9 The TC (truncated) header bit; 10 Naming issues"
     kind: spec
+    anchors:
+      - quote: "the TTLs of all RRs in an RRSet must be the same"
+        supports: "All records in an RRset carry the same TTL"
   - id: rfc2308
     title: "RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)"
     url: https://www.rfc-editor.org/rfc/rfc2308
@@ -33,6 +41,11 @@ references:
     accessed: 2026-11-30
     section: "Sections 1 to 5, 7 and 8"
     kind: spec
+    anchors:
+      - quote: "it MUST NOT cache it for longer than five (5) minutes"
+        supports: "A resolver may cache a server failure for at most five minutes"
+      - quote: "The TTL of this record is set from the minimum of the MINIMUM field of the SOA record and the TTL of the SOA itself"
+        supports: "Negative-cache TTL is the smaller of the SOA TTL and its MINIMUM field"
   - id: rfc9499
     title: "RFC 9499: DNS Terminology"
     url: https://www.rfc-editor.org/rfc/rfc9499
@@ -50,6 +63,9 @@ references:
     accessed: 2026-11-30
     section: "Sections 6.1, 6.2 and 7"
     kind: spec
+    anchors:
+      - quote: "Choosing between 1280 and 1410 bytes for IP (v4 or v6) over Ethernet would be reasonable"
+        supports: "EDNS UDP payload size of 1280 to 1410 bytes is a reasonable choice over Ethernet"
   - id: rfc7766
     title: "RFC 7766: DNS Transport over TCP - Implementation Requirements"
     url: https://www.rfc-editor.org/rfc/rfc7766
@@ -58,6 +74,9 @@ references:
     accessed: 2026-11-30
     section: "Sections 4, 5, 6.2 and 8"
     kind: spec
+    anchors:
+      - quote: "All general-purpose DNS implementations MUST support both"
+        supports: "Every general-purpose DNS implementation must support both UDP and TCP"
   - id: rfc3596
     title: "RFC 3596: DNS Extensions to Support IP Version 6"
     url: https://www.rfc-editor.org/rfc/rfc3596
@@ -88,6 +107,11 @@ references:
     accessed: 2026-11-30
     section: "nameserver, search, options (ndots, timeout, attempts, rotate, use-vc)"
     kind: official-docs
+    anchors:
+      - quote: "the default is RES_TIMEOUT (currently 5"
+        supports: "resolv.conf timeout default is 5 seconds (capped at 30)"
+      - quote: "Resolver queries having fewer than ndots dots (default is 1) in them"
+        supports: "ndots default is 1; names with fewer dots are tried with each search suffix"
   - id: node-dns
     title: "Node.js documentation: DNS"
     url: https://nodejs.org/api/dns.html
@@ -102,12 +126,18 @@ references:
     accessed: 2026-11-30
     section: "Comparison of alias and CNAME records"
     kind: official-docs
+    anchors:
+      - quote: "If an alias record points to an AWS resource, you can't set the time to live (TTL)"
+        supports: "The TTL of a Route 53 alias to an AWS resource cannot be set"
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
     org: Kubernetes
     accessed: 2026-11-30
     kind: official-docs
+    anchors:
+      - quote: "cluster.local options ndots:5"
+        supports: "Kubernetes pod resolv.conf uses ndots:5 with the three search suffixes"
   - id: dig-man
     title: "BIND 9 Administrator Reference Manual: dig - DNS lookup utility"
     url: https://bind9.readthedocs.io/en/latest/manpages.html
@@ -121,6 +151,9 @@ references:
     org: systemd
     accessed: 2026-11-30
     kind: official-docs
+    anchors:
+      - quote: "local DNS stub listener on the IP addresses 127.0.0.53 and 127.0.0.54"
+        supports: "systemd-resolved stub listens on 127.0.0.53"
   - id: chromium-dns
     title: "Chromium source: net/dns/README.md (Chrome Host Resolution)"
     url: https://chromium.googlesource.com/chromium/src/+/main/net/dns/README.md

@@ -12,7 +12,7 @@ references:
     author: J. Abley, K. Lindqvist
     published: 2006-12
     accessed: 2026-12-02
-    section: "3.1 General Description; 4.4.1 Route withdrawal; 4.4.3 Multiple Paths and Transaction Affinity; 4.4.4 Route Dampening; 4.8.3 Intra-Node Interior Connectivity"
+    section: "3.1 General Description; 4.4.1 Route withdrawal; 4.4.3 Equal-Cost Paths; 4.4.4 Route Dampening; 4.8.3 Intra-Node Interior Connectivity"
     kind: spec
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"

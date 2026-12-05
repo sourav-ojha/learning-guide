@@ -63,7 +63,7 @@ references:
 
 - curl timing variables are cumulative from the start of the transfer: namelookup, connect, appconnect, pretransfer, starttransfer (first byte), total. [@curl-manpage]
 - Per-stage cost is therefore a difference: TCP connect = time_connect - time_namelookup (derivation from the cumulative definitions).
-- The standard initial window is up to 10 segments (max 14600 bytes); raising it from 3 to 10 saves up to 4 round trips for transfers over about 4 KB. [@rfc6928]
+- RFC 6928 (Experimental) permits an initial window of up to 10 segments (max 14600 bytes); raising it from 3 to 10 saves up to 4 round trips for transfers over about 4 KB. [@rfc6928]
 - RFC 6928's table: 33 segments need 3 round trips with IW10 versus 5 with IW3, assuming infinite bandwidth, no loss and standard delayed ACKs. [@rfc6928]
 - FQ-CoDel keeps queues short and separates flows so small flows (DNS, web) are not stuck behind bulk transfers. [@rfc8290]
 - Tail latency matters more as systems grow; rare slow episodes can dominate overall service latency. [@tail-at-scale]
