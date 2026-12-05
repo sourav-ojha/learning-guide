@@ -17,14 +17,14 @@ references:
     title: "ip(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/ip.7.html
     org: Linux man-pages
-    accessed: 2026-12-04
+    accessed: 2026-12-03
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
     org: Linux man-pages
-    accessed: 2026-12-04
+    accessed: 2026-11-30
     section: "SO_REUSEADDR; SO_REUSEPORT"
     kind: official-docs
   - id: linux-bind2
@@ -52,7 +52,7 @@ references:
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
     org: Linux kernel
-    accessed: 2026-12-04
+    accessed: 2026-12-03
     section: "ip_local_port_range; ip_local_reserved_ports; ip_unprivileged_port_start; ip_autobind_reuse; somaxconn"
     kind: official-docs
   - id: node-net
@@ -72,7 +72,7 @@ Two production incidents trace back here. A client service that opens a new conn
 
 - A connection is identified by its 5-tuple (protocol, source and destination address and port), so one server port can hold many connections as long as each tuple is unique [@rfc6056].
 - `accept()` returns a new descriptor for each connection and leaves the listener unaffected [@linux-accept2]. Every connection therefore costs a file descriptor, and hitting the per-process limit gives `EMFILE` [@linux-getrlimit2] [@linux-accept2].
-- Only one IP socket may bind a given local (address, port); a second bind fails with `EADDRINUSE` [@linux-ip7]. The bind address decides who can reach you: the wildcard binds all local interfaces [@linux-ip7], loopback only the host.
+- Only one IP socket may bind a given local (address, port); a second bind fails with `EADDRINUSE` [@linux-ip7] unless `SO_REUSEPORT` is used (last bullet). The bind address decides who can reach you: the wildcard binds all local interfaces [@linux-ip7], loopback only the host.
 - Clients get ephemeral ports from `ip_local_port_range` (default 32768 to 60999 on Linux) [@linux-ip-sysctl]. Port selection must yield a unique 5-tuple [@rfc6056], so a client opening many short connections to one destination can run out.
 - `SO_REUSEPORT` lets several sockets share one address and port, but it must be set on every socket including the first [@linux-socket7].
 
