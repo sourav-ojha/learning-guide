@@ -3,7 +3,7 @@ domain: networking
 topic: ip-routing
 type: guide
 title: IP routing and forwarding
-updated: 2026-12-01
+updated: 2026-12-05
 references:
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"
@@ -110,6 +110,16 @@ references:
 ## Why it matters
 
 Every "connection timed out" that is not a DNS or TLS problem ends in one question: does each device on the path have a route to the destination, and one back? Hosts, containers, VPC subnets and physical routers all answer it the same way: a table lookup, longest prefix wins [@rfc1812]. Learning to read that table explains public versus private subnets, why a peering connection "doesn't work", and why a stateful firewall sees half a flow.
+
+## The 80/20
+
+- The route table lookup decides everything: every route whose prefix contains the destination is a candidate, and the longest prefix wins [@rfc1812]. The default route `0.0.0.0/0` is just the shortest possible prefix.
+- Timeouts need a route both ways: nothing ties the return path to the forward path, so check the return table too (derivation).
+- With no matching route, a router replies ICMP Destination Unreachable [@rfc1812]; a Linux `blackhole` route drops silently instead [@iproute2-route].
+- TTL is decreased by every processing module, which bounds hops and is what traceroute exploits [@rfc791] [@traceroute-man].
+- Asymmetric paths break stateful devices: strict `rp_filter` drops packets, and without appliance mode a transit gateway can send the response to an appliance that never saw the request [@kernel-ip-sysctl] [@aws-tgw].
+
+Defer: interior protocols (OSPF, IS-IS) and policy routing / multiple tables.
 
 ## How it works
 

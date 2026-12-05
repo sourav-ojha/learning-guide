@@ -3,7 +3,8 @@ domain: networking
 topic: tls
 type: guide
 title: TLS
-updated: 2026-11-30
+updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
@@ -257,6 +258,16 @@ references:
 ## Why it matters
 
 TLS turns a reliable byte stream ([TCP](topic:tcp)) into a channel where the server is authenticated, the data is confidential and tampering is detected [@rfc8446]. It explains a specific family of production problems: a Node client failing with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` while the browser is happy, an extra round trip of latency on every new connection, a load balancer serving the wrong certificate, an integration that breaks the day a partner disables TLS 1.0, and an "HTTPS" backend hop that authenticates nobody.
+
+## The 80/20
+
+- TLS gives server authentication, confidentiality and tamper detection, but "endpoint" means wherever TLS is terminated, often a load balancer rather than your process [@rfc8446].
+- A TLS 1.3 full handshake costs one round trip, TLS 1.2 two; add one for TCP. Resumption in TLS 1.3 saves bytes and signature CPU, not a round trip [@rfc8446] [@rfc5246].
+- Certificate failures are detected by the client, against that client's own trust store, and the server must send its intermediates [@rfc8446] [@rfc5280].
+- SNI picks the certificate and ALPN picks the protocol; a missing or wrong SNI usually shows up as a name mismatch [@rfc6066] [@rfc7301].
+- 0-RTT data can be replayed, so send only replay-safe requests with it [@rfc8446] [@rfc8470].
+
+Defer: cipher-suite cryptography, the key schedule, and TLS 1.2 handshake variants.
 
 ## How it works
 

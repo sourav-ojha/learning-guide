@@ -4,6 +4,7 @@ topic: tcp
 type: notes
 title: TCP
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"

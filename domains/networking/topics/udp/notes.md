@@ -4,6 +4,7 @@ topic: udp
 type: notes
 title: UDP
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc768
     title: "RFC 768: User Datagram Protocol"

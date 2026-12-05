@@ -4,6 +4,7 @@ topic: ip-routing
 type: notes
 title: IP routing and forwarding
 updated: 2026-12-01
+word_budget: 800
 references:
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"

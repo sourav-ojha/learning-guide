@@ -3,7 +3,8 @@ domain: networking
 topic: http
 type: guide
 title: HTTP semantics
-updated: 2026-11-30
+updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
@@ -131,6 +132,16 @@ references:
 ## Why it matters
 
 Between your client code and your handler sits software you did not write: a browser or SDK, a CDN, a load balancer, a reverse proxy. None of it reads your API documentation. It acts on the method, the status code and a few header fields, with the meanings fixed by RFC 9110 [@rfc9110]. When your API contradicts those meanings, that software does the "wrong" thing correctly: a retry duplicates an order, a redirect turns a POST into a GET, a cache serves one user's variant to another, a load balancer returns 502 for a healthy backend.
+
+## The 80/20
+
+- Intermediaries act on the method, the status code and a few fields, with meanings fixed by RFC 9110 [@rfc9110].
+- A proxy must not automatically retry a non-idempotent request [@rfc9110], so whether a method is idempotent decides what an intermediary may repeat for you.
+- 301 and 302 allow the client to change POST to GET; 307 and 308 preserve the method [@rfc9110].
+- 502, 503 and 504 are statements about a chain of servers: invalid response from the inbound server, server cannot handle the request now, and no response in time [@rfc9110].
+- `Vary` lists the request fields that chose the representation, and a cache must not reuse a stored response whose values for them differ [@rfc9111].
+
+Defer: TRACE, CONNECT, OPTIONS, range requests, `Accept-Language`, `Expect: 100-continue`, authentication schemes, and rarely used status codes.
 
 ## How it works
 
