@@ -4,6 +4,7 @@ topic: tls
 type: guide
 title: TLS
 updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"

@@ -4,6 +4,7 @@ topic: dns
 type: guide
 title: DNS resolution
 updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"

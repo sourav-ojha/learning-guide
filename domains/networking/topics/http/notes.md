@@ -4,6 +4,7 @@ topic: http
 type: notes
 title: HTTP semantics
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"

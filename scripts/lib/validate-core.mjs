@@ -5,7 +5,7 @@ import path from 'node:path';
 import Ajv from 'ajv';
 import { anchorProblems } from './anchors.mjs';
 import {
-  ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
+  ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, WORD_BUDGET_CAP, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
 } from './content.mjs';
 
@@ -211,7 +211,15 @@ export function validateDomains(domains, { registry } = {}) {
         if (!target[link.scheme].has(link.id)) err(dw, `broken internal link ${link.scheme}:${link.domain ? link.domain + '/' : ''}${link.id}`);
       }
       const words = wordCount(doc.body);
-      if (words > WORD_BUDGET[type]) warn(dw, `${words} words exceeds the ${WORD_BUDGET[type]}-word budget for ${type}; tighten or split`, 'over-budget');
+      let budget = WORD_BUDGET[type];
+      const override = doc.data?.word_budget;
+      if (override !== undefined) {
+        const cap = WORD_BUDGET_CAP[type];
+        if (override <= budget) warn(dw, `word_budget ${override} is not above the default ${budget}; remove it`);
+        else if (override > cap) err(dw, `word_budget ${override} exceeds the ${cap}-word cap for ${type}`);
+        else budget = override;
+      }
+      if (words > budget) warn(dw, `${words} words exceeds the ${budget}-word budget for ${type}; tighten or split`, 'over-budget');
     };
 
     for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, deep-dive.md');

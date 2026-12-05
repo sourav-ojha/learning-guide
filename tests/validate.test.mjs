@@ -228,3 +228,16 @@ test('practice questions must point at a real guide section and guide references
   assert.ok(run([{ ...q, id: 'b-1' }]).errors.some((e) => /must start with "a-"/.test(e)));
   assert.ok(run([{ ...q, answer: 'short' }]).errors.length > 0);
 });
+
+test('word budget: a document may raise its own budget, within a cap', () => {
+  const t = [topic('a', { status: 'draft' })];
+  const long = (n) => `${body(GUIDE)}\n${'word '.repeat(n)}`;
+  const guide = (budget, n) => doc('a', 'guide', { body: long(n), data: { ...doc('a', 'guide').data, ...(budget ? { word_budget: budget } : {}) } });
+  const over = (r) => r.warnings.some((m) => /exceeds the \d+-word budget/.test(m));
+  assert.ok(over(run(domain(t, [doc('a', 'notes'), guide(0, 2300)]))), 'default budget applies');
+  const raised = run(domain(t, [doc('a', 'notes'), guide(3200, 2300)]));
+  assert.ok(!over(raised), 'override is honoured');
+  assert.ok(over(run(domain(t, [doc('a', 'notes'), guide(3200, 3300)]))), 'still enforced at the raised value');
+  assert.ok(run(domain(t, [doc('a', 'notes'), guide(3400, 100)])).errors.length > 0, 'above the cap is an error');
+  assert.ok(has(run(domain(t, [doc('a', 'notes'), guide(2200, 100)])).warnings, /not above the default/), 'no-op override is flagged');
+});

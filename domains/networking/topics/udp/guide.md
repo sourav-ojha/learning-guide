@@ -4,6 +4,7 @@ topic: udp
 type: guide
 title: UDP
 updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc768
     title: "RFC 768: User Datagram Protocol"

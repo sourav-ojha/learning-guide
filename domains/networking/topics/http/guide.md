@@ -4,6 +4,7 @@ topic: http
 type: guide
 title: HTTP semantics
 updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"

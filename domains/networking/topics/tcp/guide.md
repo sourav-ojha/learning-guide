@@ -4,6 +4,7 @@ topic: tcp
 type: guide
 title: TCP
 updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
