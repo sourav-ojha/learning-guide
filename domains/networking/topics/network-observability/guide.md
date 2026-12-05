@@ -12,12 +12,26 @@ references:
     accessed: 2026-12-02
     section: "Aggregation interval; Available fields"
     kind: official-docs
+    anchors:
+      - quote: "By default, the maximum aggregation interval is 10 minutes."
+        supports: "Default max aggregation interval 10 minutes; 1 minute optional"
+      - quote: "the aggregation interval is always 1 minute or less, regardless of the specified maximum aggregation interval"
+        supports: "Nitro-based instances always aggregate in 1 minute or less"
+      - quote: "typically delivers logs to CloudWatch Logs in about 5 minutes and to Amazon S3 in about 10 minutes"
+        supports: "Delivery lag about 5 min (CloudWatch Logs) / 10 min (S3)"
+      - quote: "the traffic was not allowed by the security groups or network ACLs, or packets arrived after the connection was closed"
+        supports: "REJECT examples: SG/NACL denial or packets after close"
   - id: flow-limits
     title: "Flow log limitations (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-limitations.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Flow logs do not capture all IP traffic. The following types of traffic are not logged"
+        supports: "Some traffic classes are never logged"
+      - quote: "you can't associate a different IAM role with the flow log, or add or remove fields in the flow log record"
+        supports: "Flow log record format cannot be changed after creation; replace the flow log"
   - id: flow-basics
     title: "Flow logs basics - Amazon VPC User Guide"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/flow-logs-basics.html
@@ -30,12 +44,20 @@ references:
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "The most useful statistics are Average and pNN.NN (percentiles)"
+        supports: "TargetResponseTime useful statistics are Average and percentiles"
+      - quote: "Using the Minimum will detect when targets are considered unhealthy by every node and Availability Zone of your load balancer"
+        supports: "Minimum fires when every node and AZ sees targets unhealthy"
   - id: sre-monitoring
     title: "Monitoring Distributed Systems (Site Reliability Engineering)"
     url: https://sre.google/sre-book/monitoring-distributed-systems/
     org: Google
     accessed: 2026-12-02
     kind: engineering
+    anchors:
+      - quote: "it’s better to spend much more effort on catching symptoms than causes"
+        supports: "Prioritise symptom alerting over cause alerting"
   - id: ss-man
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -50,9 +72,9 @@ Most network incidents reach you as application symptoms: a timeout, a 502, a sl
 
 ## The 80/20
 
-- Page on symptoms (user-visible errors and latency); use network internals as diagnostic aids [@sre-monitoring].
+- Put most alerting effort on symptoms (user-visible errors and latency); alert on causes only when very definite and very imminent [@sre-monitoring].
 - The load balancer metrics split "LB-generated" from "target-generated" errors; that is the cheapest network-versus-app discriminator [@alb-metrics].
-- Flow logs tell you allowed versus rejected and rough volume per 5-tuple, minutes late; they never tell you why something was slow [@flow-records].
+- Flow logs tell you allowed versus rejected and rough volume per 5-tuple, minutes late; they carry no latency or retransmission fields, so they cannot say why something was slow (inference from the field list) [@flow-records].
 - Per-connection RTT and retransmissions live on the host (`ss -ti`) [@ss-man].
 - Probes from outside and inside the VPC localise a fault by comparing where they diverge.
 
@@ -66,7 +88,7 @@ Defer: eBPF-based collection ([eBPF and XDP](topic:ebpf-xdp)), flow-log cost tun
 
 ### Load balancer: request-level metrics
 
-For an ALB, `HTTPCode_ELB_5XX_Count` counts errors the load balancer originated; `HTTPCode_Target_5XX_Count` counts errors the targets returned [@alb-metrics]. `TargetConnectionErrorCount` counts connections the LB failed to establish to a target, excluding health checks [@alb-metrics]. `TargetResponseTime` is the time from request leaving the LB until the target starts its response headers; use percentiles, not the average [@alb-metrics]. `UnHealthyHostCount` is best alarmed on the `Minimum` statistic, which fires only when every LB node sees the target as unhealthy [@alb-metrics]. `ClientTLSNegotiationErrorCount` shows clients failing the handshake, for example from cipher mismatch or certificate verification [@alb-metrics]. `RejectedConnectionCount` means the LB hit its maximum connections [@alb-metrics]. Metrics are not reported when no requests flow, so a missing series can mean no traffic, not health [@alb-metrics].
+For an ALB, `HTTPCode_ELB_5XX_Count` counts errors the load balancer originated; `HTTPCode_Target_5XX_Count` counts errors the targets returned [@alb-metrics]. `TargetConnectionErrorCount` counts connections the LB failed to establish to a target, excluding health checks [@alb-metrics]. `TargetResponseTime` is the time from request leaving the LB until the target starts its response headers; AWS lists Average and percentiles as the most useful statistics [@alb-metrics]. AWS recommends monitoring `UnHealthyHostCount` on the `Minimum` statistic, which detects targets considered unhealthy by every node and Availability Zone of the load balancer [@alb-metrics]. `ClientTLSNegotiationErrorCount` shows clients failing the handshake, for example from cipher mismatch or certificate verification [@alb-metrics]. `RejectedConnectionCount` means the LB hit its maximum connections [@alb-metrics]. Metrics are not reported when no requests flow, so a missing series can mean no traffic, not health [@alb-metrics].
 
 ### VPC: flow logs
 
@@ -76,7 +98,7 @@ Fields that matter for reasoning:
 
 | Field | Use |
 |---|---|
-| `action` | REJECT: security group or NACL denial, or packet after close [@flow-records] |
+| `action` | REJECT: for example a security group or NACL denial, or a packet after close [@flow-records] |
 | `tcp-flags` | 2 = SYN only seen; 18 = SYN-ACK; 4 = RST; OR-ed per interval [@flow-records] |
 | `pkt-srcaddr`, `pkt-dstaddr` | Original addresses behind NAT gateways or EKS pods [@flow-records] |
 | `log-status` | NODATA (no traffic) versus SKIPDATA (records dropped by AWS) [@flow-records] |
@@ -120,7 +142,7 @@ Read `rtt`, `cwnd` and retransmission fields; compare with a healthy peer [@ss-m
 
 - Flow log scope: VPC-wide is simple but costly; subnet or interface limits volume. Pricing is per ingested log data (pricing page not read).
 - 1-minute aggregation gives finer resolution but more records [@flow-records].
-- Alerting on cause signals (retransmits) is noisy; symptom alerts plus cause graphs is the recommended split [@sre-monitoring].
+- Alerting on cause signals (retransmits): the SRE book says to spend much more effort on symptoms and to alert on causes only when very definite and imminent [@sre-monitoring]. Cause graphs beside symptom alerts is our suggested practice (inference).
 
 ## Troubleshooting
 
