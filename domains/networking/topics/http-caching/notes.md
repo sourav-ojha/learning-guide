@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc9111
     org: IETF
     accessed: 2026-12-02
-    section: "3 Storing Responses; 3.5; 4.1 Calculating Cache Keys with the Vary Header Field; 4.2 Freshness; 4.3 Validation; 4.4 Invalidation; 5.2 Cache-Control"
+    section: "3 Storing Responses; 3.5; 4.1 Calculating Cache Keys with the Vary Header Field; 4.2 Freshness; 4.3 Validation; 4.4 Invalidating Stored Responses; 5.2 Cache-Control"
     kind: spec
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"

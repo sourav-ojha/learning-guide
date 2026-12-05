@@ -12,7 +12,7 @@ references:
     author: J. Abley, K. Lindqvist
     published: 2006-12
     accessed: 2026-12-02
-    section: "3.1 General Description; 4.4.1 Route withdrawal; 4.4.3 Equal-Cost Paths; 4.4.4 Route Dampening; 4.8.3 Intra-Node Interior Connectivity"
+    section: "3.1 General Description; 4.4.1 Signalling Service Availability; 4.4.3 Equal-Cost Paths; 4.4.4 Route Dampening; 4.8.3 Intra-Node Interior Connectivity"
     kind: spec
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"
@@ -26,7 +26,7 @@ references:
     url: https://docs.aws.amazon.com/global-accelerator/latest/dg/introduction-how-it-works.html
     org: AWS
     accessed: 2026-12-02
-    section: "Overview; Idle timeout; Static IP addresses; Health checks; Traffic dials and endpoint weights; ICMP response messages"
+    section: "Overview; Understanding idle timeout in AWS Global Accelerator; Using static IP addresses in AWS Global Accelerator; How Global Accelerator uses health checks; How you can manage traffic flow with traffic dials and endpoint weights; ICMP response messages"
     kind: official-docs
 ---
 

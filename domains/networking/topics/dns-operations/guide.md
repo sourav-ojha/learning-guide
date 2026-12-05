@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc2182
     org: IETF
     accessed: 2026-12-02
-    section: "3 Secondary servers; 5 Number of servers; 7 Serial number maintenance"
+    section: "3 Secondary servers; 5 How many secondaries?; 7 Serial number maintenance"
     kind: spec
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"

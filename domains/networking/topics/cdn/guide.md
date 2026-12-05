@@ -10,7 +10,7 @@ references:
     url: https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/origin-shield.html
     org: AWS
     accessed: 2026-12-02
-    section: "Use cases; Choose the AWS Region; Estimate costs; Logging"
+    section: "Use cases; Choose the AWS Region; Estimate costs; Origin Shield and CloudFront logging"
     kind: official-docs
   - id: cf-tiered
     title: "Tiered Cache"
@@ -40,7 +40,7 @@ references:
     author: M. Nottingham
     published: 2010-05
     accessed: 2026-12-02
-    section: "3 stale-while-revalidate; 4 stale-if-error"
+    section: "3 The stale-while-revalidate Cache-Control Extension; 4 The stale-if-error Cache-Control Extension"
     kind: spec
   - id: rfc7871
     title: "RFC 7871: Client Subnet in DNS Queries"

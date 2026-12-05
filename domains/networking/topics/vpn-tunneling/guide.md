@@ -12,7 +12,7 @@ references:
     author: S. Kent, K. Seo
     published: 2005-12
     accessed: 2026-12-02
-    section: "3.2 How IPsec Works; 4.1 Security Associations; 4.4.1 Security Policy Database"
+    section: "3.2 How IPsec Works; 4.1 Security Associations; 4.4.1 The Security Policy Database (SPD)"
     kind: spec
   - id: rfc3948
     title: "RFC 3948: UDP Encapsulation of IPsec ESP Packets"

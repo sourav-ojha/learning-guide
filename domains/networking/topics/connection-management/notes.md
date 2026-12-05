@@ -66,7 +66,7 @@ references:
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
     org: AWS
     accessed: 2026-12-03
-    section: "Characteristics and rules"
+    section: "NAT gateway basics"
     kind: official-docs
     anchors:
       - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique"

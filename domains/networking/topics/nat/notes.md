@@ -10,7 +10,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc3022
     org: IETF
     accessed: 2026-12-02
-    section: "2.2 NAPT; 4 Packet Translations; 6 Limitations"
+    section: "2.2 Overview of NAPT; 4 Packet Translations; 6 NAT limitations"
     kind: spec
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"

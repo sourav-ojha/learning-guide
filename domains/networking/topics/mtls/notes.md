@@ -19,7 +19,7 @@ references:
     url: https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md
     org: SPIFFE
     accessed: 2026-12-02
-    section: "2. SPIFFE ID; 3. Leaf and Signing Certificates"
+    section: "2. SPIFFE ID; 3.1. Leaf Certificates; 3.2. Signing Certificates"
     kind: spec
   - id: rfc8705
     title: "RFC 8705: OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens"

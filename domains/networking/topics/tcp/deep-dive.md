@@ -12,7 +12,7 @@ references:
     author: W. Eddy (Ed.)
     published: 2022-08
     accessed: 2026-11-30
-    section: "3.3.2 State Machine Overview; 3.4.3 Quiet Time; 3.5 Establishing a Connection; 3.5.2 Reset Generation; 3.6 Closing a Connection; 3.6.1 Half-Closed Connections"
+    section: "3.3.2 State Machine Overview; 3.4.3 The TCP Quiet Time Concept; 3.5 Establishing a Connection; 3.5.2 Reset Generation; 3.6 Closing a Connection; 3.6.1 Half-Closed Connections"
     kind: spec
   - id: rfc4987
     title: "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations"

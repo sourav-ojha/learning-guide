@@ -66,7 +66,7 @@ references:
     author: P. Srisuresh, K. Egevang
     published: 2001-01
     accessed: 2026-11-30
-    section: "2.2 Overview of NAPT; 3.2 Address lookup and translation; 4.1 Header Manipulations"
+    section: "2.2 Overview of NAPT; 3.2 Address lookup and translation; 4.1 IP, TCP, UDP and ICMP Header Manipulations"
     kind: spec
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"

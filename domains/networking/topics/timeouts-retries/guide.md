@@ -43,7 +43,7 @@ references:
     url: https://sre.google/sre-book/handling-overload/
     org: Google
     accessed: 2026-12-02
-    section: "Retries"
+    section: "Deciding to Retry"
     kind: engineering
     anchors:
       - quote: "a per-request retry budget of up to three attempts"

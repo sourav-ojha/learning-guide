@@ -158,5 +158,13 @@
  {
   "id": "wg-protocol",
   "part": "Protocol overview"
+ },
+ {
+  "id": "man-ip-neighbour",
+  "part": "STATE"
+ },
+ {
+  "id": "pcap-filter7",
+  "part": "ICMP type field values"
  }
 ]
