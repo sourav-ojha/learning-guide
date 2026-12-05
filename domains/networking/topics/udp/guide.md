@@ -32,6 +32,8 @@ references:
         supports: "Hosts must default to generating UDP checksums"
       - quote: "UDP SHOULD send an ICMP Port Unreachable message"
         supports: "Host should answer a datagram for a port with no socket with ICMP Port Unreachable"
+      - quote: "the source address for the response SHOULD be the specific-destination address of the request"
+        supports: "A server with several addresses should reply from the address the request was sent to; the reply's source address should match the request's destination"
   - id: rfc8085
     title: "RFC 8085: UDP Usage Guidelines"
     url: https://www.rfc-editor.org/rfc/rfc8085
@@ -46,6 +48,20 @@ references:
         supports: "Keepalives no more often than every 15 seconds"
       - quote: "SHOULD NOT send more than one UDP datagram every 3 seconds"
         supports: "Low-volume senders with no RTT estimate send at most one datagram per 3 s"
+      - quote: "SHOULD be robust to delivery delays up to 2 minutes"
+        supports: "An application should be prepared for datagrams that are lost, duplicated, reordered, or delayed by as much as two minutes"
+      - quote: "SHOULD handle datagram loss, duplication, reordering"
+        supports: "An application should handle datagram loss, duplication and reordering"
+      - quote: "A UDP application therefore SHOULD NOT rely on their delivery for correct and safe operation"
+        supports: "ICMP is increasingly filtered by middleboxes, so an application should not rely on receiving it"
+      - quote: "Any application response to ICMP error messages SHOULD be robust to temporary routing failures"
+        supports: "Applications should not abort a session on one unreachable message because ICMP is spoofable and possibly transient"
+      - quote: "SHOULD validate payload in ICMP messages"
+        supports: "Applications should validate ICMP messages because they are spoofable"
+      - quote: "a significant fraction of currently deployed middleboxes unfortunately use shorter timeouts"
+        supports: "NAT (deployed): many use less than the required 2 minutes"
+      - quote: "Applications that respond to short requests with potentially large responses are a potential vector for amplification attacks"
+        supports: "Sudden inbound flood of large UDP responses you never asked for: reflection attack using your address as the forged source"
   - id: rfc791
     title: "RFC 791: Internet Protocol"
     url: https://www.rfc-editor.org/rfc/rfc791
@@ -56,7 +72,11 @@ references:
     kind: spec
     anchors:
       - quote: "All hosts must be prepared to accept datagrams of up to 576 octets"
-        supports: "Every IPv4 host must accept a 576-byte datagram"
+        supports: "Every IPv4 host must accept a 576-byte datagram; 548 bytes on an IPv4 path you know nothing about is 576 minus 20-byte IP and 8-byte UDP headers, staying within one fragment avoids fragmentation"
+      - quote: "Total Length: 16 bits Total Length is the length of the datagram, measured in octets, including internet header"
+        supports: "Protocol maximum for IPv4 is 65,507 bytes: 16-bit IP total length of 65,535 minus the IP header and UDP header"
+      - quote: "Note that the minimum value for a correct header is 5"
+        supports: "IPv4 header is 20 bytes minimum (IHL of 5 words), so a 1500-byte MTU path carries 1,472 bytes of UDP payload"
   - id: rfc8200
     title: "RFC 8200: Internet Protocol, Version 6 (IPv6) Specification"
     url: https://www.rfc-editor.org/rfc/rfc8200
@@ -71,6 +91,8 @@ references:
         supports: "IPv6 UDP checksum mandatory; zero checksum discarded"
       - quote: "within 60 seconds of the reception of the first"
         supports: "IPv6 reassembly timer is 60 seconds"
+      - quote: "IPv6 requires that every link in the Internet have an MTU of 1280 octets or greater"
+        supports: "Stay within 1,232 bytes (1280-octet IPv6 minimum link MTU minus 40-byte IP and 8-byte UDP headers) to avoid fragmentation"
   - id: rfc8900
     title: "RFC 8900: IP Fragmentation Considered Fragile"
     url: https://www.rfc-editor.org/rfc/rfc8900
@@ -89,6 +111,12 @@ references:
         supports: "Reassembly state is an attack surface"
       - quote: "Developers SHOULD NOT develop new protocols or applications that rely on IP fragmentation"
         supports: "New protocols should not rely on IP fragmentation"
+      - quote: "IP fragmentation causes problems for Equal-Cost Multipath (ECMP), Link Aggregate Groups (LAG), and other stateless load- distribution technologies"
+        supports: "A load balancer or ECMP router that hashes on the 5-tuple may send fragments of one datagram down different paths"
+      - quote: "If the packet or packet fragment does not contain a transport- layer header, the algorithm accepts only the following 3-tuple as input"
+        supports: "A load balancer or ECMP router that hashes on the 5-tuple falls back to addresses only for fragments without a transport header"
+      - quote: "IP fragmentation causes problems for stateless firewalls whose rules include TCP and UDP ports"
+        supports: "Small messages work but large ones never arrive: datagram exceeds the path MTU and fragments are dropped by a firewall, NAT or load balancer"
   - id: rfc4787
     title: "RFC 4787: Network Address Translation (NAT) Behavioral Requirements for Unicast UDP"
     url: https://www.rfc-editor.org/rfc/rfc4787
@@ -133,6 +161,8 @@ references:
     anchors:
       - quote: "when it is bigger, the packet is truncated and the MSG_TRUNC flag is set"
         supports: "Datagram larger than the buffer is truncated and MSG_TRUNC set"
+      - quote: "When connect(2) is called on the socket, the default destination address is set and datagrams can now be sent using send(2) or write(2)"
+        supports: "connect() on a UDP socket records a default destination so send() needs no address"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -153,6 +183,8 @@ references:
     anchors:
       - quote: "The default values are 32768 and 60999 respectively"
         supports: "Linux ephemeral port range defaults to 32768-60999"
+      - quote: "Mask made of ICMP types for which rates are being limited"
+        supports: "Linux rate-limits the Destination Unreachable messages it sends by default (default ratemask 6168 includes type 3)"
   - id: ss8
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -191,6 +223,10 @@ references:
     anchors:
       - quote: "Sending a datagram greater than the receiver MTU will not work because the packet will get silently dropped without informing the source"
         supports: "Datagram larger than the receiver MTU will not work; it is silently dropped without informing the source"
+      - quote: "The only way to know for sure that the datagram has been sent is by using a callback"
+        supports: "The callback reports that the datagram was handed to the OS (or a DNS or local error), never that it arrived"
+      - quote: "If an error occurs and a callback is given, the error will be passed as the first argument to the callback"
+        supports: "A send callback error means the local send failed; the callback never reports remote delivery"
   - id: aws-nlb
     title: "Elastic Load Balancing: Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/network-load-balancers.html
@@ -201,6 +237,8 @@ references:
     anchors:
       - quote: "sets the idle timeout value for UDP flows to 120 seconds"
         supports: "NLB UDP idle timeout is 120 s, not configurable"
+      - quote: "Elastic Load Balancing sets the idle timeout value for UDP flows to 120 seconds"
+        supports: "Session state lost mid-stream behind an NLB after a pause: flow idled past 120 s and was re-hashed to another target"
   - id: aws-sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
