@@ -97,6 +97,10 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
+          # This run is started by research.yml with GITHUB_TOKEN, so its actor is the github-actions bot and the
+          # action refuses bot actors by default. Allow exactly that bot. workflow_dispatch can only be started by
+          # someone with write access or by a workflow in this repository, and the agent is read-only anyway.
+          allowed_bots: "github-actions"
           prompt: ${{ steps.prompt.outputs.text }}
           claude_args: |
             --model ${{ vars.REVIEW_MODEL || vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
