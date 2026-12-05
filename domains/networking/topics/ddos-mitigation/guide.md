@@ -147,7 +147,7 @@ if requests_per_10s(client_ip, path=/login) > 20: challenge or 429
 1. Check bandwidth versus state versus CPU.
 2. Capture a sample (see [packet analysis](topic:packet-analysis)): source diversity, ports, protocol.
 3. Large UDP from 53/123/11211 etc: reflection; engage upstream.
-4. Half-open pile-up: enable SYN cookies, edge proxy.
+4. Half-open pile-up: SYN cookies (RFC 4987 says they should not be enabled by default, because of the TCP-option cost, so enable them deliberately) or an edge proxy.
 5. Valid-looking requests: find the abused route, add rate limits, patch.
 6. After mitigation, check for collateral damage.
 
