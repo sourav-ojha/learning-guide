@@ -104,7 +104,7 @@ references:
 
 ## Common misconceptions
 
-- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as a poor fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
+- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as possibly not a good fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
 - "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are not purged by a CDN purge (inference).
 - "More cache layers always cost less." Shield adds per-request charges [@cf-origin-shield].
 

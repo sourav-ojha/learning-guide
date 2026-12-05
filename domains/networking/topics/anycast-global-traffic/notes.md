@@ -17,6 +17,8 @@ references:
     anchors:
       - quote: "it is essential for the node to be ready to accept requests before they start to arrive"
         supports: "A node must be ready for requests before they arrive; coupling route to service availability is desirable"
+      - quote: "availability of the service triggers the route advertisement, and non-availability of the service triggers a route withdrawal"
+        supports: "Non-availability of the service might trigger route withdrawal"
       - quote: "nodes should be configured such that rapid oscillations are avoided"
         supports: "Avoid rapid advertise/withdraw oscillation, e.g. with a minimum delay before re-advertising"
   - id: r53-routing
@@ -41,7 +43,7 @@ references:
         supports: "GA idle timeout 340 s TCP, 30 s UDP"
       - quote: "You cannot use TCP keep-alive packets to maintain an open connection"
         supports: "TCP keep-alives do not count toward idle timeout"
-      - quote: "Global Accelerator provides a total of four addresses"
+      - quote: "For IPv4, Global Accelerator provides two static IPv4 addresses. For dual-stack, Global Accelerator provides a total of four addresses"
         supports: "Two static IPv4 addresses, four with dual-stack"
       - quote: "If Global Accelerator doesn’t have any healthy endpoints to route traffic to in a standard accelerator, it routes requests to all endpoints"
         supports: "With no healthy endpoint, traffic goes to all endpoints"
@@ -73,7 +75,7 @@ references:
 | Global Accelerator addresses | Two static IPv4; four with dual-stack [@aws-ga-how] |
 | GA idle timeout | 340 s TCP, 30 s UDP; not customisable; TCP keep-alives do not count [@aws-ga-how] |
 | GA failover scope | New connections move; established ones stay until idle timeout [@aws-ga-how] |
-| GA with no healthy endpoint | Routes to all endpoints [@aws-ga-how] |
+| GA standard accelerator with no healthy endpoint | Routes to all endpoints [@aws-ga-how] |
 | GA traffic dial | Percentage of traffic already directed to an endpoint group [@aws-ga-how] |
 | GA endpoint weight | Default 128, maximum 255 [@aws-ga-how] |
 | Route 53 multivalue | Up to eight healthy records, random [@r53-routing] |

@@ -30,6 +30,8 @@ references:
     anchors:
       - quote: "The UDP port numbers are the same as those used by IKE traffic"
         supports: "UDP-encapsulated ESP uses the same UDP port numbers as IKE (4500 per the RFC's port-4500 sections)"
+      - quote: "So IKE traffic from Ari's laptop goes out on UDP <4500,4500>"
+        supports: "In the RFC's example, IKE and UDP-encapsulated ESP use UDP port 4500"
   - id: rfc4459
     title: "RFC 4459: MTU and Fragmentation Issues with In-the-Network Tunneling"
     url: https://www.rfc-editor.org/rfc/rfc4459
@@ -52,6 +54,10 @@ references:
     anchors:
       - quote: "ChaCha20 for symmetric encryption, authenticated with Poly1305"
         supports: "primitives: ChaCha20-Poly1305"
+      - quote: "Curve25519 for ECDH BLAKE2s for hashing and keyed hashing"
+        supports: "primitives: Curve25519 (ECDH) and BLAKE2s (hashing)"
+      - quote: "A 64bit counter is used, and cannot be wound backward"
+        supports: "replay protection uses a 64-bit counter"
       - quote: "a window of roughly 2000 prior values"
         supports: "replay window of about 2,000"
   - id: wg-cryptokey
@@ -64,6 +70,8 @@ references:
     anchors:
       - quote: "when receiving packets, the list of allowed IPs behaves as a sort of access control list"
         supports: "AllowedIPs acts as the inbound source filter"
+      - quote: "when sending packets, the list of allowed IPs behaves as a sort of routing table"
+        supports: "AllowedIPs acts as the routing table when sending"
   - id: aws-vpn-quotas
     title: "AWS Site-to-Site VPN quotas"
     url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
@@ -76,6 +84,8 @@ references:
     anchors:
       - quote: "Site-to-Site VPN supports a maximum transmission unit (MTU) of 1446 bytes and a corresponding maximum segment size (MSS) of 1406 bytes"
         supports: "AWS Site-to-Site VPN MTU 1446 and MSS 1406"
+      - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery."
+        supports: "AWS Site-to-Site VPN has no Path MTU Discovery"
 ---
 
 ## Core ideas

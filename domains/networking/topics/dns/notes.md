@@ -98,10 +98,14 @@ references:
     section: "nameserver, search, options (ndots, timeout, attempts, rotate, use-vc)"
     kind: official-docs
     anchors:
-      - quote: "name servers may be listed, one per keyword"
+      - quote: "Up to MAXNS (currently 3, see <res_state.h> ) name servers may be listed"
         supports: "at most 3 nameservers (MAXNS, currently 3)"
-      - quote: "the default is RES_DFLRETRY (currently 2"
-        supports: "attempts default is 2 (capped at 5)"
+      - quote: "the default is RES_DFLRETRY (currently 2, see <resolv.h> ). The value for this option is silently capped to 5"
+        supports: "attempts default is 2, capped at 5"
+      - quote: "the default is RES_TIMEOUT (currently 5, see <resolv.h> ). The value for this option is silently capped to 30"
+        supports: "timeout default is 5 seconds, capped at 30"
+      - quote: "The default for n is 1, meaning that if there are any dots in a name"
+        supports: "ndots default is 1"
       - quote: "the value for this option is silently capped to 15"
         supports: "ndots is capped at 15"
   - id: node-dns
@@ -116,6 +120,8 @@ references:
         supports: "dns.lookup() takes the OS resolution path, unlike dns.resolve*()"
       - quote: "they do not use the same set of configuration files that dns.lookup() uses"
         supports: "dns.resolve*() skips /etc/hosts"
+      - quote: "This network communication is always done asynchronously and does not use libuv's threadpool"
+        supports: "dns.resolve*() does not use the libuv threadpool"
       - quote: "err.code will be set to 'ENOTFOUND' not only when the host name does not exist"
         supports: "ENOTFOUND is also reported for other lookup failures"
   - id: route53-alias
@@ -159,6 +165,8 @@ references:
     anchors:
       - quote: "Secure DNS requests cannot be made using the system resolver"
         supports: "Chromium cannot send Secure DNS requests through the system resolver"
+      - quote: "including an owned net::HostCache"
+        supports: "Chromium host resolution keeps its own host cache (net::HostCache) in the browser"
 ---
 
 ## Core ideas

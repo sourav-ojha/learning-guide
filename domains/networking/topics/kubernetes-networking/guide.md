@@ -37,6 +37,10 @@ references:
         supports: "backend chosen at random unless session affinity applies"
       - quote: "In Kubernetes 1.37, this is iptables"
         supports: "iptables is the default kube-proxy mode in Kubernetes 1.37"
+      - quote: "a future version of Kubernetes will change the default to nftables"
+        supports: "nftables is planned as a future default kube-proxy mode"
+      - quote: "Feature state: Deprecated since Kubernetes v1.35 This proxy mode is only available on Linux nodes. The ipvs proxy mode is deprecated"
+        supports: "IPVS mode is deprecated since Kubernetes v1.35"
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
@@ -52,8 +56,10 @@ references:
     section: "Installation; Network Plugin Requirements"
     kind: official-docs
     anchors:
-      - quote: "These command-line parameters were removed in Kubernetes 1.24"
+      - quote: "using the cni-bin-dir and network-plugin command-line parameters. These command-line parameters were removed in Kubernetes 1.24"
         supports: "cni-bin-dir and network-plugin flags removed in 1.24"
+      - quote: "the Container Runtime must be configured to load the CNI plugins required to implement the Kubernetes network model"
+        supports: "The container runtime, not the kubelet, loads the CNI plugins"
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -84,6 +90,10 @@ references:
     anchors:
       - quote: "Resolver queries having fewer than ndots dots (default is 1) in them will be attempted using each component of the search path in turn"
         supports: "fewer dots than ndots: search path tried in turn"
+      - quote: "Sets a threshold for the number of dots which must appear in a name given to res_query(3) (see resolver(3) ) before an initial absolute query will be made."
+        supports: "ndots is a dot-count threshold before an initial absolute query is made"
+      - quote: "the name will be tried first as an absolute name before any search list elements are appended to it"
+        supports: "With enough dots a name is tried first as an absolute name"
 ---
 
 ## Why it matters

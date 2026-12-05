@@ -17,6 +17,10 @@ references:
         supports: "RFS: docs suggest 65536 for rps_sock_flow_entries on a moderately loaded server"
       - quote: "sending all packets from the same flow to the same CPU"
         supports: "hash-based steering keeps one flow on one CPU"
+      - quote: "the packet is queued to the tail of that CPU's backlog queue"
+        supports: "RPS/RFS queue packets on the target CPU's own backlog queue (per-CPU)"
+      - quote: "Once a CPU's input packet queue exceeds half the maximum queue length (as set by sysctl net.core.netdev_max_backlog)"
+        supports: "net.core.netdev_max_backlog sets the maximum length of the per-CPU input packet queue"
   - id: kernel-napi
     title: "NAPI (Linux kernel documentation)"
     url: https://www.kernel.org/doc/html/latest/networking/napi.html

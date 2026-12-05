@@ -61,8 +61,8 @@ references:
         supports: "authoritative server definition"
       - quote: "the name server acts in the role of a resolver and returns either an error or the answer, but never referrals"
         supports: "a recursive resolver returns an answer or an error, never a referral"
-      - quote: "Stub resolvers generally depend on a recursive resolver to undertake the actual resolution function"
-        supports: "stub resolvers depend on a recursive resolver"
+      - quote: "A resolver that cannot perform all resolution itself. Stub resolvers generally depend on a recursive resolver"
+        supports: "a stub resolver cannot perform all resolution itself and generally depends on a recursive resolver"
   - id: rfc6891
     title: "RFC 6891: Extension Mechanisms for DNS (EDNS(0))"
     url: https://www.rfc-editor.org/rfc/rfc6891
@@ -109,8 +109,8 @@ references:
     accessed: 2026-11-30
     kind: spec
     anchors:
-      - quote: "a DNS server that supports DNS over TLS MUST listen for and accept TCP connections on port 853"
-        supports: "DNS over TLS uses TCP port 853 by default"
+      - quote: "a DNS server that supports DNS over TLS MUST listen for and accept TCP connections on port 853, unless it has mutual agreement with its clients"
+        supports: "DNS over TLS uses TCP port 853 by default; servers listen there unless clients and servers agree on another port"
   - id: resolv-conf
     title: "resolv.conf(5) - Linux manual page"
     url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
@@ -135,6 +135,10 @@ references:
         supports: "dns.lookup() takes the OS resolution path, unlike dns.resolve*()"
       - quote: "they do not use the same set of configuration files that dns.lookup() uses"
         supports: "dns.resolve*() skips /etc/hosts and the other files dns.lookup() uses"
+      - quote: "They will always use the network to perform DNS queries"
+        supports: "dns.resolve*() always queries the network"
+      - quote: "This network communication is always done asynchronously and does not use libuv's threadpool"
+        supports: "dns.resolve*() does not use the libuv threadpool"
       - quote: "err.code will be set to 'ENOTFOUND' not only when the host name does not exist"
         supports: "ENOTFOUND is also reported for other lookup failures"
   - id: route53-alias
@@ -177,6 +181,8 @@ references:
     anchors:
       - quote: "local DNS stub listener on the IP addresses 127.0.0.53 and 127.0.0.54"
         supports: "systemd-resolved stub listens on 127.0.0.53"
+      - quote: "Sending this signal to systemd-resolved is equivalent to the resolvectl flush-caches command"
+        supports: "resolvectl flush-caches flushes the systemd-resolved caches"
   - id: chromium-dns
     title: "Chromium source: net/dns/README.md (Chrome Host Resolution)"
     url: https://chromium.googlesource.com/chromium/src/+/main/net/dns/README.md
@@ -222,7 +228,7 @@ app -> stub resolver -> recursive resolver -> root servers
 
 | Role | What it does | Where you meet it |
 |---|---|---|
-| Stub resolver | Cannot resolve on its own; sends a recursion-desired query to a configured recursive resolver and waits [@rfc9499] | glibc behind `getaddrinfo`, configured by `/etc/resolv.conf` [@resolv-conf] |
+| Stub resolver | Cannot perform all resolution itself and generally depends on a recursive resolver; sends a recursion-desired query to a configured recursive resolver and waits [@rfc9499] | glibc behind `getaddrinfo`, configured by `/etc/resolv.conf` [@resolv-conf] |
 | Recursive resolver | Answers from cache or queries other servers itself; returns an answer or an error, never a referral [@rfc9499] | The VPC or ISP resolver, a public resolver, CoreDNS in a cluster |
 | Authoritative server | Knows a zone's content from local knowledge, so it can answer without querying other servers [@rfc9499] | Route 53 hosted zone, your registrar's DNS |
 

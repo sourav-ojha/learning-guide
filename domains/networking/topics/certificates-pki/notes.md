@@ -16,6 +16,12 @@ references:
     anchors:
       - quote: "the certificate was valid at the time in question. A certificate MUST NOT appear more than once"
         supports: "path definition: certificate 1 issued by the trust anchor, n is the target, all valid at the time in question"
+      - quote: "the subject of certificate x is the issuer of certificate x+1; (b) certificate 1 is issued by the trust anchor"
+        supports: "path conditions (a) and (b): subject is next issuer; certificate 1 issued by the trust anchor"
+      - quote: "this self-signed certificate is not included as part of the prospective certification path"
+        supports: "a self-signed trust anchor is an input, not part of the path"
+      - quote: "it gives the maximum number of non-self-issued intermediate certificates that may follow this certificate in a valid certification path"
+        supports: "pathLenConstraint limits the intermediates that follow"
       - quote: "then the certified public key MUST NOT be used to verify certificate signatures"
         supports: "without cA asserted the key must not verify certificate signatures"
       - quote: "MUST reject the certificate if it encounters a critical extension it does not recognize"

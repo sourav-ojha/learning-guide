@@ -83,6 +83,12 @@ references:
     anchors:
       - quote: "there is a local route for IPv4 and a local route for IPv6"
         supports: "One local route per IP family"
+      - quote: "A route table that you create for your VPC"
+        supports: "In AWS you create custom route tables"
+      - quote: "The range of IP addresses where you want traffic to go (destination CIDR)"
+        supports: "Each route has a destination CIDR"
+      - quote: "The gateway, network interface, or connection through which to send the destination traffic"
+        supports: "Each route has a target"
   - id: aws-route-options
     title: "Amazon VPC User Guide: Example routing options"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html
@@ -125,7 +131,7 @@ Defer: interior protocols (OSPF, IS-IS) and policy routing / multiple tables.
 
 ### Forwarding versus routing
 
-Forwarding is the data plane: for each packet, validate the header, decide whether it is for this node, find the next hop, send [@rfc1812]. Routing is the control plane: whatever fills the table. Sources are connected prefixes (created when an interface gets an address), static routes, DHCP (the default gateway), and protocols such as [BGP](topic:bgp). In a cloud, the route table is an API object you edit and the provider's data plane does the lookup [@aws-route-concepts].
+Forwarding is the data plane: for each packet, validate the header, decide whether it is for this node, find the next hop, send [@rfc1812]. Routing is the control plane: whatever fills the table. Sources are connected prefixes (created when an interface gets an address), static routes, DHCP (the default gateway), and protocols such as [BGP](topic:bgp). In AWS, you create route tables and associate them with subnets; each route is a destination CIDR plus a target [@aws-route-concepts]. That the provider's network does the lookup is an inference.
 
 ### Longest-prefix match
 

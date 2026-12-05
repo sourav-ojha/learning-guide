@@ -37,6 +37,8 @@ references:
         supports: "raising IW from 3 to 10 saves up to 4 round trips for transfers over 4 KB"
       - quote: "assuming infinite bandwidth, no packet loss, and the standard delayed ACKs"
         supports: "assumptions behind the 33-segment table (3 vs 5 round trips)"
+      - quote: "| 25 | 5 | 2 | | 33 | 5 | 3 |"
+        supports: "RFC 6928 table rows (total segments, IW=3 round trips, IW=10 round trips): 33 segments need 5 round trips with IW=3 and 3 with IW=10"
       - quote: "category: Experimental"
         supports: "RFC 6928 has Experimental status"
   - id: rfc8290
@@ -66,8 +68,8 @@ references:
     anchors:
       - quote: "Temporary high latency episodes which are unimportant in moderate size systems may come to dominate overall service performance at large scale"
         supports: "rare slow episodes can come to dominate service latency at large scale"
-      - quote: "It is challenging to keep the tail of the latency distribution low for interactive services"
-        supports: "tail latency gets harder as system size and utilization grow"
+      - quote: "It is challenging to keep the tail of the latency distribution low for interactive services as the size and complexity of the system scales up or as overall utilization increases"
+        supports: "tail latency gets harder as system size and complexity scale up or as utilization increases"
 ---
 
 ## Core ideas

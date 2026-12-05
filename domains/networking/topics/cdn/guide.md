@@ -103,7 +103,7 @@ user -> edge (lower tier) -> upper tier / shield -> origin
           hit: answer        hit: answer           only here
 ```
 
-Cloudflare Tiered Cache: lower tiers ask an upper tier, and only the upper tier may contact the origin; origin connections then come from few locations [@cf-tiered]. CloudFront Origin Shield routes all regional-cache misses through one chosen Region, and concurrent requests for the same object are consolidated into as few as one origin request [@cf-origin-shield]. The docs call it a poor fit for dynamic proxied content, low-cacheability content and rarely requested content [@cf-origin-shield].
+Cloudflare Tiered Cache: lower tiers ask an upper tier, and only the upper tier may contact the origin; origin connections then come from few locations [@cf-tiered]. CloudFront Origin Shield routes all regional-cache misses through one chosen Region, and concurrent requests for the same object are consolidated into as few as one origin request [@cf-origin-shield]. The docs say it may not be a good fit for dynamic content proxied to the origin, content with low cacheability or content that is infrequently requested [@cf-origin-shield].
 
 ### Cache policy
 

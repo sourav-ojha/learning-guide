@@ -18,7 +18,9 @@ references:
       - quote: "are not included in the count of servers"
         supports: "Stealth servers (authoritative but not listed in NS records) do not count toward the number of servers"
       - quote: "Never simply decrease the serial number."
-        supports: "Serial number must not simply be decreased; increment stepwise to wrap it"
+        supports: "Serial number must not simply be decreased"
+      - quote: "increment the serial number, several times, until it has reached the value desired. At each step, wait until all secondary servers have updated"
+        supports: "to make a serial smaller, increment it stepwise and wait for all secondaries at each step"
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"
     url: https://www.rfc-editor.org/rfc/rfc9364
@@ -41,7 +43,7 @@ references:
         supports: "A broken chain of trust makes data Bogus"
       - quote: "a reasonable key effectivity period for KSKs that have a parent zone is one year"
         supports: "KSK about a year when regularly rolled"
-      - quote: "an intended key effectivity period of a month is reasonable for Zone Signing Keys"
+      - quote: "Where keys are stored online and the exposure to various threats of compromise is fairly high, an intended key effectivity period of a month is reasonable for Zone Signing Keys"
         supports: "Online ZSK about a month where exposure is fairly high"
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"

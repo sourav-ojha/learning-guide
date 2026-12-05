@@ -26,8 +26,16 @@ references:
     section: "Address format; Special and reserved addresses; Notes on privileged ports"
     kind: official-docs
     anchors:
-      - quote: "The port numbers below 1024 are called privileged ports"
-        supports: "Ports below 1024 are privileged (CAP_NET_BIND_SERVICE)"
+      - quote: "Only a privileged process (on Linux: a process that has the CAP_NET_BIND_SERVICE capability in the user namespace governing its network namespace) may bind(2) to these sockets"
+        supports: "Binding ports below 1024 needs CAP_NET_BIND_SERVICE on Linux"
+      - quote: "only one IP socket may be bound to any given local (address, port) pair"
+        supports: "A second bind to the same local (address, port) fails (EADDRINUSE)"
+      - quote: "Tried to bind to an address already in use."
+        supports: "EADDRINUSE meaning for a bind to an address already in use"
+      - quote: "When INADDR_ANY is specified in the bind call, the socket will be bound to all local interfaces."
+        supports: "INADDR_ANY (wildcard) binds all local interfaces"
+      - quote: "the socket is automatically bound to a random free port or to a usable shared port with the local address set to INADDR_ANY"
+        supports: "connect() on an unbound socket picks a random free port with local address INADDR_ANY"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -38,6 +46,10 @@ references:
     anchors:
       - quote: "SO_REUSEPORT (since Linux 3.9)"
         supports: "SO_REUSEPORT requires Linux 3.9"
+      - quote: "This option must be set on each socket (including the first socket) prior to calling bind(2) on the socket."
+        supports: "SO_REUSEPORT must be set on every socket including the first, before bind"
+      - quote: "all of the processes binding to the same address must have the same effective UID"
+        supports: "SO_REUSEPORT sharers need the same effective UID (prevents port hijacking)"
   - id: linux-bind2
     title: "bind(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/bind.2.html
@@ -87,6 +99,8 @@ references:
         supports: "Exceeding RLIMIT_NOFILE yields EMFILE"
       - quote: "a child process created via fork(2) inherits its parent's resource limits"
         supports: "Children inherit limits across fork"
+      - quote: "Resource limits are preserved across execve(2)."
+        supports: "Limits are preserved across execve"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -99,6 +113,12 @@ references:
     anchors:
       - quote: "The default values are 32768 and 60999 respectively"
         supports: "Linux ephemeral port range defaults to 32768-60999"
+      - quote: "Privileged ports require root or CAP_NET_BIND_SERVICE in order to bind to them."
+        supports: "Privileged ports need root or CAP_NET_BIND_SERVICE; boundary is ip_unprivileged_port_start"
+      - quote: "It defines the first unprivileged port in the network namespace."
+        supports: "ip_unprivileged_port_start is per network namespace"
+      - quote: "They must not overlap with the ip_local_port_range. Default: 1024"
+        supports: "ip_unprivileged_port_start defaults to 1024"
   - id: node-net
     title: "Node.js v22 documentation: Net"
     url: https://nodejs.org/docs/latest-v22.x/api/net.html
@@ -224,7 +244,7 @@ The second line shows the `socket(7)` rule: `SO_REUSEPORT` must be set on the fi
 |---|---|---|
 | `EADDRINUSE` on start | Another socket (often the previous process) holds the address:port; or a wildcard listener holds the port | `ss -ltnp 'sport = :PORT'` |
 | `EADDRINUSE` or `EADDRNOTAVAIL` on `connect`, high request rate to one upstream | Ephemeral ports for that destination are used by live and TIME-WAIT connections. Bind to port 0 also fails with `EADDRINUSE` when the range is full [@linux-bind2] | `ss -tan dst UPSTREAM` counts by state; compare with range size |
-| `EACCES` on `bind` | Port below `ip_unprivileged_port_start` without capability [@linux-bind2] [@linux-ip-sysctl] | Port number, process capabilities |
+| `EACCES` on `bind` | Protected address [@linux-bind2]: on Linux a port below `ip_unprivileged_port_start` without `CAP_NET_BIND_SERVICE` [@linux-ip7] [@linux-ip-sysctl] | Port number, process capabilities |
 | `EADDRNOTAVAIL` on `bind` | Address is not on a local interface [@linux-bind2] | `ip addr` |
 | `EMFILE` on accept or connect | Process at `RLIMIT_NOFILE` [@linux-accept2] | entries in `/proc/PID/fd` vs `/proc/PID/limits` |
 | Works on host, unreachable from outside | Bound to loopback | `ss -ltn` Local Address column |

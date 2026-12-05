@@ -44,7 +44,9 @@ references:
       - quote: "Amazon EC2 defines the maximum number of connections that can be tracked per instance"
         supports: "EC2 SGs cap tracked connections per instance"
       - quote: "configure TCP keep alives to be sent at intervals of less than 5 minutes"
-        supports: "Keepalive guidance for long-lived connections (Nitro v6 350 s default established timeout)"
+        supports: "Keepalive guidance for long-lived connections"
+      - quote: "Default: 350 seconds for Nitro v6"
+        supports: "Nitro v6 default TCP established timeout is 350 s"
 ---
 
 ## Core ideas

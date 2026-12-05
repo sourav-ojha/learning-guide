@@ -18,7 +18,11 @@ references:
       - quote: "are not included in the count of servers"
         supports: "Stealth servers (authoritative but not listed in NS records) do not count toward the number of servers"
       - quote: "Never simply decrease the serial number."
-        supports: "Serial number must not simply be decreased; increment stepwise to wrap it"
+        supports: "Serial number must not simply be decreased"
+      - quote: "The serial number must be incremented every time a change, or group of changes, is made to the zone on the primary server."
+        supports: "Serial number must be incremented on every change"
+      - quote: "increment the serial number, several times, until it has reached the value desired. At each step, wait until all secondary servers have updated"
+        supports: "to make a serial smaller, increment it stepwise and wait for all secondaries at each step"
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"
     url: https://www.rfc-editor.org/rfc/rfc9364
@@ -41,7 +45,7 @@ references:
         supports: "A broken chain of trust makes data Bogus"
       - quote: "a reasonable key effectivity period for KSKs that have a parent zone is one year"
         supports: "KSK about a year when regularly rolled"
-      - quote: "an intended key effectivity period of a month is reasonable for Zone Signing Keys"
+      - quote: "Where keys are stored online and the exposure to various threats of compromise is fairly high, an intended key effectivity period of a month is reasonable for Zone Signing Keys"
         supports: "Online ZSK about a month where exposure is fairly high"
   - id: r53-routing
     title: "Amazon Route 53 Developer Guide: Choosing a routing policy"
@@ -66,7 +70,7 @@ references:
 
 - **Delegation.** The parent zone's NS records point at the child's servers; secondaries obtain zone data from the primary using DNS mechanisms [@rfc2182].
 - **Secondaries.** At least two listed servers, three recommended for most zones, at least one far from the others [@rfc2182].
-- **Serial numbers** must be incremented on every change; never simply decrease one, increment stepwise and verify all secondaries at each step [@rfc2182].
+- **Serial numbers** must be incremented on every change; never simply decrease one. To make a serial smaller, increment it several times, waiting for all secondaries to update at each step [@rfc2182].
 - **Routing policies** (Route 53): simple, failover, geolocation, geoproximity, latency, IP-based, multivalue (up to eight healthy records at random), weighted, AZ-affinity [@r53-routing].
 - **DNSSEC keys.** ZSK rollover by pre-publish (four stages) or double-signature (three stages, more signatures); KSK rollover also involves the parent DS [@rfc6781].
 

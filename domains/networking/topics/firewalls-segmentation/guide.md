@@ -17,12 +17,16 @@ references:
     anchors:
       - quote: "all inbound and outbound traffic not expressly permitted by the firewall policy should be blocked"
         supports: "Default deny: traffic not expressly permitted by policy should be blocked, inbound and outbound"
-      - quote: "the entry is removed from the state table after a preconfigured timeout value is reached"
+      - quote: "Since the firewall is unable to determine when a"
+        supports: "for UDP/DNS the firewall cannot tell when a session has ended"
+      - quote: "session has ended, the entry is removed from the state table after a preconfigured timeout value is reached"
         supports: "UDP state entries expire on a timer because the firewall cannot tell a session ended"
       - quote: "it is common for firewalls to check attributes such as TCP sequence numbers and reject packets that are out of sequence"
         supports: "Stateful firewalls may reject out-of-sequence TCP packets"
       - quote: "Traditional packet filtering does not see the identities of the users who are communicating"
         supports: "Packet filtering cannot see user identity"
+      - quote: "Firewalls are used to separate networks with differing security requirements, such as the Internet and an internal network that houses servers with sensitive data"
+        supports: "firewalls separate networks with differing security requirements"
       - quote: "The inner firewall would block access to the database server by anyone outside the accounting network"
         supports: "Inner boundary example: fencing a database from everyone outside one department"
   - id: nf-conntrack

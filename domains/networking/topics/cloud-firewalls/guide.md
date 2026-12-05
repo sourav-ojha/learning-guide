@@ -51,8 +51,14 @@ references:
     anchors:
       - quote: "Many Linux kernels (including the Amazon Linux kernel) use ports 32768-61000"
         supports: "Linux ephemeral port range 32768-61000"
+      - quote: "Requests originating from Elastic Load Balancing use ports 1024-65535."
+        supports: "ELB ephemeral ports 1024-65535"
+      - quote: "Windows Server 2008 and later versions use ports 49152-65535."
+        supports: "Windows Server 2008+ ephemeral ports 49152-65535"
       - quote: "A NAT gateway uses ports 1024-65535"
         supports: "NAT gateway ephemeral ports 1024-65535"
+      - quote: "you can open ephemeral ports 1024-65535. However, you can also add rules to the ACL to deny traffic on any malicious ports within that range"
+        supports: "opening 1024-65535 for replies and placing specific denies earlier"
   - id: nacl-default
     title: "Default network ACL for a VPC"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/default-network-acl.html
@@ -60,8 +66,12 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
+      - quote: "A default network ACL is configured to allow all traffic to flow in and out of the subnets with which it is associated."
+        supports: "default NACL allows all traffic in and out"
       - quote: "100 All IPv4 traffic All All 0.0.0.0/0 ALLOW"
-        supports: "Default NACL allows all IPv4 traffic via rule 100"
+        supports: "Default NACL inbound rule 100 allows all IPv4 traffic"
+      - quote: "101 All IPv6 traffic All All ::/0 ALLOW"
+        supports: "Default NACL inbound rule 101 allows all IPv6 traffic"
   - id: sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
@@ -69,8 +79,10 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "Max: 432000 seconds Default: 350 seconds for Nitro v6"
-        supports: "Idle TCP tracking timeout: max 432000 s, default 350 s on Nitro v6 (432000 s otherwise)"
+      - quote: "Min: 60 seconds Max: 432000 seconds Default: 350 seconds for Nitro v6"
+        supports: "Idle TCP tracking timeout: min 60 s, max 432000 s, default 350 s on Nitro v6"
+      - quote: "432000 seconds for all other instance types"
+        supports: "default 432000 s on instance types other than Nitro v6"
       - quote: "An untracked flow of traffic is immediately interrupted if the rule that enables the flow is removed or modified"
         supports: "Untracked flows are cut immediately when the admitting rule is removed"
 ---
@@ -115,13 +127,13 @@ SGs track connections so responses are allowed. If a rule allows all traffic (0.
 - A tracked flow survives removal of the rule that admitted it until it times out; an untracked flow is cut immediately. [@sg-conntrack]
 - Connections through NAT gateways, NLBs, PrivateLink endpoints and several others are always tracked. [@sg-conntrack]
 - Each instance has a maximum number of tracked connections; beyond it packets drop. Metrics `conntrack_allowance_exceeded` and `conntrack_allowance_available` expose this. [@sg-conntrack]
-- Idle TCP established timeout is configurable (60 to 432000 s); default 432000 s on most instance types, 350 s on Nitro v6. [@sg-conntrack]
+- Idle TCP established timeout is configurable (60 to 432000 s); default 350 s on Nitro v6 instance types and 432000 s on all other instance types. [@sg-conntrack]
 
 Tracking is why a "stuck" long-lived connection may persist after you revoke access, and why long-idle connections can break on newer instance types: use keepalives under 5 minutes. [@sg-conntrack]
 
 ### Network ACLs
 
-Rules numbered 1 to 32766, evaluated lowest first, first match wins, evaluated as traffic enters and leaves the subnet, not within it. [@nacl] Each NACL ends with an undeletable `*` deny. [@nacl-custom] The default NACL allows all in and out (rules 100 and 101). [@nacl-default] A subnet has exactly one NACL. [@nacl]
+Rules numbered 1 to 32766, evaluated lowest first, first match wins, evaluated as traffic enters and leaves the subnet, not within it. [@nacl] Each NACL ends with an undeletable `*` deny. [@nacl-custom] The default NACL allows all traffic in and out (rule 100 for IPv4, rule 101 for IPv6). [@nacl-default] A subnet has exactly one NACL. [@nacl]
 
 Because NACLs are stateless, every inbound allow needs a matching outbound rule for the reply, on the client's ephemeral port range. The client picks it: many Linux 32768-61000, Windows Server 2008+ 49152-65535, ELB and NAT gateway 1024-65535. [@nacl-custom] Practical rule: allow 1024-65535 for replies and put specific denies earlier. [@nacl-custom]
 

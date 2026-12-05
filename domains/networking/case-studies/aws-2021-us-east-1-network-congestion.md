@@ -24,11 +24,15 @@ references:
       - quote: "well tested request back-off behaviors that are designed to allow our systems to recover from these sorts of congestion events, but, a latent issue prevented these clients"
         supports: AWS says its clients had back-off behaviour, but a latent issue stopped them from backing off adequately.
       - quote: "the teams focused on moving the internal DNS traffic away from the congested network paths. At 9:28 AM PST, the team completed this work and DNS resolution errors fully recovered."
-        supports: Moving internal DNS traffic off the congested paths fixed DNS errors at 9:28 AM PST but not the congestion.
+        supports: Moving internal DNS traffic off the congested paths fixed DNS errors at 9:28 AM PST.
+      - quote: "but did not fully resolve the AWS service impact or eliminate the congestion"
+        supports: The DNS move did not fully resolve the service impact or eliminate the congestion.
       - quote: "continued applying the remediation actions described above, congestion significantly improved by 1:34 PM PST, and all network devices fully recovered by 2:22 PM PST"
         supports: Congestion eased by 1:34 PM PST and the devices recovered by 2:22 PM PST.
       - quote: "the EC2 APIs that customers use to launch new instances or to describe their current instances experienced increased error rates and latencies starting at 7:33 AM PST"
-        supports: Customer-facing EC2 control-plane APIs degraded from 7:33 AM PST while running instances were unaffected.
+        supports: Customer-facing EC2 control-plane APIs degraded from 7:33 AM PST.
+      - quote: "while running EC2 instances were unaffected by this event, the EC2 APIs that customers use to launch new instances"
+        supports: Running EC2 instances were unaffected while the EC2 launch and describe APIs degraded.
 ---
 
 This case study rests on one source: AWS's own post-event summary, dated 10 December 2021 [@aws-summary]. Everything outside "Applying it" is taken from that page. Where it goes beyond the page, the text says so. All times are PST, as AWS gives them.
@@ -101,7 +105,7 @@ The summary does not say what the unexpected client behaviour was, which service
 
 Per the summary [@aws-summary]:
 
-- Operators moved internal DNS traffic off the congested network paths, finished at 9:28 AM. This restored DNS and improved several services by reducing load on the devices, but did not resolve the congestion.
+- Operators moved internal DNS traffic off the congested network paths, finished at 9:28 AM. This restored DNS and improved several services by reducing load on the devices, but did not fully resolve the service impact or eliminate the congestion.
 - They then worked on identifying the top sources of traffic and isolating them to dedicated network devices, disabling some heavy network-traffic services, and bringing additional networking capacity online. Congestion improved significantly by 1:34 PM and all devices had recovered by 2:22 PM.
 - Individual services recovered later as backlogs cleared, as shown in the timeline.
 

@@ -14,7 +14,13 @@ references:
     kind: spec
     anchors:
       - quote: 'A shared cache MUST NOT use a cached response to a request with an Authorization header field'
-        supports: 'a shared cache must not reuse a response to an Authorization request unless it carries must-revalidate, public or s-maxage'
+        supports: 'a shared cache must not reuse a response to an Authorization request unless a Cache-Control directive allows it'
+      - quote: 'unless the response contains a Cache-Control field with a response directive'
+        supports: 'the exception depends on a response directive allowing shared-cache storage'
+      - quote: 'also permits a shared cache to reuse a response to a request containing an Authorization header field'
+        supports: 'must-revalidate and s-maxage permit shared-cache reuse for Authorization requests'
+      - quote: 'public permits a shared cache to reuse a response to a request containing an Authorization header field'
+        supports: 'public permits shared-cache reuse for Authorization requests'
       - quote: 'A cache MUST NOT use heuristics to determine freshness when an explicit expiration time is present in the stored response.'
         supports: 'heuristic freshness must not be used when an explicit expiration time exists'
       - quote: 'A cache MUST invalidate the target URI'
@@ -33,6 +39,8 @@ references:
         supports: 'a 304 must carry the Cache-Control, Expires, ETag, Vary, Date and Content-Location fields a 200 would have had'
       - quote: 'Weak validators are only usable when the client does not require exact equality with previously obtained representation data, such as when validating a cache entry'
         supports: 'weak ETags suit cache validation but not uses needing exact equality'
+      - quote: 'Strong validators are usable for all conditional requests, including cache validation, partial content ranges, and "lost update" avoidance.'
+        supports: 'strong validators cover range requests and lost-update avoidance; weak ones only cache validation-type uses'
   - id: rfc8246
     title: "RFC 8246: HTTP Immutable Responses"
     url: https://www.rfc-editor.org/rfc/rfc8246

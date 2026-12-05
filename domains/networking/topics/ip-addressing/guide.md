@@ -58,6 +58,10 @@ references:
         supports: "Choose randomly within private space to lower collision odds"
       - quote: "are expected to be configured to reject (filter out) routing information about private networks"
         supports: "ISP routers expected to filter private-network routing information"
+      - quote: "routing information about private networks shall not be propagated on inter-enterprise links"
+        supports: "Routing information about private networks is not propagated between enterprises"
+      - quote: "it may require renumbering when merging several private internets into a single private internet"
+        supports: "Merging private networks may force renumbering"
   - id: rfc3021
     title: "RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links"
     url: https://www.rfc-editor.org/rfc/rfc3021
@@ -82,6 +86,8 @@ references:
     anchors:
       - quote: "The Shared Address Space address range is 100.64.0.0/10"
         supports: "Shared Address Space is 100.64.0.0/10"
+      - quote: "It is anticipated that Service Providers will use this Shared Address Space to number the interfaces that connect CGN devices to Customer Premises Equipment"
+        supports: "Shared space is anticipated for numbering CGN-to-CPE interfaces"
   - id: rfc3927
     title: "RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses"
     url: https://www.rfc-editor.org/rfc/rfc3927
@@ -163,6 +169,8 @@ references:
     anchors:
       - quote: "You cannot create a VPC peering connection between VPCs that have matching or overlapping IPv4 or IPv6 CIDR blocks"
         supports: "Peering refused for overlapping CIDRs"
+      - quote: "you can't create a VPC peering connection if any of the CIDR blocks overlap, even if you intend to use only the non-overlapping CIDR blocks"
+        supports: "Peering is refused if any one of several IPv4 CIDR blocks overlaps"
   - id: aws-ec2-addressing
     title: "Amazon EC2 User Guide: Amazon EC2 instance IP addressing"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-instance-addressing.html
@@ -183,6 +191,8 @@ references:
     anchors:
       - quote: "Docker's built-in default is equivalent to: { \"default-address-pools\" : [ { \"base\" : \"172.17.0.0/16\""
         supports: "Docker default address pools start at 172.17.0.0/16"
+      - quote: "{ \"base\" : \"172.28.0.0/14\" , \"size\" : 16 }, { \"base\" : \"192.168.0.0/16\" , \"size\" : 20 } ] }"
+        supports: "The default pool list ends with 172.28.0.0/14 (to 172.31.255.255) and 192.168.0.0/16"
       - quote: "{ \"base\" : \"192.168.0.0/16\" , \"size\" : 20 }"
         supports: "Docker default pools include 192.168.0.0/16"
       - quote: "These pools can be configured in /etc/docker/daemon.json"
@@ -216,7 +226,7 @@ An address plus a prefix length answers the question every host asks about every
 
 - A prefix `/N` makes the first N bits the network and the rest hosts; it holds 2^(32−N) addresses (follows from the bit count; [@rfc4632] tabulates examples). Aligned blocks are either disjoint or nested: a consequence of alignment, not a stated rule.
 - A host compares a destination against its own prefix only: inside means deliver directly, outside means send to the gateway [@rfc1122]. A wrong mask therefore fails only for some destinations.
-- Private (RFC 1918) ranges are free to use and so not unique; overlap is harmless until two networks are joined [@rfc1918].
+- Private (RFC 1918) ranges are free to use and so not unique; overlap is harmless while the networks stay separate, but merging private networks may force renumbering [@rfc1918].
 - On AWS every subnet loses five addresses, and a VPC block cannot be resized [@aws-subnet-sizing] [@aws-vpc-cidr].
 - Debug with `ip -br addr` and `ip route get <dst>` (`ip route get` is in [@man-ip-route]; `ip -br addr` is common tool usage).
 
@@ -329,7 +339,7 @@ Why the plan holds up:
 | Host reaches the internet and its gateway but not some hosts in its "own" range | Mask too short (/16 on a /24 network): remote addresses look on-link, so no gateway is used [@rfc1122] | `ip -br addr` prefix versus the real subnet; `ip route get` shows no `via` for a host that is actually remote |
 | Subnet "full" below nominal size | Five addresses reserved [@aws-subnet-sizing] and no headroom | Compare free count with 2^(32−N) − 5 |
 | Interface has a `169.254.x.x` address | No address was configured, so the host self-assigned a link-local one [@rfc3927] | `ip -br addr`; then investigate DHCP ([DHCP](topic:dhcp)) |
-| Allow-listing a partner by an address in `10.x`, `172.16–31.x` or `192.168.x` does nothing | Private addresses are not carried across the internet [@rfc1918]; the partner sees your NAT's public address | Check the source address the far end actually logs |
+| Allow-listing a partner by an address in `10.x`, `172.16–31.x` or `192.168.x` does nothing | Providers are expected to filter routing information about private networks [@rfc1918], so private addresses are not routed across the internet (inference); the partner sees your NAT's public address (inference) | Check the source address the far end actually logs |
 
 A mask that is too long (/25 on a /24 network) makes the host send traffic for the other half to its gateway instead of directly [@rfc1122]. In practice that often still works, with an extra hop, which is why it goes unnoticed (practical experience, not from the RFC).
 
@@ -337,7 +347,7 @@ A mask that is too long (/25 on a /24 network) makes the host send traffic for t
 
 **VPC size.** A /16 per VPC rarely runs out, but a /13 holds only eight. Smaller VPCs conserve space at the cost of secondary blocks, which the platform restricts [@aws-vpc-cidr]. Pod addressing changes sizing; see [Kubernetes networking](topic:kubernetes-networking).
 
-**Which private block.** `10.0.0.0/8` has room for a hierarchical plan; `172.16.0.0/12` and `192.168.0.0/16` collide with Docker's defaults [@docker-networking]. RFC 1918 strongly recommends choosing randomly from the private pool when allocating sub-blocks, to lower collision odds [@rfc1918]: in practice, not `10.0.0.0/16`, the first thing everyone picks.
+**Which private block.** `10.0.0.0/8` has room for a hierarchical plan; `172.16.0.0/12` (from 172.17) and `192.168.0.0/16` overlap Docker's default pools [@docker-networking]. RFC 1918 strongly recommends choosing randomly from the private pool when allocating sub-blocks, to lower collision odds [@rfc1918]: in practice, not `10.0.0.0/16`, the first thing everyone picks.
 
 **Subnet size.** Few large subnets are easier to operate; exhaustion is an outage. Use small ones when the prefix is a security boundary ([security groups and network ACLs](topic:cloud-firewalls)).
 

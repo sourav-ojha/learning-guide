@@ -12,8 +12,10 @@ references:
     accessed: 2026-12-02
     kind: official-docs
     anchors:
-      - quote: "Network namespaces provide isolation of the system resources associated with networking: network devices, IPv4 and IPv6 protocol stacks, IP routing tables, firewall rules"
+      - quote: "Network namespaces provide isolation of the system resources associated with networking: network devices, IPv4 and IPv6 protocol stacks, IP routing tables, firewall rules, the /proc/net directory (which is a symbolic link to /proc/ pid /net), the /sys/class/net directory, various files under /proc/sys/net, port numbers (sockets)"
         supports: "A network namespace owns its devices, IP stacks, routing tables, firewall rules and port numbers"
+      - quote: "When a network namespace is freed (i.e., when the last process in the namespace terminates)"
+        supports: "a namespace is freed when its last process terminates"
       - quote: "When a namespace is freed, the veth(4) devices that it contains are destroyed."
         supports: "Teardown: veth devices in the namespace are destroyed when it is freed"
   - id: veth-man
@@ -41,13 +43,15 @@ references:
     url: https://docs.docker.com/engine/network/packet-filtering-firewalls/
     org: Docker
     accessed: 2026-12-02
-    section: "Firewall backend; Docker and ufw"
+    section: "Firewall backend; Docker on a router; Docker and ufw"
     kind: official-docs
     anchors:
       - quote: "Docker routes container traffic in the nat table, which means that packets are diverted before it reaches the INPUT and OUTPUT chains that ufw uses"
         supports: "Published-port traffic bypasses ufw's INPUT/OUTPUT chains"
-      - quote: "it also configures the firewall to drop forwarded packets unless they are explicitly accepted"
-        supports: "Docker sets forwarding policy to drop (iptables backend) when it enables IP forwarding"
+      - quote: "it enables the sysctl settings net.ipv4.ip_forward and net.ipv6.conf.all.forwarding if they are not already enabled when it starts. When it does that, it also configures the firewall to drop forwarded packets unless they are explicitly accepted"
+        supports: "Docker enables IP forwarding if off, and sets the firewall to drop forwarded packets unless accepted"
+      - quote: "it will prevent your Docker host from acting as a router"
+        supports: "default drop forwarding policy stops the host acting as a router"
       - quote: "it is likely to break container networking for the Docker Engine"
         supports: "Disabling Docker's iptables handling is likely to break container networking"
   - id: docker-drivers
@@ -76,7 +80,7 @@ Defer: macvlan and ipvlan, overlay networks, IPv6 specifics, CNI plugins (see [K
 
 ### Namespace and veth
 
-A network namespace owns its devices, IPv4 and IPv6 stacks, routing tables, firewall rules and socket port numbers [@netns-man]. Two containers can both listen on port 80 because the port spaces are separate. A veth pair acts as a pipe between namespaces; whatever enters one end exits the other [@veth-man]. Teardown is automatic: when the last process exits, the namespace is freed and its veth devices are destroyed [@netns-man].
+A network namespace owns its devices, IPv4 and IPv6 stacks, routing tables, firewall rules and port numbers (sockets) [@netns-man]. Two containers can both listen on port 80 because the port spaces are separate. A veth pair acts as a pipe between namespaces; whatever enters one end exits the other [@veth-man]. Teardown is automatic: when the last process exits, the namespace is freed and its veth devices are destroyed [@netns-man].
 
 ### Bridge
 

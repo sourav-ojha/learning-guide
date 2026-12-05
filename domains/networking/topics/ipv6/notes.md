@@ -57,6 +57,8 @@ references:
         supports: "Resolution Delay 50 ms recommended"
       - quote: "One recommended value for a default delay is 250 milliseconds"
         supports: "Connection Attempt Delay 250 ms recommended default"
+      - quote: "The time to wait between connection attempts in the absence of RTT data. Recommended to be 250 milliseconds."
+        supports: "Connection Attempt Delay (default configuration value) recommended to be 250 ms"
   - id: rfc4890
     title: "RFC 4890: Recommendations for Filtering ICMPv6 Messages in Firewalls"
     url: https://www.rfc-editor.org/rfc/rfc4890
@@ -69,6 +71,10 @@ references:
     anchors:
       - quote: "Packet Too Big (Type 2) o Time Exceeded (Type 3) - Code 0 only o Parameter Problem (Type 4) - Codes 1 and 2 only"
         supports: "transit must-not-drop error types: Packet Too Big, Time Exceeded code 0, Parameter Problem codes 1 and 2"
+      - quote: "Destination Unreachable (Type 1) - All codes o Packet Too Big (Type 2)"
+        supports: "transit must-not-drop list starts with Destination Unreachable (all codes)"
+      - quote: "Connectivity checking messages: o Echo Request (Type 128) o Echo Response (Type 129)"
+        supports: "Echo Request and Echo Reply (RFC 4890 calls Type 129 'Echo Response') are on the must-not-drop list"
       - quote: "These messages must not be dropped if the node is to successfully participate in an IPv6 network"
         supports: "ND to a firewall's own interface must not be dropped"
   - id: aws-dhcp-options
@@ -80,6 +86,8 @@ references:
     anchors:
       - quote: "can only retrieve its IPv6 address from the IPv6 DHCP server"
         supports: "dual-stack subnet: DHCPv6 gives address only, no DNS"
+      - quote: "can retrieve additional networking configuration information, such as DNS server names and domain names"
+        supports: "IPv6-only subnets also get DNS server names and domain names via DHCPv6"
   - id: aws-how-it-works
     title: "Amazon VPC User Guide: How Amazon VPC works"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/how-it-works.html

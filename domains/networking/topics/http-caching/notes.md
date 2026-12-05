@@ -14,7 +14,13 @@ references:
     kind: spec
     anchors:
       - quote: 'A shared cache MUST NOT use a cached response to a request with an Authorization header field'
-        supports: 'a shared cache must not reuse a response to an Authorization request unless it carries must-revalidate, public or s-maxage'
+        supports: 'a shared cache must not reuse a response to an Authorization request unless a Cache-Control directive allows it'
+      - quote: 'unless the response contains a Cache-Control field with a response directive'
+        supports: 'the exception depends on a response directive allowing shared-cache storage'
+      - quote: 'also permits a shared cache to reuse a response to a request containing an Authorization header field'
+        supports: 'must-revalidate and s-maxage permit shared-cache reuse for Authorization requests'
+      - quote: 'public permits a shared cache to reuse a response to a request containing an Authorization header field'
+        supports: 'public permits shared-cache reuse for Authorization requests'
       - quote: 'A stored response with a Vary header field value containing a member "*" always fails to match.'
         supports: 'Vary: * never matches a request'
       - quote: 'A typical setting of this fraction might be 10%.'

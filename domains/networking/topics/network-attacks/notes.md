@@ -25,6 +25,8 @@ references:
         supports: "SYN cookies keep no state in SYN-RECEIVED"
       - quote: "has not been designed to scale past backlogs of a few hundred"
         supports: "larger backlog scales poorly in FreeBSD 4.4"
+      - quote: "It is reasonable to assume that other TCP implementations have similar design factors that limit their performance with large backlogs"
+        supports: "RFC says it is reasonable to assume other TCP implementations are similar"
   - id: rfc2827
     title: "RFC 2827: Network Ingress Filtering: Defeating Denial of Service Attacks which employ IP Source Address Spoofing"
     url: https://www.rfc-editor.org/rfc/rfc2827
@@ -53,6 +55,8 @@ references:
         supports: "DNSSEC does not help DoS and may worsen it"
       - quote: "The ID field in the DNS header is only a 16-bit field and the server UDP port associated with DNS is a well-known value"
         supports: "DNS forgery: 16-bit ID and well-known port make guessing feasible"
+      - quote: "so there are only 2**32 possible combinations of ID and client UDP port for a given client and server"
+        supports: "With a well-known server port only 2**32 ID and client-port combinations remain"
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
     url: https://www.rfc-editor.org/rfc/rfc8446
@@ -87,7 +91,7 @@ references:
 | Spoofed-source traffic | Source address is not checked | Ingress filtering at the source network [@rfc2827]; [reverse path filtering](glossary:reverse-path-filtering) is the host/router analogue (derivation) |
 | SYN flood | Server allocates state per SYN [@rfc4987] | [SYN cookies](glossary:syn-cookie), larger backlog, proxying [@rfc4987] |
 | On-path interception or tampering | Plaintext traffic | TLS: designed to prevent eavesdropping, tampering and forgery [@rfc8446] |
-| DNS forgery / cache poisoning | One unsigned UDP packet, 16-bit ID, known port [@rfc3833] | DNSSEC validation; randomised ports (the RFC notes a fixed port shrinks the search space) [@rfc3833] |
+| DNS forgery / cache poisoning | One unsigned UDP packet, 16-bit ID, known port [@rfc3833] | DNSSEC validation [@rfc3833]; randomised ports (inference: the RFC counts only 2**32 ID and client-port combinations because the server port is well known) [@rfc3833] |
 | Reflection and amplification | Spoofed source plus a UDP service that answers more than it was asked [@cisa-ta14-017a] | BCP 38 filtering, rate limiting of responses, closing exposed services [@cisa-ta14-017a] |
 
 ## Facts worth remembering
@@ -101,7 +105,7 @@ references:
 
 ## Common misconceptions
 
-- "A bigger backlog stops SYN floods." The RFC reports that FreeBSD 4.4 was not designed to scale past backlogs of a few hundred and assumes other implementations are similar [@rfc4987].
+- "A bigger backlog stops SYN floods." The RFC reports that FreeBSD 4.4 was not designed to scale past backlogs of a few hundred and calls it reasonable to assume other TCP implementations are similar [@rfc4987].
 - "DNSSEC makes DNS safe." It authenticates data, not the channel, and leaves DoS and amplification open [@rfc3833].
 - "Spoofing needs a compromised network between you and the victim." Only the sender's own network must permit it; the victim cannot filter it out reliably [@rfc2827].
 - "Reflection is the victim's misconfiguration." The reflectors are third-party servers that answer spoofed requests [@cisa-ta14-017a].

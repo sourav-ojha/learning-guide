@@ -80,7 +80,9 @@ references:
     kind: spec
     anchors:
       - quote: "the Packet Too Big error message is needed to determine the MTU along a path"
-        supports: "Packet Too Big must be allowed or path MTU discovery breaks"
+        supports: "Packet Too Big is needed for path MTU discovery"
+      - quote: "most ICMPv6 error messages traveling end-to-end or any-to-end are essential to the establishment and maintenance of communications. These messages must be passed through firewalls"
+        supports: "end-to-end ICMPv6 errors (Packet Too Big is the cited example) must be passed through firewalls"
       - quote: "These messages must not be dropped if the node is to successfully participate in an IPv6 network"
         supports: "ND/address-configuration ICMPv6 to a node's own interfaces must not be dropped"
   - id: aws-dhcp-options
@@ -113,7 +115,7 @@ Dual-stack clients following RFC 8305 prefer IPv6 when a AAAA record exists [@rf
 1. Read an address: eight hex groups, `::` once, link-local `fe80::/10`, multicast `ff00::/8` [@rfc4291]. Nothing else to memorise to start.
 2. There is no ARP and no broadcast. Neighbor Discovery runs on ICMPv6 and multicast, so ICMPv6 is effectively part of the link layer (inference) [@rfc4861].
 3. Hosts configure themselves from Router Advertisements; DHCPv6 is optional and signalled by the M/O flags [@rfc4861] [@rfc4862].
-4. Filtering ICMPv6 like ICMPv4 breaks things: Packet Too Big and ND must be allowed [@rfc4890].
+4. Filtering ICMPv6 like ICMPv4 breaks things: Packet Too Big, as an end-to-end ICMPv6 error, must be passed through firewalls, and ND/address-configuration ICMPv6 to a node must not be dropped [@rfc4890].
 5. Dual-stack clients try IPv6 first and fall back quickly (RFC 8305 sets the delays), so broken IPv6 tends to show up as added latency (inference) [@rfc8305].
 6. On AWS, IPv6 has its own routes and gateway behaviour [@aws-how-it-works].
 

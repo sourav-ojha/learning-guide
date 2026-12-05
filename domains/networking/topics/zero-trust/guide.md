@@ -15,14 +15,16 @@ references:
     section: "2.1 Tenets of Zero Trust; 3.2 Deployed Variations of the Abstract Architecture; 7.3 Steps to Introducing ZTA to a Perimeter-Based Architected Network"
     kind: spec
     anchors:
-      - quote: "Network location alone does not imply trust"
-        supports: "Location is not trust; legacy-perimeter requests meet the same requirements"
+      - quote: "Network location alone does not imply trust. Access requests from assets located on enterprise-owned network infrastructure (e.g., inside a legacy network perimeter) must meet the same security requirements"
+        supports: "Location is not trust; legacy-perimeter requests must meet the same security requirements as any other"
       - quote: "authentication and authorization to one resource will not automatically grant access to a different resource"
         supports: "Access to one resource does not automatically grant access to another"
+      - quote: "Access to individual enterprise resources is granted on a per-session basis"
+        supports: "Access is granted per session"
       - quote: "Access should also be granted with the least privileges needed to complete the task"
-        supports: "Per-session access with least privilege"
-      - quote: "Access to resources is determined by dynamic policy"
-        supports: "Policy is dynamic over identity, device state and context"
+        supports: "Least privilege is a should, not a must"
+      - quote: "Access to resources is determined by dynamic policy—including the observable state of client identity, application/service, and the requesting asset—and may include other behavioral and environmental attributes"
+        supports: "Policy is dynamic over client identity, application/service, requesting-asset state and other attributes"
       - quote: "Incomplete knowledge will most often lead to a business process failure where the PE denies requests due to insufficient information"
         supports: "Incomplete inventory causes denials of legitimate requests"
       - quote: "there should be a survey of assets, subjects, data flows, and workflows"
@@ -31,6 +33,10 @@ references:
         supports: "Migration proceeds incrementally"
       - quote: "This model is best utilized for enterprises that have a robust device management program in place"
         supports: "Agent/gateway model suits enterprises with robust device management"
+      - quote: "The policy engine makes and logs the decision (as approved, or denied), and the policy administrator executes the decision"
+        supports: "Decide (policy engine) and execute (policy administrator) are separate roles"
+      - quote: "This system is responsible for enabling, monitoring, and eventually terminating connections between a subject and an enterprise resource"
+        supports: "The policy enforcement point enables, monitors and terminates connections"
       - quote: "the PE and PA components are combined in a single service"
         supports: "Some products combine engine and administrator"
 ---
@@ -41,10 +47,10 @@ Perimeter security treats the internal network as trusted: once on the VPN or in
 
 ## The 80/20
 
-- Location is not trust: inside the old perimeter gets the same scrutiny as outside [@nist800207].
-- Decisions are per session and per resource, with least privilege; authentication and authorisation to one resource does not automatically grant access to another [@nist800207].
-- Policy is dynamic: identity, device posture and context feed each decision [@nist800207].
-- Architecture splits into decide (policy engine and administrator) and enforce (enforcement point) [@nist800207].
+- Location is not trust: requests from inside a legacy network perimeter must meet the same security requirements as any other [@nist800207].
+- Access is granted per session, and should carry the least privileges needed; authentication and authorisation to one resource does not automatically grant access to another [@nist800207].
+- Policy is dynamic: client identity, application/service and requesting-asset state feed each decision, along with other behavioural and environmental attributes [@nist800207].
+- Architecture splits into decide (policy engine, with its policy administrator executing the decision) and enforce (enforcement point) [@nist800207].
 - Migration starts with an inventory of assets, subjects and flows, then proceeds incrementally [@nist800207].
 
 Defer: vendor product comparisons, software-defined perimeter specifics, device-trust tooling.
