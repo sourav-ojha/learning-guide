@@ -14,6 +14,17 @@ references:
     accessed: 2026-12-02
     section: "4.3.2 Certificate Request; 4.4.2 Certificate; 4.4.2.4 Receiving a Certificate Message; 4.4.3 Certificate Verify"
     kind: spec
+    anchors:
+      - quote: "The client MUST send a Certificate message if and only if the server has requested client authentication via a CertificateRequest message"
+        supports: "Client Certificate is sent only if the server sent a CertificateRequest"
+      - quote: "the server MAY at its discretion either continue the handshake without client authentication or abort the handshake with a \"certificate_required\" alert"
+        supports: "Empty client Certificate: server may continue unauthenticated or abort with certificate_required"
+      - quote: "the server MAY at its discretion either continue the handshake (considering the client unauthenticated) or abort the handshake"
+        supports: "Server may tolerate an unacceptable client chain, treating the client as unauthenticated"
+      - quote: "Clients MUST send this message whenever authenticating via a certificate (i.e., when the Certificate message is non-empty)"
+        supports: "A non-empty client Certificate must be followed by CertificateVerify"
+      - quote: "This message is used to provide explicit proof that an endpoint possesses the private key corresponding to its certificate"
+        supports: "CertificateVerify proves possession of the private key"
   - id: spiffe-svid
     title: "The X509-SVID (SPIFFE standard)"
     url: https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md
@@ -21,6 +32,17 @@ references:
     accessed: 2026-12-02
     section: "2. SPIFFE ID; 3.1. Leaf Certificates; 3.2. Signing Certificates"
     kind: spec
+    anchors:
+      - quote: "An X.509 SVID MUST contain exactly one URI SAN"
+        supports: "SVID carries the workload ID as exactly one URI SAN"
+      - quote: "Validators encountering an SVID containing more than one URI SAN MUST reject the SVID."
+        supports: "Validators reject an SVID with more than one URI SAN"
+      - quote: "Leaf certificate SPIFFE IDs MUST have a non-root path component."
+        supports: "Leaf SPIFFE IDs need a non-root path"
+      - quote: "An X.509 SVID signing certificate is one which has set"
+        supports: "Signing certificates set keyCertSign (key usage extension)"
+      - quote: "That is to say, it is a CA certificate."
+        supports: "Signing certificates have cA=true, i.e. are CA certificates"
   - id: rfc8705
     title: "RFC 8705: OAuth 2.0 Mutual-TLS Client Authentication and Certificate-Bound Access Tokens"
     url: https://www.rfc-editor.org/rfc/rfc8705
@@ -28,6 +50,9 @@ references:
     accessed: 2026-12-02
     section: "2. Mutual TLS for OAuth Client Authentication"
     kind: spec
+    anchors:
+      - quote: "The requirement of mutual TLS for client authentication is determined by the authorization server, based on policy or configuration for the given client"
+        supports: "mTLS requirement for OAuth client auth is set by the authorization server per client"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -37,6 +62,11 @@ references:
     accessed: 2026-12-02
     section: "6.1 Basic Path Validation"
     kind: spec
+    anchors:
+      - quote: "The selection of a trust anchor is a matter of policy"
+        supports: "Client chain validates to a trust anchor chosen by policy/configuration"
+      - quote: "Valid paths begin with certificates issued by a trust anchor."
+        supports: "Path validation starts from a trust anchor"
 ---
 
 ## Why it matters
