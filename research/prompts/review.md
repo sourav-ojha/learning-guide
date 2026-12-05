@@ -25,7 +25,7 @@ Check at least 12 claims per guide and 8 per notes file (fewer if the document h
 
 ## Output
 
-Write exactly one file, `research/out/review.md`, in this shape:
+Your final message is the review. It must begin with the VERDICT line, with nothing before it (no preamble, no code fence around the whole message), and follow this shape. You have no tool for writing files; do not try to write one. The workflow saves your final message.
 
 ```
 VERDICT: pass | needs-changes | do-not-merge
@@ -49,4 +49,4 @@ What you did not or could not check, and why.
 
 `do-not-merge` means at least one `unsupported` claim that a reader would act on, or an invented source. `needs-changes` means `partial` claims or problems worth fixing before the draft is trusted. `pass` means no `unsupported` or `partial` claims in what you checked. Never write `pass` if you checked fewer claims than required; say so under "Not verified".
 
-Do not modify any other file. Do not run commands. Be concise: no praise, no restating the document.
+Do not modify any file. Do not run commands. Be concise: no praise, no restating the document.

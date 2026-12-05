@@ -106,8 +106,8 @@ jobs:
           claude_args: |
             --model ${{ vars.REVIEW_MODEL || vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
             --max-turns ${{ vars.REVIEW_MAX_TURNS || '120' }}
-            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Write(/research/out/review.md),Write(research/out/review.md),Write(/${{ github.workspace }}/research/out/review.md)"
-            --disallowedTools "NotebookEdit,Agent,Bash"
+            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch"
+            --disallowedTools "NotebookEdit,Agent,Bash,Write,Edit"
 
       - name: Unlock
         if: always()
@@ -121,6 +121,16 @@ jobs:
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
         run: |
           jq -r '.[] | select(.type=="result") | "turns: \(.num_turns)", "denials: \((.permission_denials // []) | map(.tool_name + " " + ((.tool_input // {}) | tostring | .[0:160])) | join(" | "))", "final: \((.result // "") | .[0:600])"' "$EXEC_FILE" || true
+
+      # The agent has no write tool (a Write to the review file was denied even though it was allowed by
+      # path). Its final message is the review; this step, not the agent, saves it.
+      - name: Save the agent's final message as the review
+        if: steps.prompt.outputs.skip == 'false'
+        env:
+          EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          set -euo pipefail
+          jq -r '[.[] | select(.type=="result")] | last | .result // ""' "$EXEC_FILE" > research/out/review.md
 
       - name: Check output
         id: out
