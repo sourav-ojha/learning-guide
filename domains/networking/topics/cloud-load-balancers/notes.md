@@ -80,7 +80,7 @@ references:
 
 - "502 means the app crashed." One documented cause is target keep-alive shorter than the ALB idle timeout [@alb-trouble].
 - "TCP keepalive keeps idle connections alive." Not on ALB: it does not prevent the 408, so send at least 1 byte of data [@alb-trouble]. On NLB, TCP keepalive packets do restart the idle timeout [@nlb].
-- "NLB behaves like ALB at L4." Idle expiry gives RST, not a clean close [@nlb].
+- "NLB behaves like ALB at L4." Idle expiry gives an RST when the next data packet arrives, not a clean close [@nlb].
 
 ## Practical implications
 

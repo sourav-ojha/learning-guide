@@ -99,7 +99,7 @@ references:
 
 - Set TCP keepalive or application heartbeats below the NAT idle timeout; set connection-pool max idle below it too [@aws-nat-troubleshoot].
 - Watch ErrorPortAllocation (non-zero means source ports were exhausted) and IdleTimeoutCount [@aws-nat-metrics].
-- Add NAT addresses or spread clients across gateways to raise per-destination connection capacity [@aws-nat-troubleshoot].
+- Add NAT addresses or spread clients across gateways to raise per-destination connection capacity [@aws-nat-basics] [@aws-nat-troubleshoot].
 - Do not ping or connect to a NAT gateway as a target; it only passes traffic from private subnets outward [@aws-nat-troubleshoot].
 
 ## Terminology
