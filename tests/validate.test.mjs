@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateDomains, validateTransitions } from '../scripts/lib/validate-core.mjs';
+import { validateDomains, validateTransitions, loadAnchorBaseline } from '../scripts/lib/validate-core.mjs';
 import { extractCitations, extractInternalLinks, extractSections, parseFrontmatter, loadAll, loadRegistry } from '../scripts/lib/content.mjs';
 
 const topic = (id, over = {}) => ({
@@ -45,7 +45,7 @@ const run = (d) => validateDomains([d]);
 const has = (list, re) => list.some((m) => re.test(m));
 
 test('repository content is valid', () => {
-  const { errors } = validateDomains(loadAll(), { registry: loadRegistry() });
+  const { errors } = validateDomains(loadAll(), { registry: loadRegistry(), anchorBaseline: loadAnchorBaseline() });
   assert.deepEqual(errors, []);
 });
 
@@ -240,4 +240,20 @@ test('word budget: a document may raise its own budget, within a cap', () => {
   assert.ok(over(run(domain(t, [doc('a', 'notes'), guide(3200, 3300)]))), 'still enforced at the raised value');
   assert.ok(run(domain(t, [doc('a', 'notes'), guide(3400, 100)])).errors.length > 0, 'above the cap is an error');
   assert.ok(has(run(domain(t, [doc('a', 'notes'), guide(2200, 100)])).warnings, /not above the default/), 'no-op override is flagged');
+});
+
+test('anchor gate: a claim-bearing reference needs an anchor unless it is in the baseline', () => {
+  const t = [topic('a', { status: 'draft' })];
+  const claimBody = (cite) => `${body(GUIDE)}\nThe sender MUST wait 30 seconds before retrying ${cite}\n`;
+  const withRef = (over, text) => domain(t, [doc('a', 'notes'), doc('a', 'guide', { body: text, data: { ...doc('a', 'guide').data, references: [{ ...ref, ...over }] } })]);
+  const anchor = { quote: 'the sender MUST wait thirty seconds', supports: 'retry wait is 30 s' };
+  const gate = (d, baseline = []) => validateDomains([d], { anchorBaseline: baseline });
+  const file = 'domains/t/topics/a/guide.md';
+  assert.ok(has(gate(withRef({}, claimBody('[@rfc1].'))).errors, /reference "rfc1" is cited next to numeric or must\/should claims but has no anchors/), 'unanchored claim fails');
+  assert.deepEqual(gate(withRef({ anchors: [anchor] }, claimBody('[@rfc1].'))).errors, [], 'anchored reference passes');
+  assert.deepEqual(gate(withRef({}, claimBody('[@rfc1].')), [{ file, ref: 'rfc1', reason: 'legacy' }]).errors, [], 'baseline entry is tolerated');
+  assert.deepEqual(validateDomains([withRef({}, claimBody('[@rfc1].'))]).errors, [], 'gate is off without a baseline');
+  assert.ok(has(gate(withRef({ anchors: [anchor] }, claimBody('[@rfc1].')), [{ file, ref: 'rfc1', reason: 'legacy' }]).warnings, /baseline entry for "rfc1" is stale/), 'anchored entry is flagged stale');
+  const plain = `${body(GUIDE)}\nIt is a protocol used on many networks [@rfc1].\n`;
+  assert.deepEqual(gate(withRef({}, plain)).errors, [], 'plain citation without a number or modal needs no anchor');
 });

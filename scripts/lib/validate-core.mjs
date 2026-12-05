@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
-import { anchorProblems } from './anchors.mjs';
+import { anchorProblems, claimCitations } from './anchors.mjs';
 import {
   ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, WORD_BUDGET_CAP, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
@@ -24,7 +24,15 @@ const RESERVED_TOPIC_IDS = ['glossary', 'case-studies'];
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-export function validateDomains(domains, { registry } = {}) {
+// The anchor gate's ratchet: documents whose references were already unanchored when the gate was
+// introduced. Human-maintained (automation may not change it); entries only ever get removed.
+export function loadAnchorBaseline() {
+  const f = path.join(ROOT, 'research', 'anchor-baseline.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).entries : [];
+}
+
+// `anchorBaseline` (array of {file, ref, reason}) switches the anchor gate on. Without it the gate is off.
+export function validateDomains(domains, { registry, anchorBaseline } = {}) {
   const errors = [];
   const warnings = [];
   // Machine-readable twin of `warnings` (same order): consumers such as the candidate selector
@@ -209,6 +217,19 @@ export function validateDomains(domains, { registry } = {}) {
         const target = targets.get(link.domain ?? d.id);
         if (!target) { err(dw, `link to unknown domain "${link.domain}"`); continue; }
         if (!target[link.scheme].has(link.id)) err(dw, `broken internal link ${link.scheme}:${link.domain ? link.domain + '/' : ''}${link.id}`);
+      }
+      if (anchorBaseline) {
+        const claims = claimCitations(doc.body);
+        const anchored = new Set((doc.data?.references ?? []).filter((r) => (r.anchors ?? []).length).map((r) => r.id));
+        for (const [id, examples] of claims) {
+          if (anchored.has(id) || !refIds.has(id)) continue;
+          if (anchorBaseline.some((b) => b.file === dw && b.ref === id)) continue;
+          err(dw, `reference "${id}" is cited next to numeric or must/should claims but has no anchors (e.g. "${examples[0]}"); add an anchor: a verbatim quote from the source for each number, default or must/should claim`);
+        }
+        for (const b of anchorBaseline) {
+          if (b.file !== dw) continue;
+          if (anchored.has(b.ref) || !claims.has(b.ref)) warn(dw, `anchor baseline entry for "${b.ref}" is stale (the reference is anchored or no longer cited next to a claim); remove it from research/anchor-baseline.json`, 'stale-anchor-baseline');
+        }
       }
       const words = wordCount(doc.body);
       let budget = WORD_BUDGET[type];

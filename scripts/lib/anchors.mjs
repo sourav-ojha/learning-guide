@@ -2,6 +2,8 @@
 // supports a specific claim. The check is mechanical: does the quote still appear in the page?
 // It cannot judge whether the quote supports the claim; that stays a human/reviewer decision.
 
+import { stripCode } from './content.mjs';
+
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', ndash: '-', mdash: '-', hellip: '...', rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"' };
 
 export function htmlToText(html) {
@@ -53,6 +55,32 @@ export function staleReferences(domains, today) {
     for (const doc of [...d.documents, ...d.caseStudies]) {
       for (const r of doc.data?.references ?? []) {
         if (r.verify_by && String(r.verify_by).slice(0, 10) <= today) out.push({ file: doc.file, id: r.id, verify_by: String(r.verify_by).slice(0, 10), volatility: r.volatility ?? null });
+      }
+    }
+  }
+  return out;
+}
+
+// ---- Anchor gate: which references carry numeric or must/should claims -------------------------------
+// A reference that is cited next to a number with a unit, a limit, a default or must/should/never wording
+// is carrying a claim that can drift or be overstated, so it needs at least one anchor. The check is
+// per reference, not per sentence (an anchor does not record which sentence it backs), and it is a
+// heuristic: it proves a reference is anchored, not that every claim next to it is.
+export const NUMERIC_CLAIM_RE = /\b\d[\d,.]*\s?(?:ms|s|sec|seconds?|minutes?|mins?|hours?|days?|bytes?|[KMG]i?B|bits?|%|x|packets?|segments?|connections?|requests?|datagrams?|hosts?|entries|streams?|MSS|MTU)\b|\b\d{1,3}(?:,\d{3})+\b|\bports? \d+\b|\b\d+\/\d+\b/i;
+export const MODAL_CLAIM_RE = /\b(?:must(?: not)?|should(?: not)?|shall|never|required|requires?|defaults?|at most|at least|no more than|up to|MUST|SHOULD)\b/;
+
+// Map of reference id -> up to 3 example sentences, for every [@id] cited in a sentence that makes a
+// numeric or modal claim. Code blocks and inline code are ignored (see stripCode).
+export function claimCitations(body) {
+  const out = new Map();
+  for (const line of stripCode(body).split('\n')) {
+    for (const unit of line.split(/(?<=[.;:!?])\s+(?=[A-Z`*|(])/)) {
+      const ids = [...unit.matchAll(/\[@([a-z0-9-]+)\]/g)].map((m) => m[1]);
+      if (!ids.length || !(NUMERIC_CLAIM_RE.test(unit) || MODAL_CLAIM_RE.test(unit))) continue;
+      for (const id of ids) {
+        if (!out.has(id)) out.set(id, []);
+        const ex = out.get(id);
+        if (ex.length < 3) ex.push(unit.replace(/\s+/g, ' ').trim().slice(0, 110));
       }
     }
   }
