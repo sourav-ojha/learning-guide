@@ -19,6 +19,10 @@ references:
         supports: "recycling the oldest half-open entry fails at high attack rates or small backlogs"
       - quote: "it can prevent some fraction of legitimate connections from becoming fully established"
         supports: "shorter SYN-RECEIVED timer can stop some legitimate connections completing"
+      - quote: "The goal is to send a quick barrage of SYN segments from IP addresses (often spoofed) that will not generate replies to the SYN-ACKs that are produced."
+        supports: "The attacker sends SYNs from spoofed or unresponsive addresses, so the final ACK never arrives"
+      - quote: "a SYN flooding attack needs to send new barrages of bogus connection requests as soon as the TCBs from the previous barrage begin to be reclaimed"
+        supports: "The attacker times new SYN bursts to the moment old entries are reclaimed"
     org: IETF
     accessed: 2026-12-02
     section: "2 Attack Description; 3 Common Defenses"
@@ -57,6 +61,17 @@ references:
     org: CISA
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "DNS 28 to 54 see: TA13-088A [ 4 ] NTP 556.9"
+        supports: "Amplification factors: DNS 28 to 54, NTP 556.9"
+      - quote: "SSDP 30.8 SEARCH request"
+        supports: "SSDP amplification factor 30.8"
+      - quote: "CLDAP [ 7 ] 56 to 70"
+        supports: "CLDAP amplification factor 56 to 70"
+      - quote: "Memcached [ 25 ] 10,000 to 51,000"
+        supports: "memcached amplification factor 10,000 to 51,000"
+      - quote: "the destination server (or amplifier) responds to the victim (instead of the attacker), creating a reflected denial-of-service (DoS) attack"
+        supports: "You are the reflection target: inbound replies you never asked for"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -68,6 +83,10 @@ references:
     anchors:
       - quote: "It MUST NOT be used to help highly loaded servers"
         supports: "tcp_syncookies is a fallback, not for coping with legitimate load"
+      - quote: "Send out syncookies when the syn backlog queue of a socket overflows."
+        supports: "Linux sends syncookies only when the SYN backlog overflows (default 1)"
+      - quote: "you can set this knob to 2 to enable unconditionally generation of syncookies"
+        supports: "Setting tcp_syncookies to 2 generates syncookies unconditionally, for testing"
 ---
 
 ## Why it matters

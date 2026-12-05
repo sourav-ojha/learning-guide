@@ -50,6 +50,8 @@ references:
         supports: "SO_REUSEPORT must be set on every socket including the first, before bind"
       - quote: "all of the processes binding to the same address must have the same effective UID"
         supports: "SO_REUSEPORT sharers need the same effective UID (prevents port hijacking)"
+      - quote: "this option was set both in the previous program that performed a bind(2) to the port and in the program that wants to reuse the port"
+        supports: "On Linux both the old and new socket must set SO_REUSEADDR"
   - id: linux-bind2
     title: "bind(2) - Linux manual page"
     url: https://man7.org/linux/man-pages/man2/bind.2.html
@@ -119,6 +121,12 @@ references:
         supports: "ip_unprivileged_port_start is per network namespace"
       - quote: "They must not overlap with the ip_local_port_range. Default: 1024"
         supports: "ip_unprivileged_port_start defaults to 1024"
+      - quote: "Enable reuse of TIME-WAIT sockets for new connections when it is safe from protocol viewpoint."
+        supports: "tcp_tw_reuse: 0 disable, 1 global, 2 loopback only"
+      - quote: "2 - enable for loopback traffic only It should not be changed without advice/request of technical experts. Default: 2"
+        supports: "tcp_tw_reuse defaults to 2 (loopback traffic only), so it does not help off-host"
+      - quote: "Must be greater than or equal to ip_unprivileged_port_start."
+        supports: "Widen port range: the range must stay above privileged ports (ip_unprivileged_port_start)"
   - id: node-net
     title: "Node.js v22 documentation: Net"
     url: https://nodejs.org/docs/latest-v22.x/api/net.html
