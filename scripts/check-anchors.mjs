@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, loadAll } from './lib/content.mjs';
 import { htmlToText, quoteFound, staleReferences } from './lib/anchors.mjs';
+import { getPage } from './lib/page-cache.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null);
@@ -29,16 +30,9 @@ for (const d of domains) {
 }
 
 async function fetchText(url) {
-  try {
-    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(30000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; learning-guide-anchorcheck/0.1)' } });
-    if (!res.ok) return { error: `HTTP ${res.status}` };
-    const type = res.headers.get('content-type') ?? '';
-    if (!/text|html|xml/.test(type)) return { error: `unsupported content-type ${type}` };
-    const body = await res.text();
-    return { text: /html|xml/.test(type) ? htmlToText(body) : body };
-  } catch (e) {
-    return { error: String(e.cause?.code ?? e.name) };
-  }
+  const page = await getPage(url);
+  if (page.error) return page;
+  return { text: /html|xml/.test(page.type) ? htmlToText(page.body) : page.body };
 }
 
 const queue = [...byUrl.keys()];
@@ -46,7 +40,7 @@ const missing = [];
 const unverifiable = [];
 let checked = 0;
 await Promise.all(
-  Array.from({ length: 4 }, async () => {
+  Array.from({ length: 6 }, async () => {
     while (queue.length) {
       const url = queue.shift();
       const page = await fetchText(url);
