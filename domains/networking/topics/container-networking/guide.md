@@ -48,6 +48,8 @@ references:
     section: "Firewall backend; Docker on a router; Docker and ufw"
     kind: official-docs
     anchors:
+      - quote: "Docker creates firewall rules for bridge networks. No rules are created for ipvlan , macvlan or host networking."
+        supports: "Docker creates firewall rules for bridge networks only, none for ipvlan, macvlan or host"
       - quote: "Docker routes container traffic in the nat table, which means that packets are diverted before it reaches the INPUT and OUTPUT chains that ufw uses"
         supports: "Published-port traffic bypasses ufw's INPUT/OUTPUT chains"
       - quote: "it enables the sysctl settings net.ipv4.ip_forward and net.ipv6.conf.all.forwarding if they are not already enabled when it starts"

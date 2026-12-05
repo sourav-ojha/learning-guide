@@ -13,6 +13,10 @@ references:
     section: "3 Storing Responses; 3.5; 4.1 Calculating Cache Keys with the Vary Header Field; 4.2 Freshness; 4.3 Validation; 4.4 Invalidating Stored Responses; 5.2 Cache-Control"
     kind: spec
     anchors:
+      - quote: 'When presented with a request, a cache MUST NOT reuse a stored response unless'
+        supports: 'reuse needs a matching URI and method, matching Vary-nominated request headers, and a fresh, stale-allowed or validated response'
+      - quote: 'request header fields nominated by the stored response (if any) match those presented'
+        supports: 'headers named by Vary must match the stored request'
       - quote: 'A shared cache MUST NOT use a cached response to a request with an Authorization header field'
         supports: 'a shared cache must not reuse a response to an Authorization request unless a Cache-Control directive allows it'
       - quote: 'unless the response contains a Cache-Control field with a response directive'
@@ -62,7 +66,7 @@ references:
 
 ## Core ideas
 
-- A response is reusable only if it is storable, the request matches the stored one (method, URI, headers named by `Vary`), and it is fresh or successfully revalidated [@rfc9111].
+- A response is reusable only if it is storable, the request matches the stored one (method, URI, headers named by `Vary`), and it is fresh, allowed to be served stale, or successfully validated [@rfc9111].
 - Freshness is explicit (`s-maxage`, `max-age`, `Expires`) or heuristic; explicit always wins [@rfc9111].
 - Validation turns a stale entry into a cheap 304 using `ETag` or `Last-Modified` [@rfc9111][@rfc9110].
 - Shared caches (CDN, proxy) and private caches (browser) follow different rules; `private` and `s-maxage` target them separately [@rfc9111].
