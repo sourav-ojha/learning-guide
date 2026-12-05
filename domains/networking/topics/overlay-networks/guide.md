@@ -13,6 +13,15 @@ references:
     accessed: 2026-12-02
     section: "1 Introduction; 4.3 Physical Infrastructure Requirements; 5 VXLAN Frame Format"
     kind: spec
+    anchors:
+      - quote: "this value SHOULD be used by default as the destination UDP port"
+        supports: "VXLAN destination port 4789 is the IANA value that SHOULD be used by default"
+      - quote: "it is RECOMMENDED that the value be in the dynamic/private port range 49152-65535"
+        supports: "VXLAN source port hashed from inner headers, recommended within 49152-65535"
+      - quote: "It SHOULD be transmitted as zero"
+        supports: "VXLAN outer UDP checksum SHOULD be sent as zero"
+      - quote: "VTEPs MUST NOT fragment VXLAN packets"
+        supports: "VTEPs must not fragment VXLAN packets"
   - id: rfc8926
     title: "RFC 8926: Geneve: Generic Network Virtualization Encapsulation"
     url: https://www.rfc-editor.org/rfc/rfc8926
@@ -21,12 +30,20 @@ references:
     accessed: 2026-12-02
     section: "3 Geneve Encapsulation Details; 4 Implementation and Deployment Considerations"
     kind: spec
+    anchors:
+      - quote: "This results in a minimum total Geneve header size of 8 bytes and a maximum of 260 bytes"
+        supports: "Geneve header is 8 to 260 bytes in all"
+      - quote: "the maximum length of options MUST be assumed as options may vary on a per-packet basis"
+        supports: "Geneve tunnel MTU calculation must assume the maximum option length"
   - id: kernel-vxlan
     title: "Virtual eXtensible Local Area Networking documentation (Linux kernel)"
     url: https://www.kernel.org/doc/html/latest/networking/vxlan.html
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "pre-dates the IANA’s selection of a standard destination port number and uses the Linux-selected value by default"
+        supports: "Linux vxlan default port differs from IANA 4789 for backward compatibility"
   - id: cilium-routing
     title: "Routing (Cilium documentation)"
     url: https://docs.cilium.io/en/stable/network/concepts/routing/
@@ -34,6 +51,9 @@ references:
     accessed: 2026-12-02
     section: "Encapsulation; Native-Routing"
     kind: official-docs
+    anchors:
+      - quote: "(50 bytes per network packet for VXLAN)"
+        supports: "VXLAN costs 50 bytes of MTU in Cilium's accounting"
 ---
 
 ## Why it matters
