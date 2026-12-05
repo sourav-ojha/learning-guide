@@ -26,6 +26,16 @@ references:
         supports: "0-RTT data lacks the replay protection ordinary data has"
       - quote: "The length MUST NOT exceed 2^14 bytes"
         supports: "Record plaintext limited to 2^14 bytes (backs the record-protocol sentence)"
+      - quote: "The sender's certificate MUST come in the first CertificateEntry in the list"
+        supports: "The server sends its certificate first, followed by its intermediates; certificate failures are detected by the client"
+      - quote: "The length MUST NOT exceed 2^14 bytes"
+        supports: "Records hold at most 2^14 bytes of plaintext"
+      - quote: "Clients MUST only resume if the new SNI value is valid for the server certificate presented in the original session"
+        supports: "A client must not resume under an SNI the original certificate does not cover"
+      - quote: "a certificate that specifies a trust anchor MAY be omitted from the chain"
+        supports: "The root (trust anchor) may be omitted because the client must already have it"
+      - quote: "it SHOULD send an appropriate fatal alert and MUST close the connection"
+        supports: "Sending an alert is only a SHOULD, so some peers simply close without naming the offending parameter"
   - id: rfc5246
     title: "RFC 5246: The Transport Layer Security (TLS) Protocol Version 1.2"
     url: https://www.rfc-editor.org/rfc/rfc5246
@@ -59,6 +69,8 @@ references:
     anchors:
       - quote: "the server SHALL respond with a fatal \"no_application_protocol\" alert"
         supports: "No ALPN overlap yields no_application_protocol alert"
+      - quote: "then the server SHALL respond with a fatal \"no_application_protocol\" alert"
+        supports: "With no overlap the server must send the fatal no_application_protocol alert"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -129,6 +141,12 @@ references:
         supports: "Session ticket encryption keys must be rotated regularly"
       - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake and instead SHOULD fail with a fatal-level"
         supports: "Server that does not recognise the SNI name should not continue and should fail with a fatal unrecognized_name (112) alert"
+      - quote: "Implementations SHOULD support TLS 1.3 [ RFC8446 ] and, if implemented, MUST prefer to negotiate TLS 1.3 over earlier versions of TLS"
+        supports: "Implementations should support TLS 1.3 and, if implemented, must prefer it"
+      - quote: "Implementations MUST support TLS 1.2"
+        supports: "Current guidance: implementations must support TLS 1.2"
+      - quote: "encryption keys MUST be changed regularly, e.g., once every week, so as not to negate the benefits of forward secrecy"
+        supports: "Self-encrypted tickets require distributing and rotating ticket keys, and stale ticket keys undermine forward secrecy"
   - id: rfc8470
     title: "RFC 8470: Using Early Data in HTTP"
     url: https://www.rfc-editor.org/rfc/rfc8470
@@ -227,6 +245,8 @@ references:
         supports: "tls.connect rejectUnauthorized default true; on failure the error event carries err.code"
       - quote: "unable to verify the first certificate"
         supports: "Verify error code UNABLE_TO_VERIFY_LEAF_SIGNATURE means the first certificate could not be verified"
+      - quote: "An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "rejectUnauthorized defaults to true; on failure the error event carries the OpenSSL verification code in err.code"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -284,7 +304,7 @@ TLS turns a reliable byte stream ([TCP](topic:tcp)) into a channel where the ser
 
 - TLS gives server authentication, confidentiality and tamper detection, but "endpoint" means wherever TLS is terminated, often a load balancer rather than your process [@rfc8446].
 - A TLS 1.3 full handshake costs one round trip, TLS 1.2 two; add one for TCP. Resumption in TLS 1.3 saves bytes and signature CPU, not a round trip [@rfc8446] [@rfc5246].
-- Certificate failures are detected by the client, against that client's own trust store, and the server must send its intermediates [@rfc8446] [@rfc5280].
+- Certificate failures are detected by the client, against that client's own trust store, and the server has to send its intermediates after its own certificate, because the client cannot be assumed to hold them (inference: RFC 8446 specifies the order of the chain, not that intermediates must be sent) [@rfc8446] [@rfc5280].
 - SNI picks the certificate and ALPN picks the protocol; a missing or wrong SNI usually shows up as a name mismatch [@rfc6066] [@rfc7301].
 - 0-RTT data can be replayed, so send only replay-safe requests with it [@rfc8446] [@rfc8470].
 

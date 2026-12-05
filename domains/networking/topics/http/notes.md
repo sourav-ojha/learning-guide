@@ -20,6 +20,18 @@ references:
         supports: "Unknown status codes are treated as the x00 of their class"
       - quote: "An origin server MUST generate an Allow header field in a 405"
         supports: "405 must carry Allow"
+      - quote: "fields that are only intended for the immediate recipient (\"hop-by-hop\") from those fields that are intended for all recipients on the chain"
+        supports: "Some fields describe the message end to end; others apply only to one connection (hop-by-hop)"
+      - quote: "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent"
+        supports: "A client should not auto-retry a non-idempotent request unless it knows the operation is idempotent or was never applied"
+      - quote: "status codes 301 and 302 have been adjusted to allow a POST request to be redirected as GET"
+        supports: "301/302 allow a client to rewrite POST to GET"
+      - quote: "the user agent MUST NOT change the request method if it performs an automatic redirection to that URI"
+        supports: "307 forbids changing the method on automatic redirection"
+      - quote: "remove any header or trailer field(s) from the message with the same name as the connection- option, and then remove the Connection header field itself"
+        supports: "Connection lists hop-by-hop field names; an intermediary must delete every field it names, then Connection itself, before forwarding"
+      - quote: "An origin server SHOULD send an ETag for any selected representation for which detection of changes can be reasonably and consistently determined"
+        supports: "Return an ETag on mutable resources so writes can be made conditional"
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
@@ -34,6 +46,12 @@ references:
         supports: "Responses to HEAD and 1xx, 204, 304 responses end at the first empty line after the header fields"
       - quote: "regardless of the header fields present in the message, and thus cannot contain a message body or trailer section"
         supports: "1xx, 204, 304 and HEAD responses never have a body, whatever the headers say"
+      - quote: "the Transfer- Encoding overrides the Content- Length"
+        supports: "HTTP/1.1 body length: Transfer-Encoding overrides Content-Length"
+      - quote: "the server MUST close the connection after responding to such a request to avoid the potential attacks"
+        supports: "A server may reject a request with both Content-Length and Transfer-Encoding and must close the connection after responding"
+      - quote: "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field"
+        supports: "An HTTP/1.1 request without Host, or with more than one, must get 400"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -74,6 +92,8 @@ references:
         supports: "a 429 must not be stored by a cache"
       - quote: "MAY include a Retry-After header indicating how long to wait before making a new request"
         supports: "429 may carry Retry-After"
+      - quote: "The 428 status code indicates that the origin server requires the request to be conditional"
+        supports: "Require conditional requests on writes: 428 when the precondition header is absent"
     org: IETF
     author: M. Nottingham, R. Fielding
     published: 2012-04
