@@ -17,6 +17,10 @@ references:
         supports: "Client MUST fail the connection if Sec-WebSocket-Accept is not the value derived from the key"
       - quote: "Upon receipt of a Ping frame, an endpoint MUST send a Pong frame in response, unless it already received a Close frame."
         supports: "Ping must be answered with a Pong unless a Close frame was already received"
+      - quote: "the server MUST abort the WebSocket handshake described in this section and instead send an appropriate HTTP error code (such as 426 Upgrade Required)"
+        supports: "For an unsupported version the server must abort the handshake with an HTTP error such as 426 Upgrade Required"
+      - quote: "All control frames MUST have a payload length of 125 bytes or less"
+        supports: "Control frames are limited to 125 bytes"
   - id: grpc-http2
     title: "gRPC over HTTP2"
     url: https://github.com/grpc/grpc/blob/master/doc/PROTOCOL-HTTP2.md

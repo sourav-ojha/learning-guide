@@ -51,6 +51,8 @@ references:
     anchors:
       - quote: "a client can be told to stop reconnecting using the HTTP 204 No Content response code"
         supports: "HTTP 204 stops SSE reconnection"
+      - quote: "authors can include a comment line (one starting with a ':' character) every 15 seconds or so"
+        supports: "SSE keep-alive hint comment line about every 15 s"
   - id: nginx-websocket
     title: "nginx: WebSocket proxying"
     url: https://nginx.org/en/docs/http/websocket.html
@@ -60,6 +62,8 @@ references:
     anchors:
       - quote: "it is not passed from a client to proxied server"
         supports: "Upgrade is hop-by-hop and not passed to the proxied server"
+      - quote: "By default, the connection will be closed if the proxied server does not transmit any data within 60 seconds."
+        supports: "nginx proxy idle default closes after 60 s without data from the upstream; ping frames fix it"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html

@@ -21,6 +21,12 @@ references:
         supports: "servers without a connection-continuity solution should set disable_active_migration"
       - quote: "this version of QUIC does not allow servers to migrate"
         supports: "only clients migrate in version 1"
+      - quote: "This leads to two levels of data flow control in QUIC"
+        supports: "Flow control has two levels, per stream and per connection"
+      - quote: "Senders MUST NOT send data in excess of either limit."
+        supports: "a sender must not exceed either flow control limit"
+      - quote: "Connection IDs are independently selected by endpoints; each endpoint selects the connection IDs that its peer uses."
+        supports: "Each endpoint picks the IDs its peer must use"
   - id: rfc9001
     title: "RFC 9001: Using TLS to Secure QUIC"
     url: https://www.rfc-editor.org/rfc/rfc9001
