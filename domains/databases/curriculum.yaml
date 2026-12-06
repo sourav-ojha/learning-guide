@@ -11,7 +11,7 @@ topics:
     difficulty: basic
     importance: essential
     core: true
-    status: planned
+    status: draft
     objectives:
       - "Explain how primary keys, foreign keys and constraints enforce correctness in the database rather than the application"
       - "Predict the result of a join and of NULL comparisons, including NOT IN with NULLs"
