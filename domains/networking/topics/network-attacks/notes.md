@@ -75,6 +75,11 @@ references:
     org: CISA
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "DNS 28 to 54 see: TA13-088A [ 4 ] NTP 556.9 see: TA14-013A"
+        supports: "DNS 28 to 54, NTP 556.9 bandwidth amplification factor"
+      - quote: "Memcached [ 25 ] 10,000 to 51,000"
+        supports: "memcached 10,000 to 51,000 bandwidth amplification factor"
 ---
 
 ## Core ideas

@@ -55,6 +55,10 @@ references:
         supports: "DAD must be performed on every unicast address before assignment, whatever its source"
       - quote: "An address assigned to an interface whose use is discouraged, but not forbidden"
         supports: "deprecated addresses: use discouraged, not forbidden"
+      - quote: "If the sum of the prefix length and interface identifier length does not equal 128 bits, the Prefix Information option MUST be ignored."
+        supports: "SLAAC: prefix plus interface identifier must be 128 bits"
+      - quote: "\"autonomous address-configuration flag\", indicates whether or not the option even applies to stateless autoconfiguration"
+        supports: "SLAAC: the host appends an interface identifier to each RA prefix whose A (autonomous address-configuration) flag is set"
   - id: rfc8305
     title: "RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency"
     url: https://www.rfc-editor.org/rfc/rfc8305

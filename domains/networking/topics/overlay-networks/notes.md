@@ -28,6 +28,10 @@ references:
         supports: "VXLAN header is 8 bytes"
       - quote: "UDP Checksum: It SHOULD be transmitted as zero."
         supports: "VXLAN outer UDP checksum SHOULD be zero"
+      - quote: "assigned the value 4789 for the VXLAN UDP port, and this value SHOULD be used by default as the destination UDP port"
+        supports: "VXLAN destination port 4789 SHOULD be used by default"
+      - quote: "UDP Checksum: It SHOULD be transmitted as zero."
+        supports: "VXLAN outer UDP checksum SHOULD be zero"
   - id: rfc8926
     title: "RFC 8926: Geneve: Generic Network Virtualization Encapsulation"
     url: https://www.rfc-editor.org/rfc/rfc8926

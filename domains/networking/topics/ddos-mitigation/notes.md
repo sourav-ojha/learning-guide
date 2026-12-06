@@ -19,12 +19,19 @@ references:
         supports: "Bandwidth floods cannot usefully be filtered at the server once the link is saturated"
       - quote: "Such flows need to be filtered at some point closer to the attacker."
         supports: "Such flows need to be filtered closer to the attacker"
+      - quote: "Filtering these attacks at the server does no good because the traffic has already traversed the link that is the scarce resource."
+        supports: "Filtering a bandwidth flood at the victim's server does no good once the link is full; it must happen closer to the attacker"
   - id: cisa-ta14-017a
     title: "UDP-Based Amplification Attacks (Alert TA14-017A)"
     url: https://www.cisa.gov/news-events/alerts/2014/01/17/udp-based-amplification-attacks
     org: CISA
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "DNS 28 to 54 see: TA13-088A [ 4 ] NTP 556.9 see: TA14-013A"
+        supports: "DNS 28 to 54, NTP 556.9 bandwidth amplification factor"
+      - quote: "Memcached [ 25 ] 10,000 to 51,000"
+        supports: "memcached 10,000 to 51,000 bandwidth amplification factor"
   - id: rfc4987
     title: "RFC 4987: TCP SYN Flooding Attacks and Common Mitigations"
     url: https://www.rfc-editor.org/rfc/rfc4987
