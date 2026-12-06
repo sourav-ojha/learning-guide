@@ -43,6 +43,10 @@ references:
     anchors:
       - quote: "must be able to forward a datagram of 68 octets"
         supports: "Minimum IPv4 PMTU estimate is 68 octets"
+      - quote: "A host MUST not increase its estimate of the Path MTU in response to the contents of a Datagram Too Big message."
+        supports: "sender lowers its estimate and never raises it from that message"
+      - quote: "it MUST reduce its estimate of the PMTU for the relevant path, based on the value of the Next-Hop MTU field in the message"
+        supports: "a router replies with Destination Unreachable carrying the next-hop MTU; sender lowers its estimate"
   - id: rfc8201
     title: "RFC 8201: Path MTU Discovery for IP version 6"
     url: https://www.rfc-editor.org/rfc/rfc8201

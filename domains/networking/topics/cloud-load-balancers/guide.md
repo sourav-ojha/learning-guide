@@ -81,6 +81,8 @@ references:
         supports: "NLB cross-zone load balancing defaults to off"
       - quote: "Elastic Load Balancing sets the idle timeout value for UDP flows to 120 seconds."
         supports: "NLB UDP flows idle out at 120 s"
+      - quote: "Indicates whether cross-zone load balancing is enabled. The default is false"
+        supports: "NLB cross-zone is off by default; NLB defaults to off"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html

@@ -21,6 +21,10 @@ references:
         supports: "Serial number must not simply be decreased"
       - quote: "increment the serial number, several times, until it has reached the value desired. At each step, wait until all secondary servers have updated"
         supports: "to make a serial smaller, increment it stepwise and wait for all secondaries at each step"
+      - quote: "It is recommended that three servers be provided for most organisation level zones, with at least one which must be well removed from the others."
+        supports: "Run at least two, preferably three, authoritative servers in separate failure domains"
+      - quote: "The DNS specification and domain name registration rules require at least two servers for every zone."
+        supports: "Run at least two authoritative servers"
   - id: rfc9364
     title: "RFC 9364: DNS Security Extensions (DNSSEC)"
     url: https://www.rfc-editor.org/rfc/rfc9364

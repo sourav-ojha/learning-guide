@@ -65,6 +65,8 @@ references:
         supports: "NLB TCP idle timeout default 350 s, range 60-6000 s"
       - quote: "idle timeout value for UDP flows to 120 seconds. This cannot be changed."
         supports: "NLB UDP flow idle timeout is fixed at 120 s"
+      - quote: "Indicates whether cross-zone load balancing is enabled. The default is false"
+        supports: "NLB cross-zone is off by default; NLB defaults to off"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html
