@@ -70,6 +70,8 @@ references:
     anchors:
       - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default"
         supports: "Public NAT gateway defaults to 2 Elastic IPs; quota request can raise it"
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination."
+        supports: "AWS NAT gateway connections: each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (IP, port, protocol)"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html

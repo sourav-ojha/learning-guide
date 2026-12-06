@@ -51,6 +51,10 @@ references:
         supports: "With no healthy endpoint, traffic goes to all endpoints"
       - quote: "the security groups of your endpoints must also allow ICMP traffic"
         supports: "Endpoint security groups must allow ICMP for PMTUD"
+      - quote: "By default, the weight for an endpoint is 128—that is, half of the maximum value for a weight, 255."
+        supports: "weights (default 128, max 255) split traffic within a group"
+      - quote: "increase (dial up) or decrease (dial down) the percentage of traffic to a specific endpoint group"
+        supports: "Traffic dials cap a group's share of traffic"
 ---
 
 ## Why it matters

@@ -38,6 +38,10 @@ references:
         supports: "NAT gateway limit of 55,000 simultaneous connections per unique destination per IPv4 address"
       - quote: "supports 5 Gbps of bandwidth and automatically scales up to 100 Gbps"
         supports: "NAT gateway bandwidth 5 Gbps, scaling to 100 Gbps"
+      - quote: "You can increase this limit by associating up to 8 IPv4 addresses to your NAT gateways (1 primary IPv4 address and 7 secondary IPv4 addresses)."
+        supports: "Zonal NAT: up to 8 IPv4 addresses (1 primary + 7 secondary)"
+      - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default."
+        supports: "default 2 Elastic IPs on a public gateway"
   - id: subnet-sizing
     title: "Amazon VPC User Guide: Subnet CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/subnet-sizing.html

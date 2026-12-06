@@ -81,6 +81,8 @@ references:
         supports: "VPN MTU 1446, MSS 1406"
       - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery."
         supports: "AWS Site-to-Site VPN has no Path MTU Discovery"
+      - quote: "Maximum bandwidth per standard VPN tunnel Up to 1.25 Gbps"
+        supports: "Site-to-Site VPN standard tunnel up to 1.25 Gbps"
 ---
 
 ## Core ideas
