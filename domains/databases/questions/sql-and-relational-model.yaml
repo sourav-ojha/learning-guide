@@ -1,0 +1,44 @@
+topic: sql-and-relational-model
+questions:
+  - id: sql-and-relational-model-1
+    kind: diagnose
+    scenario: "A job emails users who have never placed an order. It runs SELECT email FROM users WHERE id NOT IN (SELECT user_id FROM orders). It worked for months; after guest checkout was added, orders.user_id became nullable and the job now sends nothing, with no error."
+    question: "Why did the job stop finding users, and how do you rewrite the query?"
+    answer: "Guest orders have user_id NULL. When the subquery returns a NULL, NOT IN is null rather than true for every user who has no order, so WHERE discards all of them. Rewrite as SELECT email FROM users u WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.user_id = u.id), which only asks whether a matching order exists."
+    section: "How it works"
+    refs: [pg-subquery, pg-comparison]
+  - id: sql-and-relational-model-2
+    kind: predict
+    scenario: "A table payments has 10 rows. 4 have status 'failed', 3 have status 'ok' and 3 have status NULL because the provider has not answered yet."
+    question: "How many rows does SELECT count(*) FROM payments WHERE status <> 'failed' return, and why?"
+    answer: "3. For the NULL rows, status <> 'failed' yields null, not true, and WHERE keeps only rows where the condition is true. To include them, write WHERE status IS DISTINCT FROM 'failed'."
+    section: "How it works"
+    refs: [pg-comparison, pg-joins]
+  - id: sql-and-relational-model-3
+    kind: diagnose
+    scenario: "A report should list every customer with their paid orders, showing customers without paid orders too. The query is SELECT c.name, o.id FROM customers c LEFT JOIN orders o ON o.customer_id = c.id WHERE o.status = 'paid'. Customers without paid orders never appear."
+    question: "What is wrong and what is the fix?"
+    answer: "The status filter is in WHERE, which runs after the join. Customers without a paid order have NULL in o.status after the left join, so WHERE removes them and the query behaves like an inner join. Move the condition into the join: LEFT JOIN orders o ON o.customer_id = c.id AND o.status = 'paid'."
+    section: "How it works"
+    refs: [pg-joins]
+  - id: sql-and-relational-model-4
+    kind: decide
+    scenario: "You are adding a table invoices with customer_id referencing customers(id). Customers are rarely deleted, but support often looks up all invoices of one customer, and GDPR deletion requests remove a customer."
+    question: "What do you add besides the foreign key constraint, and which ON DELETE behaviour do you choose?"
+    answer: "Add an index on invoices(customer_id): the foreign key does not create one, and both the lookup and each customer delete (which must check for referencing invoices) would otherwise scan the table. Keep the default NO ACTION rather than CASCADE, because invoices are independent records that a deletion process should handle explicitly, not remove as a side effect."
+    section: "Trade-offs"
+    refs: [pg-constraints]
+  - id: sql-and-relational-model-5
+    kind: explain
+    scenario: "A column discount_pct has CHECK (discount_pct BETWEEN 0 AND 100). A bug writes rows without a discount and they are accepted. Separately, a UNIQUE (tenant_id, external_ref) constraint still allows two rows with tenant 7 and external_ref NULL."
+    question: "Why did the database accept both, and what would make it reject them?"
+    answer: "A CHECK is satisfied when its expression is null, and a missing value with no default is NULL, so the row passes; add NOT NULL. A unique constraint treats two NULLs as not equal by default, so duplicates with a NULL are allowed; declare the column NOT NULL or use UNIQUE NULLS NOT DISTINCT."
+    section: "How it works"
+    refs: [pg-constraints, pg-ddl-default]
+  - id: sql-and-relational-model-6
+    kind: explain
+    scenario: "An analyst notices that order ids jump from 1041 to 1043 and suspects that an order was deleted without trace."
+    question: "Is a gap in a generated id evidence of a deleted row?"
+    answer: "No. A value taken from the sequence behind an identity column is not reused when the inserting transaction fails, so a failed or rolled-back insert leaves a gap. Ids identify rows; they are not a count or an audit log. Use an audit table or timestamps to prove deletions."
+    section: "Practical examples"
+    refs: [pg-sequence]
