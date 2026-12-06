@@ -19,6 +19,19 @@ Catch column: **code** = a script fails the build or the weekly report; **review
 | L11 | Output samples that disagree with the prose or with the man page (separator, field order, units). | Check each field described in prose against the sample and the man page. Where versions differ, say so or do not describe the field. | reviewer |
 | L12 | A "fix" for one phrase leaves the same wording elsewhere (guide vs notes vs glossary vs questions). | Search the repository for the old phrase and the number before finishing, and change every occurrence or list why not. | author |
 
+## Watch-list for new domains (anticipated, not yet found in a review)
+
+These are not numbered L-entries because no review has found them here yet. They are the same classes as L3 to L6 in the form they usually take in a database domain. A reviewer checks them first on a database topic; when one is actually found, promote it to a numbered entry with the finding that proves it.
+
+| Class | Typical form | Rule |
+|---|---|---|
+| Engine and version scope (L4, L6) | A PostgreSQL behaviour stated for "databases", or a default stated without a major version (`wal_level`, `max_connections`, `autovacuum_*`, `default_toast_compression`, isolation behaviour). | Name the engine and the major version in the sentence. Default values come from the versioned documentation page, never from "current" docs. Set `volatility: fast` for settings whose default changed within the last three majors. |
+| Isolation and guarantee wording (L3, L10) | "Postgres prevents phantom reads at REPEATABLE READ"; "ACID" used for a feature that guarantees only part of it; "serializable" meaning snapshot isolation. | Quote the isolation-level table or the sentence that names the anomaly. Copy the SQL-standard level and the engine's actual behaviour separately when they differ. |
+| Performance numbers (L5) | "An index makes this 100x faster"; "the planner picks a seq scan under 10% selectivity". | No performance number without the workload, data size, hardware and version in the sentence. Planner behaviour is shown with a labelled `EXPLAIN` output block (L1), not stated as a rule of thumb. |
+| Cost model as fact (L2) | Cost units and costs from `EXPLAIN` read as time. | Say that planner costs are relative estimates; anchor the sentence in the planner documentation. |
+| Operational advice as universal (L4) | "Always use pgbouncer"; "set `shared_buffers` to 25% of RAM". | Mark as a rule of thumb with its source, or as inference (L2). A tuning figure needs the version and the workload it was given for. |
+| Extension or managed-service behaviour (L4) | RDS, Aurora, Cloud SQL or an extension changes a default or a limit. | Say which one. Vendor limits (storage, connections, failover time) are `volatility: fast`. |
+
 ## Procedure for an author
 
 Before finishing a run that changed cited wording: for each added or rewritten sentence, find its row above, if any, and check it. List in the report under "Lessons checked" the L-numbers that applied and what you did. If a row did not apply, do not list it.
