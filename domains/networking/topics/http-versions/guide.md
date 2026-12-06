@@ -15,6 +15,8 @@ references:
     anchors:
       - quote: "a user agent should not pipeline requests after a non-idempotent method, until the final response status code for that method has been received"
         supports: "client should not pipeline after a non-idempotent method until its response arrives"
+      - quote: "HTTP/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection."
+        supports: "Connections are persistent by default in HTTP/1.1"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -29,6 +31,10 @@ references:
         supports: "SETTINGS_MAX_CONCURRENT_STREAMS initially unlimited; recommended no lower than 100"
       - quote: "note, however, that tcp head-of-line blocking is not addressed by this protocol"
         supports: "TCP head-of-line blocking is not addressed by HTTP/2"
+      - quote: "HTTP/2 connections over TLS MUST use protocol negotiation in TLS"
+        supports: "Over TLS, HTTP/2 uses ALPN identifier and connections MUST use protocol negotiation in TLS"
+      - quote: "HTTP/2 over TLS uses the \"h2\" protocol identifier."
+        supports: "HTTP/2 over TLS uses the h2 ALPN identifier"
   - id: rfc9114
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114

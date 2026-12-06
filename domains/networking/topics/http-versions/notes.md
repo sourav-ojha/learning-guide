@@ -15,6 +15,8 @@ references:
     anchors:
       - quote: "http/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection"
         supports: "HTTP/1.1 connections are persistent by default"
+      - quote: "it MUST send the corresponding responses in the same order that the requests were received"
+        supports: "Pipelining exists in the spec but responses must come back in order"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -29,6 +31,8 @@ references:
         supports: "flow control applies only to DATA frames"
       - quote: "initially, there is no limit to this value. it is recommended that this value be no smaller than 100"
         supports: "SETTINGS_MAX_CONCURRENT_STREAMS initially unlimited; recommended no lower than 100"
+      - quote: "the dynamic table size for the HPACK decoder and encoder at both endpoints starts at 4,096 bytes"
+        supports: "HPACK dynamic table starts at 4,096 bytes"
   - id: rfc9114
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114
