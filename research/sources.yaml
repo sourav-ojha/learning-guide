@@ -59,3 +59,26 @@ domains:
       - { id: rfc-editor, url: "https://www.rfc-editor.org/rfcrss.xml" }
     # A feed item is kept only if its title or summary matches one of these (case-insensitive, word-prefix).
     keywords: [network, tcp, udp, quic, dns, http, tls, bgp, routing, route, latency, load balanc, proxy, cdn, anycast, outage, incident, postmortem, post-mortem, ipv6, ipv4, vpc, packet, ddos, firewall, kernel, ebpf, congestion, certificate, mtu, nat, socket, wireguard, vpn, kubernetes, envoy, "connection"]
+  databases:
+    trusted_hosts:
+      - { host: www.postgresql.org, tier: 2, note: "Official documentation. Always cite the versioned page (/docs/<major>/...), never /docs/current" }
+      - { host: wiki.postgresql.org, tier: 3, note: Community wiki; secondary to the manual }
+      - { host: git.postgresql.org, tier: 2, note: Source (canonical for behaviour the manual does not state) }
+      - { host: www.iso.org, tier: 1, note: SQL standard (paywalled; cite the manual's conformance notes instead where possible) }
+      - { host: www.pgbouncer.org, tier: 2 }
+      - { host: pgbackrest.org, tier: 2 }
+      - { host: docs.aws.amazon.com, tier: 2, note: RDS and Aurora PostgreSQL; managed-service limits only }
+      - { host: cloud.google.com, tier: 2, note: Cloud SQL and AlloyDB; managed-service limits only }
+      - { host: learn.microsoft.com, tier: 2, note: Azure Database for PostgreSQL; managed-service limits only }
+      - { host: aws.amazon.com, tier: 3, note: Blogs and post-event summaries }
+      - { host: github.blog, tier: 3 }
+      - { host: engineering.fb.com, tier: 3 }
+      - { host: www.cybertec-postgresql.com, tier: 3 }
+      - { host: www.enterprisedb.com, tier: 3 }
+      - { host: www.crunchydata.com, tier: 3 }
+      - { host: www.vldb.org, tier: 4 }
+      - { host: dl.acm.org, tier: 4 }
+    feeds:
+      - { id: postgresql-news, url: "https://www.postgresql.org/news.rss" }
+      - { id: github-engineering, url: "https://github.blog/engineering/feed/" }
+    keywords: [postgres, postgresql, database, sql, index, vacuum, mvcc, transaction, isolation, replication, wal, query plan, lock, deadlock, backup, failover, pgbouncer, partition, outage, incident, postmortem, post-mortem]

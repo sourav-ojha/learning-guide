@@ -104,11 +104,20 @@ export function overlap(sentence, supports) {
 }
 
 // Returns {total, covered, uncovered: [{sentence, refs, best}]} for one document.
+// Fenced blocks removed, inline code kept (backticks dropped) so its words still count for matching.
+function keepInlineCode(body) {
+  return String(body).replace(/^(```|~~~)[\s\S]*?^\1[^\n]*$/gm, '').replace(/`([^`\n]+)`/g, '$1');
+}
+
 export function claimCoverage(body, references, threshold = 0.5) {
   const byId = new Map((references ?? []).map((r) => [r.id, r]));
   const res = { total: 0, covered: 0, uncovered: [] };
-  for (const line of stripCode(body).split('\n')) {
-    for (const unit of line.split(/(?<=[.;:!?])\s+(?=[A-Z`*|(])/)) {
+  // Matching keeps the words inside inline code (`net.ipv4.ip_forward`, `-p 8080:80`) because the
+  // anchor's supports line names them; only fenced blocks are dropped. A table row is one unit, since
+  // its cells are not sentences and splitting them leaves a fragment with no subject.
+  for (const line of keepInlineCode(body).split('\n')) {
+    const units = line.trimStart().startsWith('|') ? [line] : line.split(/(?<=[.;:!?])\s+(?=[A-Z`*|(])/);
+    for (const unit of units) {
       const ids = [...new Set([...unit.matchAll(/\[@([a-z0-9-]+)\]/g)].map((m) => m[1]))];
       if (!ids.length || !(NUMERIC_CLAIM_RE.test(unit) || MODAL_CLAIM_RE.test(unit))) continue;
       res.total++;

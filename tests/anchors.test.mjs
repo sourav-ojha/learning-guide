@@ -49,3 +49,11 @@ test('claimCoverage: code and uncited sentences are ignored; overlap handles emp
   assert.equal(c.total, 0);
   assert.equal(overlap('anything', ''), 0);
 });
+
+test('claimCoverage: inline code words count for matching and a table row is one unit', () => {
+  const refs = [{ id: 'k', anchors: [{ quote: 'q'.repeat(20), supports: 'ip_forward is 0 by default on Linux' }] }];
+  const row = '| Linux router does not forward | `ip_forward` is 0 by default [@k] |';
+  const c = claimCoverage(row, refs);
+  assert.equal(c.total, 1);
+  assert.equal(c.covered, 1);
+});
