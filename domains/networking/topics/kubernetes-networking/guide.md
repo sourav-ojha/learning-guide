@@ -12,6 +12,15 @@ references:
     accessed: 2026-12-03
     section: "The Kubernetes network model"
     kind: official-docs
+    anchors:
+      - quote: "Pods can communicate with each other directly, without the use of proxies or address translation (NAT)"
+        supports: "Pods reach each other across nodes without proxies or NAT"
+      - quote: "Pod network namespace setup is handled by system-level software implementing the Container Runtime Interface"
+        supports: "The container runtime (via CRI) sets up the pod network namespace; Kubernetes itself implements only part of the model"
+      - quote: "The pod network itself is managed by a pod network implementation"
+        supports: "A plugin (pod network implementation) provides the pod network"
+      - quote: "Kubernetes provides a default implementation of service proxying, called kube-proxy"
+        supports: "kube-proxy handles Services by default"
   - id: k8s-service
     title: "Kubernetes documentation: Service"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
@@ -19,6 +28,15 @@ references:
     accessed: 2026-12-03
     section: "Defining a Service; Virtual IP mechanism for Services, using iptables mode"
     kind: official-docs
+    anchors:
+      - quote: "By default and for convenience, the targetPort is set to the same value as the port field."
+        supports: "targetPort defaults to port"
+      - quote: "By default and for convenience, the targetPort is set to the same value as the port field."
+        supports: "A Service has a selector, a port and a targetPort (targetPort defaults to port)"
+      - quote: "This is the default that is used if you don't explicitly specify a type for a Service."
+        supports: "Service types: ClusterIP is the default type"
+      - quote: "ExternalName Maps the Service to the contents of the externalName field"
+        supports: "Service types (ClusterIP default, NodePort, LoadBalancer, ExternalName, headless) are listed in the Service docs"
   - id: k8s-vips
     title: "Kubernetes documentation: Virtual IPs and Service Proxies"
     url: https://kubernetes.io/docs/reference/networking/virtual-ips/
@@ -26,6 +44,15 @@ references:
     accessed: 2026-12-03
     section: "iptables proxy mode"
     kind: official-docs
+    anchors:
+      - quote: "A backend is chosen (either based on session affinity or randomly)"
+        supports: "backend chosen at random unless session affinity applies"
+      - quote: "In Kubernetes 1.37, this is iptables"
+        supports: "iptables is the default kube-proxy mode in Kubernetes 1.37"
+      - quote: "a future version of Kubernetes will change the default to nftables"
+        supports: "nftables is planned as a future default kube-proxy mode"
+      - quote: "Feature state: Deprecated since Kubernetes v1.35 This proxy mode is only available on Linux nodes. The ipvs proxy mode is deprecated"
+        supports: "IPVS mode is deprecated since Kubernetes v1.35"
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
@@ -40,6 +67,17 @@ references:
     accessed: 2026-12-03
     section: "Installation; Network Plugin Requirements"
     kind: official-docs
+    anchors:
+      - quote: "using the cni-bin-dir and network-plugin command-line parameters. These command-line parameters were removed in Kubernetes 1.24"
+        supports: "cni-bin-dir and network-plugin flags removed in 1.24"
+      - quote: "the Container Runtime must be configured to load the CNI plugins required to implement the Kubernetes network model"
+        supports: "The container runtime, not the kubelet, loads the CNI plugins"
+      - quote: "Kubernetes also requires the container runtimes to provide a loopback interface"
+        supports: "The runtime must provide the loopback interface"
+      - quote: "Implementing the loopback interface can be accomplished by re-using the CNI loopback plugin."
+        supports: "The loopback interface can reuse the CNI loopback plugin"
+      - quote: "If you want to enable hostPort support, you must specify portMappings capability"
+        supports: "hostPort needs a plugin with portMappings support"
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -47,6 +85,13 @@ references:
     accessed: 2026-12-03
     section: "The two sorts of pod isolation; The NetworkPolicy resource"
     kind: official-docs
+    anchors:
+      - quote: "both the egress policy on the source pod and the ingress policy on the destination pod need to allow the connection"
+        supports: "both ends must allow"
+      - quote: "By default, a pod is non-isolated for ingress; all inbound connections are allowed."
+        supports: "Pods are non-isolated by default"
+      - quote: "A pod is isolated for ingress if there is any NetworkPolicy that both selects the pod and has"
+        supports: "A pod becomes isolated for a direction when a policy selects it and lists that direction"
   - id: k8s-ingress
     title: "Kubernetes documentation: Ingress"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
@@ -54,6 +99,9 @@ references:
     accessed: 2026-12-03
     section: "What is Ingress?"
     kind: official-docs
+    anchors:
+      - quote: "You must have an Ingress controller to satisfy an Ingress."
+        supports: "Ingress needs a controller"
   - id: man-resolv
     title: "resolv.conf(5) - Linux manual page"
     url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
@@ -61,6 +109,13 @@ references:
     accessed: 2026-12-03
     section: "search; options (ndots)"
     kind: official-docs
+    anchors:
+      - quote: "Resolver queries having fewer than ndots dots (default is 1) in them will be attempted using each component of the search path in turn"
+        supports: "fewer dots than ndots: search path tried in turn"
+      - quote: "Sets a threshold for the number of dots which must appear in a name given to res_query(3) (see resolver(3) ) before an initial absolute query will be made."
+        supports: "ndots is a dot-count threshold before an initial absolute query is made"
+      - quote: "the name will be tried first as an absolute name before any search list elements are appended to it"
+        supports: "With enough dots a name is tried first as an absolute name"
 ---
 
 ## Why it matters
@@ -143,11 +198,11 @@ spec:
 | Ingress routes nothing | No controller [@k8s-ingress] | Check controller pods and IngressClass |
 | Slow or failing external lookups | Search-list expansion with ndots [@k8s-dns] | `resolv.conf`, packet capture of DNS |
 | Slow rule updates in large clusters | Per-Service and endpoint iptables rules [@k8s-vips] | Review kube-proxy sync config |
-| Stale rules after kube-proxy removed | Rules can persist until reboot [@k8s-vips] | Inspect nat table |
+| Stale rules after kube-proxy removed | Rules can persist, in some cases until reboot [@k8s-vips] | Inspect nat table |
 
 ## Trade-offs
 
-- **ClusterIP vs headless:** VIP load balancing per connection vs clients seeing all pod IPs [@k8s-dns].
+- **ClusterIP vs headless:** VIP load balancing (a backend is chosen when a client connects) vs clients seeing all pod IPs [@k8s-dns].
 - **LoadBalancer per Service vs Ingress or Gateway:** one provider load balancer each, vs shared L7 routing that needs a controller [@k8s-net] [@k8s-ingress].
 - **Ingress vs Gateway API:** Ingress is frozen; Gateway API is the recommended direction [@k8s-ingress].
 - **Lower ndots or FQDNs:** fewer wasted queries, but short names stop working for non-qualified lookups (derivation).

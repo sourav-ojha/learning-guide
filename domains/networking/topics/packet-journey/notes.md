@@ -43,6 +43,11 @@ references:
     accessed: 2026-11-30
     section: "Frame Format"
     kind: spec
+    anchors:
+      - quote: "thus the maximum length of an IP datagram sent over an Ethernet is 1500 octets"
+        supports: "Max IP datagram on Ethernet is 1500 bytes"
+      - quote: "The type field of the Ethernet frame must contain the value hexadecimal 0800"
+        supports: "EtherType 0x0800 means IPv4"
   - id: rfc1812
     title: "RFC 1812: Requirements for IP Version 4 Routers"
     url: https://www.rfc-editor.org/rfc/rfc1812
@@ -52,6 +57,11 @@ references:
     accessed: 2026-11-30
     section: "1 Introduction; 5.3.1 Time to Live (TTL)"
     kind: spec
+    anchors:
+      - quote: "The forwarder decrements (by at least one) and checks the packet's TTL"
+        supports: "router decrements TTL by at least one"
+      - quote: "the packet MUST be discarded, and if the destination is not a multicast address the router MUST send an ICMP Time Exceeded message"
+        supports: "at TTL zero drop plus ICMP Time Exceeded"
   - id: rfc3022
     title: "RFC 3022: Traditional IP Network Address Translator (Traditional NAT)"
     url: https://www.rfc-editor.org/rfc/rfc3022
@@ -70,6 +80,13 @@ references:
     accessed: 2026-11-30
     section: "3.1 Header Format; 3.5 Establishing a Connection; 3.5.2 Reset Generation"
     kind: spec
+    anchors:
+      - quote: "The \"three-way handshake\" is the procedure used to establish a connection"
+        supports: "SYN, SYN+ACK, ACK is the three-way handshake"
+      - quote: "An incoming segment not containing a RST causes a RST to be sent in response"
+        supports: "reset answers a segment arriving with no connection (CLOSED state)"
+      - quote: "The number of 32-bit words in the TCP header. This indicates where the data begins"
+        supports: "TCP header length is counted in 32-bit words (Data Offset)"
   - id: rfc1035
     title: "RFC 1035: Domain Names - Implementation and Specification"
     url: https://www.rfc-editor.org/rfc/rfc1035
@@ -79,6 +96,11 @@ references:
     accessed: 2026-11-30
     section: "4.2 Transport"
     kind: spec
+    anchors:
+      - quote: "The Internet supports name server access using TCP [ RFC-793 ] on server port 53 (decimal)"
+        supports: "DNS port 53 over TCP"
+      - quote: "datagram access using UDP [ RFC-768 ] on UDP port 53 (decimal)"
+        supports: "DNS port 53 over UDP"
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
     url: https://www.rfc-editor.org/rfc/rfc8446
@@ -97,6 +119,13 @@ references:
     accessed: 2026-11-30
     section: "3.7 Intermediaries; 4.2.2 https URI Scheme; 15.6.3 502 Bad Gateway"
     kind: spec
+    anchors:
+      - quote: "TCP port 443 (the reserved port for HTTP over TLS) is the default"
+        supports: "HTTPS default port is TCP 443"
+      - quote: "received an invalid response from an inbound server it accessed while attempting to fulfill the request"
+        supports: "502 means invalid upstream response"
+      - quote: "did not receive a timely response from an upstream server it needed to access"
+        supports: "504 means no timely upstream response"
   - id: linux-if-ether
     title: "Linux kernel source: include/uapi/linux/if_ether.h"
     url: https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/plain/include/uapi/linux/if_ether.h
@@ -161,7 +190,7 @@ references:
 | 2 | Local or remote? | compare destination with own address under the mask [@rfc1122] | next hop: destination or gateway |
 | 3 | Next hop's MAC | ARP broadcast, unicast reply [@rfc826] | frame to the gateway's MAC |
 | 4 | Connect | TCP SYN, SYN+ACK, ACK [@rfc9293] | connection after 1 round trip ([TCP](topic:tcp)) |
-| 5 | Secure | TLS 1.3, encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
+| 5 | Secure | TLS 1.3, handshake encrypted after ServerHello [@rfc8446] | keys after 1 more round trip ([TLS](topic:tls)) |
 | 6 | Request | HTTP `GET /` to port 443 by default [@rfc9110] | first response byte ([HTTP](topic:http)) |
 
 Devices: a switch decides on destination MAC [@linux-bridge]; a router replaces the L2 header and decrements TTL [@rfc1812], so the IP checksum is recomputed [@rfc791]; NAPT rewrites source IP and port plus checksums [@rfc3022]; an L4 balancer picks a target per connection from IPs and ports [@aws-nlb]; an L7 proxy terminates TCP and TLS and opens a separate backend connection [@rfc9110] [@aws-alb].
@@ -174,7 +203,7 @@ Devices: a switch decides on destination MAC [@linux-bridge]; a router replaces 
 | EtherType for IPv4 | `0x0800` | [@rfc894] |
 | Max IP datagram on Ethernet | 1500 bytes | [@rfc894] |
 | IPv4 header | 20 bytes minimum (IHL of 5 32-bit words) | [@rfc791] |
-| TCP header | 20 bytes before options (5 32-bit words) | [@rfc9293] |
+| TCP header | whole 32-bit words; 20 bytes without options (inference) | [@rfc9293] |
 | TCP payload in a full frame, no options | 1460 bytes (1500 - 20 - 20) | derived |
 | TTL | decremented by at least 1 per router; at 0 drop plus ICMP Time Exceeded | [@rfc791] [@rfc1812] |
 | DNS port | 53, UDP and TCP | [@rfc1035] |

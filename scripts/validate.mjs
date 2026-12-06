@@ -10,7 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import YAML from 'yaml';
 import { ROOT, loadAll, loadRegistry } from './lib/content.mjs';
-import { validateDomains, validateTransitions } from './lib/validate-core.mjs';
+import { validateDomains, validateTransitions, loadAnchorBaseline } from './lib/validate-core.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => {
@@ -23,7 +23,7 @@ const pathsOnly = opt('--paths-only');
 const pathsStaged = args.includes('--paths-staged');
 
 // Paths an automated research run is allowed to change.
-const AUTOMATION_ALLOWED = [/^domains\/[a-z0-9-]+\/(domain\.yaml|curriculum\.yaml|glossary\.yaml)$/, /^domains\/[a-z0-9-]+\/topics\/[a-z0-9-]+\/(notes|guide|deep-dive)\.md$/, /^domains\/[a-z0-9-]+\/case-studies\/[a-z0-9-]+\.md$/, /^research\/reports\/[a-z0-9-]+\.md$/, /^research\/state\/[a-z0-9-]+\.json$/];
+const AUTOMATION_ALLOWED = [/^domains\/[a-z0-9-]+\/(domain\.yaml|curriculum\.yaml|glossary\.yaml)$/, /^domains\/[a-z0-9-]+\/topics\/[a-z0-9-]+\/(notes|guide|lab|deep-dive)\.md$/, /^domains\/[a-z0-9-]+\/case-studies\/[a-z0-9-]+\.md$/, /^research\/reports\/[a-z0-9-]+\.md$/, /^research\/state\/[a-z0-9-]+\.json$/];
 
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 
@@ -54,7 +54,7 @@ if (pathsStaged) {
     console.error(`FATAL: could not load content: ${e.message}`);
     process.exit(2);
   }
-  ({ errors, warnings } = validateDomains(domains, { registry: loadRegistry() }));
+  ({ errors, warnings } = validateDomains(domains, { registry: loadRegistry(), anchorBaseline: loadAnchorBaseline() }));
 
   if (base) {
     const previous = new Map();

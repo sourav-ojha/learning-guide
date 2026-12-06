@@ -3,7 +3,8 @@ domain: networking
 topic: dns
 type: guide
 title: DNS resolution
-updated: 2026-11-30
+updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"
@@ -24,6 +25,10 @@ references:
         supports: "Classic DNS limits a UDP message to 512 bytes (excluding IP/UDP headers)"
       - quote: "prefixed with a two byte length field"
         supports: "DNS over TCP prefixes each message with a two-byte length"
+      - quote: "Longer messages are truncated and the TC bit is set in the header"
+        supports: "A response that does not fit is truncated and the TC bit is set"
+      - quote: "A <domain-name> which specifies a host willing to act as a mail exchange for the owner name"
+        supports: "MX: a mail exchange host"
   - id: rfc2181
     title: "RFC 2181: Clarifications to the DNS Specification"
     url: https://www.rfc-editor.org/rfc/rfc2181
@@ -34,6 +39,12 @@ references:
     anchors:
       - quote: "the TTLs of all RRs in an RRSet must be the same"
         supports: "All records in an RRset carry the same TTL"
+      - quote: "The domain name used as the value of a NS resource record, or part of the value of a MX resource record must not be an alias"
+        supports: "NS and MX targets must never be aliases: the domain name used as the value of a NS record or part of an MX record must not be an alias; MX target must not be an alias"
+      - quote: "Searching for either NS or MX records causes \"additional section processing\""
+        supports: "NS and MX targets: the server appends their address records to the answer in additional section processing, so the client needs no extra query"
+      - quote: "it should ignore that response, and query again, using a mechanism, such as a TCP connection, that will permit larger replies"
+        supports: "A response with TC set: the client should discard it and retry over TCP"
   - id: rfc2308
     title: "RFC 2308: Negative Caching of DNS Queries (DNS NCACHE)"
     url: https://www.rfc-editor.org/rfc/rfc2308
@@ -55,6 +66,13 @@ references:
     accessed: 2026-11-30
     section: "Sections 3, 5, 6 and 7"
     kind: spec
+    anchors:
+      - quote: "a server that knows the content of a DNS zone from local knowledge"
+        supports: "authoritative server definition"
+      - quote: "the name server acts in the role of a resolver and returns either an error or the answer, but never referrals"
+        supports: "a recursive resolver returns an answer or an error, never a referral"
+      - quote: "A resolver that cannot perform all resolution itself. Stub resolvers generally depend on a recursive resolver"
+        supports: "a stub resolver cannot perform all resolution itself and generally depends on a recursive resolver"
   - id: rfc6891
     title: "RFC 6891: Extension Mechanisms for DNS (EDNS(0))"
     url: https://www.rfc-editor.org/rfc/rfc6891
@@ -77,6 +95,8 @@ references:
     anchors:
       - quote: "All general-purpose DNS implementations MUST support both"
         supports: "Every general-purpose DNS implementation must support both UDP and TCP"
+      - quote: "it takes the TC flag as an indication that it should retry over TCP instead"
+        supports: "The client should discard a truncated response and retry over TCP"
   - id: rfc3596
     title: "RFC 3596: DNS Extensions to Support IP Version 6"
     url: https://www.rfc-editor.org/rfc/rfc3596
@@ -100,6 +120,9 @@ references:
     published: 2016-05
     accessed: 2026-11-30
     kind: spec
+    anchors:
+      - quote: "a DNS server that supports DNS over TLS MUST listen for and accept TCP connections on port 853, unless it has mutual agreement with its clients"
+        supports: "DNS over TLS uses TCP port 853 by default; servers listen there unless clients and servers agree on another port"
   - id: resolv-conf
     title: "resolv.conf(5) - Linux manual page"
     url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
@@ -112,6 +135,14 @@ references:
         supports: "resolv.conf timeout default is 5 seconds (capped at 30)"
       - quote: "Resolver queries having fewer than ndots dots (default is 1) in them"
         supports: "ndots default is 1; names with fewer dots are tried with each search suffix"
+      - quote: "Sets a threshold for the number of dots which must appear in a name"
+        supports: "ndots: a name with fewer dots than the threshold (two dots, fewer than five) is tried with the search suffixes first, with glibc an absolute query only when the threshold is met"
+      - quote: "By default, glibc performs IPv4 and IPv6 lookups in parallel since glibc 2.9"
+        supports: "glibc looks up A and AAAA in parallel, so each name tried costs two queries"
+      - quote: "Sets the amount of time the resolver will wait for a response from a remote name server before retrying the query via a different name server"
+        supports: "If the first nameserver is unreachable the stub waits timeout before trying the next"
+      - quote: "the resolver library queries them in the order listed"
+        supports: "Nameservers are tried in the order listed"
   - id: node-dns
     title: "Node.js documentation: DNS"
     url: https://nodejs.org/api/dns.html
@@ -119,6 +150,17 @@ references:
     accessed: 2026-11-30
     section: "Implementation considerations; dns.lookup(); Resolver options; Error codes"
     kind: official-docs
+    anchors:
+      - quote: "dns.lookup() uses the operating system facilities to perform name resolution"
+        supports: "dns.lookup() takes the OS resolution path, unlike dns.resolve*()"
+      - quote: "they do not use the same set of configuration files that dns.lookup() uses"
+        supports: "dns.resolve*() skips /etc/hosts and the other files dns.lookup() uses"
+      - quote: "They will always use the network to perform DNS queries"
+        supports: "dns.resolve*() always queries the network"
+      - quote: "This network communication is always done asynchronously and does not use libuv's threadpool"
+        supports: "dns.resolve*() does not use the libuv threadpool"
+      - quote: "err.code will be set to 'ENOTFOUND' not only when the host name does not exist"
+        supports: "ENOTFOUND is also reported for other lookup failures"
   - id: route53-alias
     title: "Amazon Route 53 Developer Guide: Choosing between alias and non-alias records"
     url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html
@@ -145,6 +187,15 @@ references:
     accessed: 2026-11-30
     section: "dig: QUERY OPTIONS"
     kind: official-docs
+    anchors:
+      - quote: "the search list is not used by default"
+        supports: "dig does not apply the resolv.conf search list unless +search is set"
+      - quote: "recursion is automatically disabled when the +nssearch or +trace query option is used"
+        supports: "+trace turns recursion off"
+      - quote: "This option ignores [or does not ignore] truncation in UDP responses instead of retrying with TCP"
+        supports: "+ignore suppresses dig's default TCP retry after a truncated UDP response"
+      - quote: "By default, TCP retries are performed"
+        supports: "dig retries over TCP by default when TC is set"
   - id: systemd-resolved
     title: "systemd-resolved.service(8)"
     url: https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html
@@ -154,6 +205,8 @@ references:
     anchors:
       - quote: "local DNS stub listener on the IP addresses 127.0.0.53 and 127.0.0.54"
         supports: "systemd-resolved stub listens on 127.0.0.53"
+      - quote: "Sending this signal to systemd-resolved is equivalent to the resolvectl flush-caches command"
+        supports: "resolvectl flush-caches flushes the systemd-resolved caches"
   - id: chromium-dns
     title: "Chromium source: net/dns/README.md (Chrome Host Resolution)"
     url: https://chromium.googlesource.com/chromium/src/+/main/net/dns/README.md
@@ -176,6 +229,16 @@ Almost every outbound connection starts with a name lookup that has its own serv
 
 DNS is a distributed, hierarchical database queried mostly over [UDP](topic:udp). Each zone's operator publishes its own records and everyone else caches them for a time the operator chooses.
 
+## The 80/20
+
+- A stub resolver asks a recursive resolver, which walks root, TLD and authoritative servers by following referrals [@rfc9499] [@rfc1034].
+- "Propagation" is cache expiry: the TTL is the maximum time a record may be cached, and nothing pushes changes to resolvers [@rfc1034] [@rfc1035].
+- Non-existence is cached too, for the smaller of the SOA's TTL and its MINIMUM [@rfc2308]. Create a record before pointing clients at the name.
+- A name with a CNAME may have no other data, so a CNAME cannot sit at the zone apex [@rfc1034] [@rfc2181].
+- Stalls come from the stub: an unreachable first `nameserver` costs the `timeout` before the next is tried [@resolv-conf]. `dig` and `dns.lookup()` take different paths [@dig-man] [@node-dns].
+
+Defer: DNSSEC validation internals, zone transfer mechanics (AXFR/IXFR), and the details of DoH and DoT deployment.
+
 ## How it works
 
 ### Three roles
@@ -189,9 +252,9 @@ app -> stub resolver -> recursive resolver -> root servers
 
 | Role | What it does | Where you meet it |
 |---|---|---|
-| Stub resolver | Cannot resolve on its own; sends a recursion-desired query to a configured recursive resolver and waits [@rfc9499] | glibc behind `getaddrinfo`, configured by `/etc/resolv.conf` [@resolv-conf] |
+| Stub resolver | Cannot perform all resolution itself and generally depends on a recursive resolver; sends a recursion-desired query to a configured recursive resolver and waits [@rfc9499] | glibc behind `getaddrinfo`, configured by `/etc/resolv.conf` [@resolv-conf] |
 | Recursive resolver | Answers from cache or queries other servers itself; returns an answer or an error, never a referral [@rfc9499] | The VPC or ISP resolver, a public resolver, CoreDNS in a cluster |
-| Authoritative server | Knows a zone's content from local data rather than from a cache [@rfc9499] | Route 53 hosted zone, your registrar's DNS |
+| Authoritative server | Knows a zone's content from local knowledge, so it can answer without querying other servers [@rfc9499] | Route 53 hosted zone, your registrar's DNS |
 
 The stub sets the RD (recursion desired) bit; a server that offers recursion sets RA (recursion available) in the reply [@rfc1034][@rfc1035]. Authoritative servers answer from their zone and set AA (authoritative answer) [@rfc1034].
 
@@ -228,7 +291,7 @@ A record has an owner name, class (`IN`), type, TTL and data. Records with the s
 
 - A name that has a CNAME may have no other data. This guarantees an alias and its canonical name cannot disagree [@rfc1034]. The only exception is DNSSEC records [@rfc2181].
 - A name may have only one CNAME [@rfc2181].
-- NS and MX targets must be names with address records, never aliases [@rfc2181].
+- NS and MX targets must never be aliases; the server appends their address records to the answer so the client needs no extra query [@rfc2181].
 
 The apex restriction follows from the first rule. The zone apex is the name that owns the SOA and the zone's NS RRset, and those records are mandatory in every zone [@rfc9499][@rfc2181]. A CNAME there would have to coexist with them, which the rule forbids. So `www.example.com CNAME lb-123.elb.amazonaws.com` is legal and `example.com CNAME ...` is not.
 
@@ -263,7 +326,7 @@ A stale answer can come from any of these:
 | Runtime | Node's `dns.lookup()` is a `getaddrinfo(3)` call on the libuv thread pool, so it sees whatever the OS returns. The Node documentation describes no result cache of its own for it | [@node-dns] |
 | Connection pools | Not a DNS cache, but the usual reason a change is "ignored": an open keep-alive connection never re-resolves. See [connection management](topic:connection-management) | |
 
-In Node, `dns.lookup()` is what the networking APIs call; it honours `/etc/hosts` and `nsswitch.conf`, and because it holds a thread-pool thread while blocked, slow DNS can starve other thread-pool work [@node-dns]. `dns.resolve*()` always queries the network, uses neither the thread pool nor `/etc/hosts`, so the two can disagree about the same name [@node-dns].
+In Node, `dns.lookup()` is what the networking APIs call; it uses the OS resolution facilities, so `/etc/hosts` and `nsswitch.conf` apply, and because it runs as a blocking `getaddrinfo(3)` call on libuv's thread pool, the Node documentation warns of surprising negative performance implications for some applications [@node-dns]. `dns.resolve*()` always queries the network, does not use the thread pool and does not use `/etc/hosts`, so the two can disagree about the same name [@node-dns].
 
 ### Transport: UDP, 512 bytes, EDNS and TCP
 
@@ -273,7 +336,7 @@ EDNS(0) removes the need for most of those retries. The querier adds an OPT pseu
 
 TCP is not a zone-transfer-only path: every general-purpose DNS implementation must support both transports [@rfc7766]. A security group that allows only UDP 53 works until a response outgrows the advertised size, then fails for that name only.
 
-Encrypted transports change the wire, not the model: DNS over TLS uses port 853 for the stub-to-recursive hop [@rfc7858]; DNS over HTTPS carries the same messages as `application/dns-message` [@rfc8484]. Chromium cannot send Secure DNS requests through the system resolver, so with that mode on, browser lookups do not follow the OS path your other tools use [@chromium-dns].
+Encrypted transports change the wire, not the model: DNS over TLS uses TCP port 853 by default (servers must listen there unless clients and servers agree on another port) for the stub-to-recursive hop [@rfc7858]; DNS over HTTPS carries the same messages as `application/dns-message` [@rfc8484]. Chromium's documentation says Secure DNS requests cannot be made using the system resolver [@chromium-dns]; inference: with that mode on, browser lookups can bypass the OS path your other tools use.
 
 ### The stub's own behaviour: resolv.conf
 
@@ -381,7 +444,7 @@ $ dig @1.1.1.1 google.com TXT +noedns
 ;; MSG SIZE  rcvd: 1176
 ```
 
-Without EDNS the 1176-byte answer cannot fit in 512 bytes, so the server sets `tc`; `+ignore` suppresses dig's default TCP retry [@dig-man]. `dig +tcp` tests the TCP path alone.
+Without EDNS the 1176-byte answer cannot fit in 512 bytes [@rfc1035], so the server sets `tc`; `+ignore` suppresses dig's default TCP retry [@dig-man]. `dig +tcp` tests the TCP path alone.
 
 ### Worked example: ndots in Kubernetes
 
@@ -405,7 +468,7 @@ options ndots:5
 | Lookup fails for one large record only, or only on some networks | Truncated UDP response and TCP 53 blocked [@rfc7766] | `dig +tcp` times out while small queries work; `+notcp +ignore` shows `tc` |
 | First request after idle takes about 5 s | First `nameserver` unreachable, stub waits `timeout` before trying the next [@resolv-conf] | `dig @first-nameserver name` times out, `dig @second-nameserver name` answers |
 | Node reports `ENOTFOUND` for a valid name | `dns.lookup()` reports `ENOTFOUND` for other lookup failures as well, not only non-existence [@node-dns] | Run `dig` from the same host or container and read the real status |
-| `dig` works, the app does not (or the reverse) | Different paths: dig queries the resolv.conf servers directly and ignores the search list by default [@dig-man]; `dns.lookup()` goes through `/etc/hosts`, nsswitch and the search list [@node-dns] | Compare `dig name`, `dig +search name` and `node -e "require('dns').lookup('name',console.log)"` |
+| `dig` works, the app does not (or the reverse) | Different paths: dig queries the resolv.conf servers directly and ignores the search list by default [@dig-man]; `dns.lookup()` goes through the OS facilities (`/etc/hosts`, nsswitch, resolv.conf settings) [@node-dns] | Compare `dig name`, `dig +search name` and `node -e "require('dns').lookup('name',console.log)"` |
 | `example.com CNAME` rejected, or mail breaks after adding a CNAME | CNAME cannot coexist with other data, including the apex SOA/NS or an MX at the same name [@rfc1034] | Inspect the zone; use an alias record or A/AAAA at the apex [@route53-alias] |
 
 ## Trade-offs
@@ -420,7 +483,7 @@ options ndots:5
 
 ## Troubleshooting
 
-1. **Decide whether it is DNS.** From the affected host or container, run `dig name`. If dig answers correctly and fast, compare with the application's path (`dns.lookup`, which includes `/etc/hosts` and search domains [@node-dns]). If they differ, read `/etc/resolv.conf` and `/etc/hosts` on that host.
+1. **Decide whether it is DNS.** From the affected host or container, run `dig name`. If dig answers correctly and fast, compare with the application's path (`dns.lookup`, which uses the OS facilities including `/etc/hosts` [@node-dns]). If they differ, read `/etc/resolv.conf` and `/etc/hosts` on that host.
 2. **Read the status, not the answer section.** NOERROR with answers: resolution works; look at connectivity instead. NXDOMAIN: the name does not exist as far as this resolver knows. NOERROR with no answer: wrong record type (asking AAAA of an IPv4-only name is normal). SERVFAIL: the resolver failed to get an answer. Timeout: the resolver itself is unreachable.
 3. **Change the resolver.** `dig @1.1.1.1 name` versus your default. Different results mean a resolver-side cause: its cache, split DNS (different answers depending on who asks [@rfc9499]), or the resolver's own health.
 4. **Ask the authority.** `dig NS zone`, then `dig @each-ns name +norecurse`. Check for `aa` and compare every name server; `dig +nssearch zone` prints each one's SOA so you can compare serials [@dig-man]. If the authority is right and the resolver is wrong, it is a cache: read the TTL and wait, or flush a resolver you control.

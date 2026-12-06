@@ -13,6 +13,15 @@ references:
     accessed: 2026-12-02
     section: "9.3 Persistence; 9.3.1 Retrying Requests; 9.5 Failures and Timeouts"
     kind: spec
+    anchors:
+      - quote: "HTTP/1.1 defaults to the use of \"persistent connections\""
+        supports: "HTTP/1.1 connections persist by default"
+      - quote: "Connections can be closed at any time, with or without intention. Implementations ought to anticipate the need to recover from asynchronous close events"
+        supports: "either side may close at any time; implementations ought to anticipate asynchronous closes"
+      - quote: "a client might have started to send a new request at the same time that the server has decided to close the \"idle\" connection"
+        supports: "idle-close race: request in flight while server closes"
+      - quote: "The conditions under which a client can automatically retry a sequence of outstanding requests are defined in Section 9.2.2"
+        supports: "automatic retry is allowed only under conditions defined in HTTP semantics"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -27,6 +36,12 @@ references:
         supports: "TCP keepalive idle interval defaults to no less than two hours"
       - quote: "they MUST default to off"
         supports: "TCP keepalives default to off"
+      - quote: "it MUST NOT interpret failure to respond to any specific probe as a dead connection"
+        supports: "Failing to answer one keep-alive probe must not be treated as a dead connection"
+      - quote: "cause perfectly good connections to break during transient Internet failures"
+        supports: "Keep-alive probes can break good connections during transient failures"
+      - quote: "consume unnecessary bandwidth"
+        supports: "Keep-alive probes waste bandwidth"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
@@ -39,6 +54,8 @@ references:
         supports: "ALB idle timeout defaults to 60 seconds"
       - quote: "We also recommend that you configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer"
         supports: "Application idle timeout should exceed the ALB idle timeout, or the ALB can return 502"
+      - quote: "sets the HTTP client keepalive duration value for load balancers to 3600 seconds, or 1 hour"
+        supports: "ALB closes connections after the client keepalive duration (default 3600 s) regardless of activity"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -51,6 +68,8 @@ references:
         supports: "Enable TCP keepalive below the 350 s NAT idle timeout"
       - quote: "a NAT gateway returns an RST packet to any resources behind the NAT gateway that attempt to continue the connection"
         supports: "After timeout the NAT gateway answers later packets with RST, not FIN"
+      - quote: "If a connection that's using a NAT gateway is idle for 350 seconds or more, the connection times out."
+        supports: "Failure correlates with idle time near 350 s: NAT gateway drops idle connections"
   - id: node-http-agent
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
@@ -64,6 +83,10 @@ references:
         supports: "Node server.keepAliveTimeout default is 5000 ms"
       - quote: "The agent now uses HTTP Keep-Alive and a 5 second timeout by default"
         supports: "http.globalAgent keep-alive enabled with 5 s timeout since v19"
+      - quote: "Maximum number of sockets per host to leave open in a free state. Only relevant if keepAlive is set to true . Default: 256"
+        supports: "http.Agent maxFreeSockets defaults to 256"
+      - quote: "Determines how many concurrent sockets the agent can have open per origin."
+        supports: "http.Agent maxSockets is per origin (default Infinity)"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
@@ -178,7 +201,7 @@ const agent = new http.Agent({
 - **Long vs short idle timeout:** long saves handshakes but holds server and NAT state; short frees resources but forces reconnects.
 - **TCP keepalive vs application ping:** keepalive is cheap and invisible to HTTP proxies; an ALB does not count HTTP/2 PING as activity [@aws-alb-attributes], so only data resets it.
 - **Big vs small pool:** big hides slowness until the downstream saturates; small queues in the client where it is visible [@hikari-sizing].
-- **Retry on stale reuse:** fixes the idle race but can duplicate a non-idempotent request; HTTP allows automatic retry only in defined cases [@rfc9112].
+- **Retry on stale reuse:** fixes the idle race but can duplicate a non-idempotent request; RFC 9112 defers the conditions under which a client can automatically retry to HTTP semantics [@rfc9112].
 
 ## Troubleshooting
 

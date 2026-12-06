@@ -4,6 +4,7 @@ topic: tcp
 type: notes
 title: TCP
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
@@ -19,6 +20,10 @@ references:
         supports: "Keepalive idle interval defaults to no less than two hours"
       - quote: "the delay MUST be less than 0.5 seconds"
         supports: "Delayed ACK must be under 500 ms"
+      - quote: "the sending TCP peer MUST allow the connection to stay open"
+        supports: "Zero window: while the receiver keeps ACKing the probes the sender must keep the connection open"
+      - quote: "SHOULD increase exponentially the interval between successive probes"
+        supports: "Zero window: the sender probes with exponentially increasing intervals (backoff)"
   - id: rfc6298
     title: "RFC 6298: Computing TCP's Retransmission Timer"
     url: https://www.rfc-editor.org/rfc/rfc6298
@@ -54,7 +59,9 @@ references:
     kind: spec
     anchors:
       - quote: "can specify a maximum of 4 blocks"
-        supports: "SACK option holds at most 4 blocks (3 with timestamps)"
+        supports: "SACK option holds at most 4 blocks"
+      - quote: "thus a maximum of 3 SACK blocks will be allowed in this case"
+        supports: "With the Timestamp option in use, at most 3 SACK blocks"
   - id: rfc7323
     title: "RFC 7323: TCP Extensions for High Performance"
     url: https://www.rfc-editor.org/rfc/rfc7323
@@ -67,6 +74,8 @@ references:
     anchors:
       - quote: "The maximum scale exponent is limited to 14 for a maximum permissible receive window size of 1 GiB"
         supports: "Window scale max shift 14, 1 GiB"
+      - quote: "This option is sent only in a <SYN> segment"
+        supports: "The Window Scale option is sent only in a SYN segment"
   - id: linux-tcp7
     title: "tcp(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/tcp.7.html
@@ -76,7 +85,13 @@ references:
     kind: official-docs
     anchors:
       - quote: "retrying for up to approximately 127 seconds"
-        supports: "tcp_syn_retries 6 is about 127 s"
+        supports: "Linux tcp_syn_retries 6: connect gives up after roughly 127 s per the man page"
+      - quote: "tcp_keepalive_time (integer; default: 7200; since Linux 2.2)"
+        supports: "Linux keepalive idle default is 7200 s"
+      - quote: "tcp_keepalive_intvl (integer; default: 75; since Linux 2.4)"
+        supports: "Linux keepalive probe interval default is 75 s"
+      - quote: "tcp_keepalive_probes (integer; default: 9; since Linux 2.2)"
+        supports: "Linux keepalive probes default is 9"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -85,8 +100,16 @@ references:
     section: "TCP variables"
     kind: official-docs
     anchors:
-      - quote: "yields a hypothetical timeout of 924.6 seconds"
-        supports: "tcp_retries2 15 gives at least 924.6 s"
+      - quote: "yields a hypothetical timeout of 924.6 seconds and is a lower bound for the effective timeout"
+        supports: "Linux 15: unacknowledged retransmissions give a hypothetical timeout of 924.6 s, a lower bound for the effective timeout"
+      - quote: "Possible Values: 1000 - 120,000 Default: 120,000"
+        supports: "Linux tcp_rto_max_ms default is 120,000 ms (120 s maximum RTO)"
+      - quote: "Possible Values: 1 - INT_MAX Default: 200000"
+        supports: "Linux tcp_rto_min_us default is 200000 microseconds (200 ms minimum RTO)"
+      - quote: "With this the final timeout for an active TCP connection attempt will happen after 131seconds"
+        supports: "Linux connect gives up after 131 s with tcp_syn_retries 6, per current kernel docs"
+      - quote: "This value influences the timeout of an alive TCP connection, when RTO retransmissions remain unacknowledged"
+        supports: "TCP only learns the peer died when you send, and then only after retransmission gives up, minutes later by default"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -104,6 +127,10 @@ references:
     anchors:
       - quote: "#define TCP_TIMEWAIT_LEN (60*HZ)"
         supports: "Linux TIME-WAIT is 60 s"
+      - quote: "#define TCP_DELACK_MAX ((unsigned)(HZ/5))"
+        supports: "Linux delayed-ACK maximum is HZ/5, 200 ms"
+      - quote: "#define TCP_DELACK_MIN ((unsigned)(HZ/25))"
+        supports: "Linux delayed-ACK minimum is HZ/25, 40 ms (when HZ >= 100)"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -125,6 +152,13 @@ references:
     accessed: 2026-11-30
     section: "socket.setKeepAlive(); socket.setNoDelay(); socket.setTimeout()"
     kind: official-docs
+    anchors:
+      - quote: "TCP_KEEPIDLE=initialDelay TCP_KEEPCNT=10 TCP_KEEPINTVL=1"
+        supports: "setKeepAlive sets 10 probes at 1 s interval"
+      - quote: "When an idle timeout is triggered the socket will receive a 'timeout' event but the connection will not be severed."
+        supports: "setTimeout only emits 'timeout'; it does not close the socket"
+      - quote: "noDelay <boolean> If set to true , it disables the use of Nagle's algorithm immediately after the socket is established. Default: false ."
+        supports: "net.Socket noDelay option defaults to false, so Nagle stays on"
   - id: node-http
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
@@ -178,7 +212,7 @@ RST seen by Linux applications [@linux-tcp-input]:
 - Delayed ACK must be under 500 ms [@rfc9293]. Linux: 40 ms minimum, 200 ms maximum [@linux-tcp-h].
 - Keepalive per RFC: default off, idle interval default no less than 2 hours [@rfc9293]. Linux: 7200 s idle, 75 s interval, 9 probes [@linux-tcp7]. Node `setKeepAlive(true, ms)`: 10 probes, 1 s apart [@node-net].
 - Linux `tcp_syn_retries` 6: connect gives up after roughly 127 s per the man page [@linux-tcp7], 131 s per current kernel docs [@linux-ip-sysctl].
-- Linux `tcp_retries2` 15: an established connection with unacknowledged data is abandoned after at least 924.6 s [@linux-ip-sysctl].
+- Linux `tcp_retries2` 15: unacknowledged retransmissions give a hypothetical timeout of 924.6 s, a lower bound for the effective timeout [@linux-ip-sysctl].
 - Node's HTTP server disables Nagle by default since v18; plain `net` sockets keep it on unless `noDelay` is set [@node-http] [@node-net].
 
 ## Common misconceptions

@@ -13,6 +13,15 @@ references:
     accessed: 2026-12-02
     section: "9.3 Persistence; 9.3.1 Retrying Requests; 9.5 Failures and Timeouts"
     kind: spec
+    anchors:
+      - quote: "HTTP/1.1 defaults to the use of \"persistent connections\""
+        supports: "HTTP/1.1 connections persist by default"
+      - quote: "Connections can be closed at any time, with or without intention. Implementations ought to anticipate the need to recover from asynchronous close events"
+        supports: "either side may close at any time; implementations ought to be ready to recover"
+      - quote: "a client might have started to send a new request at the same time that the server has decided to close the \"idle\" connection"
+        supports: "idle race: request sent as server closes idle connection"
+      - quote: "A client, server, or proxy MAY close the transport connection at any time"
+        supports: "any hop may close an idle connection"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -27,6 +36,8 @@ references:
         supports: "TCP keepalive idle interval defaults to no less than two hours"
       - quote: "they MUST default to off"
         supports: "TCP keepalives default to off"
+      - quote: "if a keep-alive mechanism is implemented it MUST NOT interpret failure to respond to any specific probe as a dead connection"
+        supports: "Probe loss alone must not be read as a dead connection"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
@@ -38,7 +49,11 @@ references:
       - quote: "By default, Elastic Load Balancing sets the idle timeout value for your load balancer to 60 seconds"
         supports: "ALB idle timeout defaults to 60 seconds"
       - quote: "We also recommend that you configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer"
-        supports: "Application idle timeout should exceed the ALB idle timeout, or the ALB can return 502"
+        supports: "AWS recommends the application idle timeout be larger than the ALB idle timeout"
+      - quote: "the load balancer might send a request to the application before it receives the packet indicating that the connection is closed"
+        supports: "If the application closes ungracefully, the ALB can send a request before it learns the connection is closed"
+      - quote: "the load balancer sends an HTTP 502 Bad Gateway error to the client"
+        supports: "In that case the ALB returns 502 to the client"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -61,6 +76,14 @@ references:
     anchors:
       - quote: "The agent now uses HTTP Keep-Alive and a 5 second timeout by default"
         supports: "http.globalAgent keep-alive enabled with 5 s timeout since v19"
+      - quote: "Timeout in milliseconds. Default: 5000 (5 seconds)."
+        supports: "http.Server keepAliveTimeout defaults to 5000 ms (v22 docs)"
+      - quote: "'lifo' selects the most recently used socket, while 'fifo' selects the least recently used socket"
+        supports: "Agent hands out free sockets LIFO or FIFO"
+      - quote: "Maximum number of sockets to allow per host"
+        supports: "Agent maxSockets caps sockets per host"
+      - quote: "Timeout in milliseconds. Default: 5000 (5 seconds)."
+        supports: "Raise Node's keepAliveTimeout above the ALB idle timeout; the 5 s default is too short"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
@@ -80,6 +103,10 @@ references:
     anchors:
       - quote: "connections = ((core_count * 2) + effective_spindle_count)"
         supports: "HikariCP pool-size starting formula: cores x 2 + effective spindles"
+      - quote: "anything beyond this would start slowing down due to the overhead of context switching"
+        supports: "Connections beyond core count slow down from context-switch overhead (ignoring disk and network waits)"
+      - quote: "because threads become blocked on I/O, we can actually get more work done by having a number of connections/threads that is greater than the number of"
+        supports: "Disk and network waits mean more threads than cores can help"
 ---
 
 ## Core ideas
@@ -92,7 +119,7 @@ references:
 ## Key mechanisms
 
 - **Persistence.** After a response the connection stays open unless either side sends `Connection: close`. Either side may close at any time, and implementations ought to be ready to recover [@rfc9112].
-- **Idle race.** A client sends a request just as the server closes an idle connection; the request is lost without a response [@rfc9112].
+- **Idle race.** A client sends a request just as the server closes an idle connection; the client sees a request in progress while the server sees an idle connection being closed [@rfc9112].
 - **TCP keepalive.** Probe sent after an idle interval; a dead peer answers with RST, no answer means unreachable. Probe loss alone must not be read as a dead connection [@rfc1122].
 - **Pool.** Idle sockets kept per origin, handed out LIFO or FIFO, capped per origin and in total [@node-http-agent].
 - **Middlebox state.** Load balancers and NAT keep a table entry per flow and drop it after idle time [@aws-alb-attributes] [@aws-nat-troubleshoot].
@@ -115,13 +142,13 @@ references:
 
 - **"Keep-alive keeps the connection alive forever."** It only permits reuse; any hop may close an idle connection [@rfc9112].
 - **"TCP keepalive is on."** Off by default per RFC 1122 [@rfc1122].
-- **"More pool connections, more throughput."** Past core count, threads add context switching [@hikari-sizing].
+- **"More pool connections, more throughput."** HikariCP's page says connections beyond core count slow down from context-switching overhead, though disk and network waits make the real optimum higher [@hikari-sizing].
 - **"A NAT gateway closes connections politely."** It sends RST on the next packet, no FIN [@aws-nat-troubleshoot].
 
 ## Practical implications
 
 - Raise Node's `server.keepAliveTimeout` above the ALB idle timeout; the 5 s default is too short [@node-http-agent].
-- Make the server-side idle timeout larger than every upstream hop's. AWS says to set the application idle timeout above the ALB's, or the ALB can send to a closed socket and return 502 [@aws-alb-attributes].
+- Make the server-side idle timeout larger than every upstream hop's. AWS recommends the application idle timeout be larger than the ALB's; otherwise, if the application closes ungracefully, the ALB can send a request first and return 502 [@aws-alb-attributes].
 - Where NAT is in the path, enable TCP keepalive below 350 s [@aws-nat-troubleshoot].
 - Total pool sizes across all instances must fit the database connection limit (derivation).
 - Retry on reused-connection failures only when the request is safe to repeat (see [timeouts and retries](topic:timeouts-retries)).

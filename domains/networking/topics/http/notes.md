@@ -4,6 +4,7 @@ topic: http
 type: notes
 title: HTTP semantics
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
@@ -19,6 +20,18 @@ references:
         supports: "Unknown status codes are treated as the x00 of their class"
       - quote: "An origin server MUST generate an Allow header field in a 405"
         supports: "405 must carry Allow"
+      - quote: "fields that are only intended for the immediate recipient (\"hop-by-hop\") from those fields that are intended for all recipients on the chain"
+        supports: "Some fields describe the message end to end; others apply only to one connection (hop-by-hop)"
+      - quote: "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent"
+        supports: "A client should not auto-retry a non-idempotent request unless it knows the operation is idempotent or was never applied"
+      - quote: "status codes 301 and 302 have been adjusted to allow a POST request to be redirected as GET"
+        supports: "301/302 allow a client to rewrite POST to GET"
+      - quote: "the user agent MUST NOT change the request method if it performs an automatic redirection to that URI"
+        supports: "307 forbids changing the method on automatic redirection"
+      - quote: "remove any header or trailer field(s) from the message with the same name as the connection- option, and then remove the Connection header field itself"
+        supports: "Connection lists hop-by-hop field names; an intermediary must delete every field it names, then Connection itself, before forwarding"
+      - quote: "An origin server SHOULD send an ETag for any selected representation for which detection of changes can be reasonably and consistently determined"
+        supports: "Return an ETag on mutable resources so writes can be made conditional"
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
@@ -29,11 +42,26 @@ references:
     section: "3.2 Request Target; 6 Message Body; 9.3 Persistence; 11.2 Request Smuggling"
     kind: spec
     anchors:
-      - quote: "is always terminated by the first empty line after the header fields, regardless of the header fields present in the message"
-        supports: "1xx, 204, 304 and HEAD responses never have a body"
+      - quote: "Any response to a HEAD request and any response with a 1xx (Informational), 204 (No Content), or 304 (Not Modified) status code is always terminated"
+        supports: "Responses to HEAD and 1xx, 204, 304 responses end at the first empty line after the header fields"
+      - quote: "regardless of the header fields present in the message, and thus cannot contain a message body or trailer section"
+        supports: "1xx, 204, 304 and HEAD responses never have a body, whatever the headers say"
+      - quote: "the Transfer- Encoding overrides the Content- Length"
+        supports: "HTTP/1.1 body length: Transfer-Encoding overrides Content-Length"
+      - quote: "the server MUST close the connection after responding to such a request to avoid the potential attacks"
+        supports: "A server may reject a request with both Content-Length and Transfer-Encoding and must close the connection after responding"
+      - quote: "A server MUST respond with a 400 (Bad Request) status code to any HTTP/1.1 request message that lacks a Host header field"
+        supports: "An HTTP/1.1 request without Host, or with more than one, must get 400"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
+    anchors:
+      - quote: "Field names MUST be converted to lowercase when constructing an HTTP/2 message"
+        supports: "HTTP/2 field names must be lowercase"
+      - quote: "or their messages will be treated by other HTTP/2 endpoints as malformed"
+        supports: "connection-specific fields make an HTTP/2 message malformed"
+      - quote: "The recipient of an HTTP/2 request MUST NOT use the Host header field to determine the target URI"
+        supports: ":authority wins over Host in HTTP/2"
     org: IETF
     author: M. Thomson (Ed.), C. Benfield (Ed.)
     published: 2022-06
@@ -43,6 +71,13 @@ references:
   - id: rfc9111
     title: "RFC 9111: HTTP Caching"
     url: https://www.rfc-editor.org/rfc/rfc9111
+    anchors:
+      - quote: "the cache MUST NOT use that stored response without revalidation unless all the presented request header fields nominated by that Vary field value match"
+        supports: "Vary: cache must not use stored response without revalidation unless nominated request fields match"
+      - quote: "intervening caches are required to invalidate stored responses to keep their contents up to date"
+        supports: "unsafe methods such as PUT and DELETE require invalidation of stored responses"
+      - quote: "A cache MUST invalidate the target URI"
+        supports: "cache must invalidate the target URI on non-error response to unsafe method"
     org: IETF
     author: R. Fielding (Ed.), M. Nottingham (Ed.), J. Reschke (Ed.)
     published: 2022-06
@@ -52,6 +87,13 @@ references:
   - id: rfc6585
     title: "RFC 6585: Additional HTTP Status Codes"
     url: https://www.rfc-editor.org/rfc/rfc6585
+    anchors:
+      - quote: "Responses with the 429 status code MUST NOT be stored by a cache"
+        supports: "a 429 must not be stored by a cache"
+      - quote: "MAY include a Retry-After header indicating how long to wait before making a new request"
+        supports: "429 may carry Retry-After"
+      - quote: "The 428 status code indicates that the origin server requires the request to be conditional"
+        supports: "Require conditional requests on writes: 428 when the precondition header is absent"
     org: IETF
     author: M. Nottingham, R. Fielding
     published: 2012-04
@@ -95,7 +137,7 @@ Method properties (§9.2 [@rfc9110]; PATCH from [@rfc5789]):
 - **Preconditions** are evaluated in a fixed order: `If-Match`, then `If-Unmodified-Since`, then `If-None-Match`, then `If-Modified-Since`. Failure gives 412, except a failed `If-None-Match`/`If-Modified-Since` on GET/HEAD gives 304 [@rfc9110].
 - **`Connection`** lists hop-by-hop field names; an intermediary must delete every field it names, then `Connection` itself, before forwarding [@rfc9110]. HTTP/2 forbids these fields outright; a message carrying them is malformed [@rfc9113].
 - **HTTP/1.1 body length:** `Transfer-Encoding` overrides `Content-Length`; a server may reject a request with both and must close the connection after responding; a forwarder must strip `Content-Length` first [@rfc9112].
-- **`Vary`** names the request fields that selected the representation; a cache must not reuse the response for a request whose values for those fields differ [@rfc9111].
+- **`Vary`** names the request fields that selected the representation; a cache must not use the stored response without revalidation unless the request values for those fields match [@rfc9111].
 
 ## Facts worth remembering
 

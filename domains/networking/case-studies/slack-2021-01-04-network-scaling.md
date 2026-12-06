@@ -18,10 +18,14 @@ references:
     accessed: 2026-12-04
     kind: engineering
     anchors:
+      - quote: "Slack has a traffic pattern of mini-peaks at the top of each hour and half hour"
+        supports: "Slack's traffic has routine mini-peaks at the top of each hour and half hour"
       - quote: "the mini-peak at 7am PST — combined with the underlying network problems — led to saturation of our web tier"
-        supports: "A routine top-of-the-hour traffic mini-peak combined with existing network problems to saturate the web tier"
+        supports: "The 7am mini-peak combined with existing network problems to saturate the web tier"
       - quote: "The network problems prior to 7:00am PST meant that the threads were spending more time waiting, which caused CPU utilization to drop."
-        supports: "Network waiting lowered CPU utilization, which triggered an initial downscale"
+        supports: "Network waiting lowered CPU utilization"
+      - quote: "This drop in CPU utilization initially triggered some automated downscaling."
+        supports: "The CPU drop triggered an initial automated downscale"
       - quote: "the most significant one was the Linux open files limit, but we also exceeded an AWS quota limit"
         supports: "Provision-service hit two resource bottlenecks while scaling up"
       - quote: "which balances requests across all instances when many are failing health checks"

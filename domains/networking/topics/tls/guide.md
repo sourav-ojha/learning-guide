@@ -3,7 +3,8 @@ domain: networking
 topic: tls
 type: guide
 title: TLS
-updated: 2026-11-30
+updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
@@ -16,9 +17,25 @@ references:
     kind: spec
     anchors:
       - quote: "Clients MUST NOT cache tickets for longer than 7 days"
-        supports: "Ticket lifetime is capped at 7 days"
+        supports: "Clients must not cache a ticket for more than 7 days, whatever ticket_lifetime says"
+      - quote: "Servers MUST NOT use any value greater than 604800 seconds (7 days)"
+        supports: "Server-chosen ticket_lifetime is capped at 7 days"
+      - quote: "As the server is authenticating via a PSK, it does not send a Certificate or a CertificateVerify message"
+        supports: "PSK resumption sends no Certificate or CertificateVerify, saving bytes and signature work"
+      - quote: "Protection against replay for ordinary TLS 1.3 1-RTT data is provided via the server's Random value, but 0-RTT data does not depend on the ServerHello"
+        supports: "0-RTT data lacks the replay protection ordinary data has"
       - quote: "The length MUST NOT exceed 2^14 bytes"
-        supports: "Record plaintext limited to 2^14 bytes"
+        supports: "Record plaintext limited to 2^14 bytes (backs the record-protocol sentence)"
+      - quote: "The sender's certificate MUST come in the first CertificateEntry in the list"
+        supports: "The server sends its certificate first, followed by its intermediates; certificate failures are detected by the client"
+      - quote: "The length MUST NOT exceed 2^14 bytes"
+        supports: "Records hold at most 2^14 bytes of plaintext"
+      - quote: "Clients MUST only resume if the new SNI value is valid for the server certificate presented in the original session"
+        supports: "A client must not resume under an SNI the original certificate does not cover"
+      - quote: "a certificate that specifies a trust anchor MAY be omitted from the chain"
+        supports: "The root (trust anchor) may be omitted because the client must already have it"
+      - quote: "it SHOULD send an appropriate fatal alert and MUST close the connection"
+        supports: "Sending an alert is only a SHOULD, so some peers simply close without naming the offending parameter"
   - id: rfc5246
     title: "RFC 5246: The Transport Layer Security (TLS) Protocol Version 1.2"
     url: https://www.rfc-editor.org/rfc/rfc5246
@@ -52,6 +69,8 @@ references:
     anchors:
       - quote: "the server SHALL respond with a fatal \"no_application_protocol\" alert"
         supports: "No ALPN overlap yields no_application_protocol alert"
+      - quote: "then the server SHALL respond with a fatal \"no_application_protocol\" alert"
+        supports: "With no overlap the server must send the fatal no_application_protocol alert"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -63,7 +82,9 @@ references:
     kind: spec
     anchors:
       - quote: "The TLS implementation MUST support the Server Name Indication (SNI)"
-        supports: "HTTP/2 requires SNI support; clients must send server_name for domain-name targets"
+        supports: "HTTP/2 requires TLS implementations to support SNI"
+      - quote: "clients MUST send the server_ name TLS extension unless an alternative mechanism to indicate the target host is used"
+        supports: "Clients must send server_name for a domain-name target unless another mechanism indicates the host"
   - id: rfc5280
     title: "RFC 5280: Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile"
     url: https://www.rfc-editor.org/rfc/rfc5280
@@ -73,6 +94,13 @@ references:
     accessed: 2026-11-30
     section: "4.2.1.9 Basic Constraints; 6.1 Basic Path Validation; 6.1.3"
     kind: spec
+    anchors:
+      - quote: "the subject of certificate x is the issuer of certificate x+1"
+        supports: "Path validation: each certificate subject is the next issuer"
+      - quote: "the certificate was valid at the time in question"
+        supports: "Every certificate must be valid at validation time"
+      - quote: "the CA boolean indicates whether the certified public key may be used to verify certificate signatures"
+        supports: "basicConstraints cA flag gates signing certificates"
   - id: rfc9525
     title: "RFC 9525: Service Identity in TLS"
     url: https://www.rfc-editor.org/rfc/rfc9525
@@ -95,8 +123,10 @@ references:
     section: "4 Do Not Use TLS 1.0; 5 Do Not Use TLS 1.1"
     kind: spec
     anchors:
+      - quote: "TLS 1.0 MUST NOT be used. Negotiation of TLS 1.0 from any version of TLS MUST NOT be permitted"
+        supports: "TLS 1.0 must not be used or negotiated"
       - quote: "TLS 1.1 MUST NOT be used"
-        supports: "TLS 1.0 and 1.1 must not be negotiated"
+        supports: "TLS 1.1 must not be used (section 5 repeats the negotiation ban)"
   - id: rfc9325
     title: "RFC 9325: Recommendations for Secure Use of Transport Layer Security (TLS) and Datagram Transport Layer Security (DTLS)"
     url: https://www.rfc-editor.org/rfc/rfc9325
@@ -109,8 +139,14 @@ references:
     anchors:
       - quote: "keys MUST be changed regularly, e.g., once every week"
         supports: "Session ticket encryption keys must be rotated regularly"
-      - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake"
-        supports: "Server that does not recognise SNI name should abort with unrecognized_name"
+      - quote: "a server that does not recognize the presented server name SHOULD NOT continue the handshake and instead SHOULD fail with a fatal-level"
+        supports: "Server that does not recognise the SNI name should not continue and should fail with a fatal unrecognized_name (112) alert"
+      - quote: "Implementations SHOULD support TLS 1.3 [ RFC8446 ] and, if implemented, MUST prefer to negotiate TLS 1.3 over earlier versions of TLS"
+        supports: "Implementations should support TLS 1.3 and, if implemented, must prefer it"
+      - quote: "Implementations MUST support TLS 1.2"
+        supports: "Current guidance: implementations must support TLS 1.2"
+      - quote: "encryption keys MUST be changed regularly, e.g., once every week, so as not to negate the benefits of forward secrecy"
+        supports: "Self-encrypted tickets require distributing and rotating ticket keys, and stale ticket keys undermine forward secrecy"
   - id: rfc8470
     title: "RFC 8470: Using Early Data in HTTP"
     url: https://www.rfc-editor.org/rfc/rfc8470
@@ -205,6 +241,12 @@ references:
     anchors:
       - quote: "Default: 'TLSv1.2' , unless changed using CLI options."
         supports: "Node default minimum TLS version is 1.2"
+      - quote: "verified against the list of supplied CAs. An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "tls.connect rejectUnauthorized default true; on failure the error event carries err.code"
+      - quote: "unable to verify the first certificate"
+        supports: "Verify error code UNABLE_TO_VERIFY_LEAF_SIGNATURE means the first certificate could not be verified"
+      - quote: "An 'error' event is emitted if verification fails; err.code contains the OpenSSL error code. Default: true"
+        supports: "rejectUnauthorized defaults to true; on failure the error event carries the OpenSSL verification code in err.code"
   - id: node-cli
     title: "Node.js documentation: Command-line API"
     url: https://nodejs.org/api/cli.html
@@ -257,6 +299,16 @@ references:
 ## Why it matters
 
 TLS turns a reliable byte stream ([TCP](topic:tcp)) into a channel where the server is authenticated, the data is confidential and tampering is detected [@rfc8446]. It explains a specific family of production problems: a Node client failing with `UNABLE_TO_VERIFY_LEAF_SIGNATURE` while the browser is happy, an extra round trip of latency on every new connection, a load balancer serving the wrong certificate, an integration that breaks the day a partner disables TLS 1.0, and an "HTTPS" backend hop that authenticates nobody.
+
+## The 80/20
+
+- TLS gives server authentication, confidentiality and tamper detection, but "endpoint" means wherever TLS is terminated, often a load balancer rather than your process [@rfc8446].
+- A TLS 1.3 full handshake costs one round trip, TLS 1.2 two; add one for TCP. Resumption in TLS 1.3 saves bytes and signature CPU, not a round trip [@rfc8446] [@rfc5246].
+- Certificate failures are detected by the client, against that client's own trust store, and the server has to send its intermediates after its own certificate, because the client cannot be assumed to hold them (inference: RFC 8446 specifies the order of the chain, not that intermediates must be sent) [@rfc8446] [@rfc5280].
+- SNI picks the certificate and ALPN picks the protocol; a missing or wrong SNI usually shows up as a name mismatch [@rfc6066] [@rfc7301].
+- 0-RTT data can be replayed, so send only replay-safe requests with it [@rfc8446] [@rfc8470].
+
+Defer: cipher-suite cryptography, the key schedule, and TLS 1.2 handshake variants.
 
 ## How it works
 
@@ -336,7 +388,7 @@ At 80 ms round-trip time a new TLS 1.3 connection costs about 160 ms before the 
 
 **Resumption.** After a handshake the server sends a NewSessionTicket identifying a pre-shared key (PSK) derived from that connection. Next time the client offers the ticket in `pre_shared_key`; if the server accepts, the PSK authenticates it and no certificate is sent [@rfc8446]. In TLS 1.3 this saves bytes and signature CPU, not a round trip.
 
-- Ticket lifetime is capped at 7 days [@rfc8446].
+- A server-issued ticket lifetime may be at most 7 days, and clients must not cache a ticket longer than 7 days [@rfc8446].
 - A ticket is either a database key or self-encrypted state [@rfc8446]. Behind a load balancer, resumption works only if every node can look up or decrypt tickets issued by the others; ticket-encryption keys must be rotated [@rfc9325].
 - A fresh (EC)DHE exchange alongside the PSK keeps forward secrecy; PSK-only gives it up [@rfc8446].
 - A client must not resume under an SNI the original certificate does not cover [@rfc8446].
@@ -368,8 +420,8 @@ The client then checks [@rfc5280]:
 One address serves many hostnames, and the server must choose a certificate before any HTTP `Host` header exists. The `server_name` extension in the ClientHello carries the hostname for this purpose [@rfc6066]. It is how a load balancer or CDN picks among the certificates on a listener, and, being cleartext, how a TCP-level proxy can route by hostname without decrypting.
 
 - IP literals are not permitted in SNI [@rfc6066]. A client that connects to an IP sends none and receives whatever default certificate is configured, usually a name mismatch.
-- A server that does not recognise the name should abort with `unrecognized_name` rather than fall back to a default [@rfc9325].
-- HTTP/2 requires SNI when the server is identified by a domain name [@rfc9113].
+- A server that does not recognise the name should not continue the handshake; it should instead fail with a fatal `unrecognized_name` alert [@rfc9325].
+- HTTP/2 implementations must support SNI, and clients must send `server_name` when the server is identified by a domain name, unless another mechanism indicates the target host [@rfc9113].
 
 ### ALPN: which protocol to speak
 
@@ -522,7 +574,7 @@ Certificate failures are detected by the **client**. Node codes are from [@node-
 
 | Node `err.code` | OpenSSL string (num) | Usual cause | Confirm |
 |---|---|---|---|
-| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf | Chain has a single entry `0` |
+| `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | unable to verify the first certificate (21) | Server sent only the leaf (inference: the Node page defines only the code) | Chain has a single entry `0` |
 | `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` | unable to get local issuer certificate (20) | Issuer of a sent certificate not found: gap in the chain, or root absent from this client's store | Compare last `i:` with the store; retry with `-CAfile` |
 | `SELF_SIGNED_CERT_IN_CHAIN` | self-signed certificate in certificate chain (19) | Chain ends in an untrusted root: private CA or TLS-inspecting proxy | Read the top `s:`/`i:` |
 | `DEPTH_ZERO_SELF_SIGNED_CERT` | self-signed certificate (18) | Leaf is self-signed | `0 s:` equals `i:` |
@@ -571,7 +623,7 @@ Other shapes:
 | Re-encrypt to backend | Encryption on every hop, L7 features kept | Two handshakes; backend certificates to manage; authenticates the backend only if the proxy validates it, which an ALB does not [@aws-alb-target-groups] |
 | TCP passthrough | Key stays in the app; client certificates reach it | No HTTP routing or inspection; LB can use only SNI; rotation on every instance |
 
-**Minimum version.** TLS 1.0 and 1.1 must not be negotiated [@rfc8996]. Current guidance: support 1.2, support and prefer 1.3 [@rfc9325]. Go 1.3-only when you can enumerate the clients. Node's default minimum is TLS 1.2 [@node-tls].
+**Minimum version.** TLS 1.0 and 1.1 must not be negotiated [@rfc8996]. Current guidance: implementations must support 1.2, should support 1.3 and, if implemented, must prefer it [@rfc9325]. Go 1.3-only when you can enumerate the clients. Node's default minimum is TLS 1.2 [@node-tls].
 
 **0-RTT.** Saves a round trip on resumed connections for replay-safe requests. Enable it only where something enforces that (safe methods at the edge, `425` handling at the origin) [@rfc8470]; the general advice is to avoid it unless the application protocol defines when it is safe [@rfc9325].
 

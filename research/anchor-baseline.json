@@ -1,0 +1,35 @@
+{
+  "_comment": "Ratchet for the anchor gate (scripts/lib/validate-core.mjs). Each entry is a reference that was cited next to numeric or must/should claims without any anchor when the gate was introduced. Human-maintained: automation may not edit this file. Entries are only ever removed (anchor the reference, then delete the entry); never add one to get a build green.",
+  "entries": [
+    {
+      "file": "domains/networking/topics/ddos-mitigation/guide.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/ddos-mitigation/notes.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/guide.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/network-attacks/notes.md",
+      "ref": "cisa-ta14-017a",
+      "reason": "source page blocked (HTTP 403) from the verification environment"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/guide.md",
+      "ref": "linux-if-ether",
+      "reason": "unanchored when the gate was introduced"
+    },
+    {
+      "file": "domains/networking/topics/packet-journey/notes.md",
+      "ref": "linux-if-ether",
+      "reason": "unanchored when the gate was introduced"
+    }
+  ]
+}

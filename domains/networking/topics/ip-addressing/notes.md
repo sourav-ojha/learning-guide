@@ -23,6 +23,11 @@ references:
     accessed: 2026-12-02
     section: "3.1 Basic Concept and Prefix Notation; 5.1 Rules for Route Advertisement"
     kind: spec
+    anchors:
+      - quote: "the change from Class A/B/C network numbers to classless prefixes is to make explicit which bits in a 32-bit IPv4 address are interpreted as the network number"
+        supports: "CIDR makes the network/host bit split explicit, replacing class A/B/C"
+      - quote: "Forwarding in the Internet is done on a longest-match basis"
+        supports: "longest prefix wins in forwarding"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -44,6 +49,15 @@ references:
     accessed: 2026-12-02
     section: "3 Private Address Space; 4 Advantages and Disadvantages"
     kind: spec
+    anchors:
+      - quote: "172.16.0.0 - 172.31.255.255 (172.16/12 prefix)"
+        supports: "172.16.0.0/12 is 172.16 through 172.31"
+      - quote: "it is strongly recommended that an organization using private IP addresses choose randomly from the reserved pool"
+        supports: "RFC 1918 strongly recommends random choice"
+      - quote: "routing information about private networks shall not be propagated on inter-enterprise links"
+        supports: "private space is not globally routed"
+      - quote: "it may require renumbering when merging several private internets into a single private internet"
+        supports: "Merging private networks may force renumbering"
   - id: rfc3021
     title: "RFC 3021: Using 31-Bit Prefixes on IPv4 Point-to-Point Links"
     url: https://www.rfc-editor.org/rfc/rfc3021
@@ -62,6 +76,13 @@ references:
     accessed: 2026-11-30
     section: "4 Use of Shared CGN Space"
     kind: spec
+    anchors:
+      - quote: "The Shared Address Space address range is 100.64.0.0/10"
+        supports: "shared space is 100.64.0.0/10"
+      - quote: "Shared Address Space is distinct from RFC 1918 private address space because it is intended for use on Service Provider networks"
+        supports: "not RFC 1918; for service provider use"
+      - quote: "It is anticipated that Service Providers will use this Shared Address Space to number the interfaces that connect CGN devices to Customer Premises Equipment"
+        supports: "Shared space is anticipated for numbering CGN-to-CPE interfaces"
   - id: rfc3927
     title: "RFC 3927: Dynamic Configuration of IPv4 Link-Local Addresses"
     url: https://www.rfc-editor.org/rfc/rfc3927
@@ -71,6 +92,11 @@ references:
     accessed: 2026-11-30
     section: "2.1 Link-Local Address Selection; 2.7 Link-Local Packets Are Not Forwarded"
     kind: spec
+    anchors:
+      - quote: "MUST NOT be sent to any router for forwarding, and any network device receiving such a packet MUST NOT forward it"
+        supports: "link-local packets are never forwarded"
+      - quote: "an IPv4 address within the 169.254/16 prefix that is valid for communication with other devices connected to the same physical"
+        supports: "169.254/16 is self-configured link-local space"
   - id: iana-ipv4-special
     title: "IANA IPv4 Special-Purpose Address Registry"
     url: https://www.iana.org/assignments/iana-ipv4-special-registry/iana-ipv4-special-registry.xhtml
@@ -84,6 +110,11 @@ references:
     accessed: 2026-11-30
     section: "Subnet sizing for IPv4"
     kind: official-docs
+    anchors:
+      - quote: "The allowed IPv4 CIDR block size for a subnet is between a /28 netmask and /16 netmask"
+        supports: "AWS subnet size /16 to /28"
+      - quote: "The first four IP addresses and the last IP address in each subnet CIDR block are not available for your use"
+        supports: "AWS reserves 5 addresses per subnet: first four and last"
   - id: aws-vpc-cidr
     title: "Amazon VPC User Guide: VPC CIDR blocks"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-cidr-blocks.html
@@ -101,6 +132,11 @@ references:
     accessed: 2026-11-30
     section: "VPC peering limitations"
     kind: official-docs
+    anchors:
+      - quote: "You cannot create a VPC peering connection between VPCs that have matching or overlapping IPv4 or IPv6 CIDR blocks"
+        supports: "Peering refused for overlapping CIDRs"
+      - quote: "you can't create a VPC peering connection if any of the CIDR blocks overlap, even if you intend to use only the non-overlapping CIDR blocks"
+        supports: "Peering is refused if any one of several IPv4 CIDR blocks overlaps"
   - id: docker-networking
     title: "Docker Engine documentation: Networking overview"
     url: https://docs.docker.com/engine/network/
@@ -108,6 +144,15 @@ references:
     accessed: 2026-11-30
     section: "Subnet allocation"
     kind: official-docs
+    anchors:
+      - quote: "Docker's built-in default is equivalent to: { \"default-address-pools\" : [ { \"base\" : \"172.17.0.0/16\""
+        supports: "Docker default address pools start at 172.17.0.0/16"
+      - quote: "{ \"base\" : \"172.28.0.0/14\" , \"size\" : 16 }, { \"base\" : \"192.168.0.0/16\" , \"size\" : 20 } ] }"
+        supports: "The default pool list ends with 172.28.0.0/14 (to 172.31.255.255) and 192.168.0.0/16"
+      - quote: "{ \"base\" : \"192.168.0.0/16\" , \"size\" : 20 }"
+        supports: "Docker default pools include 192.168.0.0/16"
+      - quote: "These pools can be configured in /etc/docker/daemon.json"
+        supports: "default pools are configurable via default-address-pools"
 ---
 
 ## Core ideas
@@ -115,7 +160,7 @@ references:
 - `/N` (CIDR) on a 32-bit address [@rfc791] says the first N bits name the network and the remaining 32 − N bits name hosts in it. Class A/B/C boundaries are obsolete [@rfc4632].
 - A host uses its own prefix for one decision per packet: destination in my prefix means deliver directly, anything else goes to the gateway [@rfc1122].
 - Aligned prefixes are disjoint or nested, never partially overlapping (a consequence of alignment, not a stated rule).
-- Private ranges are free to use and therefore not unique. Overlap is harmless until two networks are connected, then it is blocking [@rfc1918].
+- Private ranges are free to use and therefore not unique. Overlap is harmless while the networks stay separate; merging private networks may force renumbering [@rfc1918].
 
 ## Key mechanisms
 
@@ -146,7 +191,7 @@ references:
 - **"A /24 gives 256 hosts."** 254 conventionally, 251 on AWS [@aws-subnet-sizing].
 - **"127.0.0.1 is the loopback address."** All of `127.0.0.0/8` is loopback [@rfc1122].
 - **"Private means secure."** Private means not globally routed; reachability is decided by routes and filters [@rfc1918].
-- **"100.64.x.x is just more private space."** It is reserved for service-provider NAT [@rfc6598].
+- **"100.64.x.x is just more private space."** It is Shared Address Space for service-provider networks, anticipated for numbering carrier-grade NAT (CGN) to customer links [@rfc6598].
 - **"The subnet mask is a property of the network."** Each host applies its own configured mask; a wrong one fails only for some destinations.
 
 ## Practical implications
@@ -155,7 +200,7 @@ references:
 - Assume every network will eventually be connected to another. Do not reuse ranges across environments, and avoid `10.0.0.0/16`, `172.17.0.0/16` (some AWS services use it [@aws-vpc-cidr]) and `192.168.0.0/16`.
 - Size subnets with headroom; on AWS a block cannot be resized [@aws-vpc-cidr].
 - On Docker hosts, check for bridge subnets that shadow real internal ranges; change `default-address-pools` if they do [@docker-networking].
-- A `169.254.x.x` interface address means configuration failed [@rfc3927].
+- A `169.254.x.x` interface address is self-assigned link-local [@rfc3927]; it usually means no other address configuration was available (inference).
 
 ## Terminology
 

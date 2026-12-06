@@ -13,6 +13,21 @@ references:
     published: 2008-05
     accessed: 2026-12-02
     section: "4.2.1.9 Basic Constraints; 6.1 Basic Path Validation; 6.1.3 Basic Certificate Processing"
+    anchors:
+      - quote: "the certificate was valid at the time in question. A certificate MUST NOT appear more than once"
+        supports: "path definition: certificate 1 issued by the trust anchor, n is the target, all valid at the time in question"
+      - quote: "the subject of certificate x is the issuer of certificate x+1; (b) certificate 1 is issued by the trust anchor"
+        supports: "path conditions (a) and (b): subject is next issuer; certificate 1 issued by the trust anchor"
+      - quote: "this self-signed certificate is not included as part of the prospective certification path"
+        supports: "a self-signed trust anchor is an input, not part of the path"
+      - quote: "it gives the maximum number of non-self-issued intermediate certificates that may follow this certificate in a valid certification path"
+        supports: "pathLenConstraint limits the intermediates that follow"
+      - quote: "then the certified public key MUST NOT be used to verify certificate signatures"
+        supports: "without cA asserted the key must not verify certificate signatures"
+      - quote: "MUST reject the certificate if it encounters a critical extension it does not recognize"
+        supports: "verifier must reject a certificate with an unrecognized critical extension"
+      - quote: "A certificate-using system MUST reject the certificate if it encounters a critical extension it does not recognize"
+        supports: "Clients must reject certificates with unsupported critical extensions"
     kind: spec
   - id: rfc8555
     title: "RFC 8555: Automatic Certificate Management Environment (ACME)"
@@ -22,6 +37,15 @@ references:
     published: 2019-03
     accessed: 2026-12-02
     section: "7.1.3 Order Objects; 8.3 HTTP Challenge; 8.4 DNS Challenge"
+    anchors:
+      - quote: "This value MUST have at least 128 bits of entropy"
+        supports: "ACME challenge tokens need at least 128 bits of entropy"
+      - quote: "the challenge must be completed over HTTP, not HTTPS"
+        supports: "http-01 must use plain HTTP"
+      - quote: "the server will connect to at least one of the hosts found in the DNS A and AAAA records, at its discretion"
+        supports: "http-01: the CA connects to at least one of the A/AAAA addresses, at its discretion"
+      - quote: "The returned authorization MUST include the optional \"wildcard\" field, with a value of true"
+        supports: "wildcard authorization names the base domain with wildcard: true"
     kind: spec
   - id: le-expiry-emails
     title: "Ending Support for Expiration Notification Emails"
@@ -29,6 +53,9 @@ references:
     org: Let's Encrypt
     published: 2025-01-22
     accessed: 2026-12-02
+    anchors:
+      - quote: "We will be ending this service on June 4, 2025."
+        supports: "Let's Encrypt expiration emails ended 2025-06-04"
     kind: official-docs
 ---
 
@@ -36,9 +63,9 @@ references:
 
 - A certificate binds a name to a public key, signed by an issuer. A client trusts it only if it can build a path from it to a trust anchor it already holds. [@rfc5280]
 - Validation is mechanical: each certificate's subject is the next one's issuer, the signature verifies, and every certificate is within its validity period. [@rfc5280]
-- Revocation is a separate, weaker check; short lifetimes plus automation are the practical defence.
+- Revocation is a separate, weaker check; short lifetimes plus automation are the practical defence (inference).
 - ACME automates issuance: the client proves control of a name, then submits a CSR. [@rfc8555]
-- Most outages are operational (expired, wrong chain served), not cryptographic.
+- Most outages are operational (expired, wrong chain served), not cryptographic (practice, not from a cited source).
 
 ## Key mechanisms
 
@@ -54,7 +81,7 @@ references:
 | Fact | Source |
 |---|---|
 | ACME challenge tokens need at least 128 bits of entropy | [@rfc8555] |
-| `http-01` must use plain HTTP; the server may connect to any A/AAAA address of the name | [@rfc8555] |
+| `http-01` must use plain HTTP; the server connects to at least one of the A/AAAA hosts of the name, at its discretion | [@rfc8555] |
 | Clients must reject certificates with unsupported critical extensions | [@rfc5280] |
 | Let's Encrypt stopped expiration emails on 2025-06-04 | [@le-expiry-emails] |
 

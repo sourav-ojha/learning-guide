@@ -1,0 +1,37 @@
+topic: postgres-architecture
+questions:
+  - id: postgres-architecture-1
+    kind: diagnose
+    scenario: "A service scaled from 4 to 12 instances during a sale. Each instance has a database pool of 10 connections. A batch job and an admin tool also connect. New requests start failing with `FATAL: sorry, too many clients already`. The database has default settings."
+    question: "Why did scaling out break the database, and what are your options?"
+    answer: "Each connection is a separate backend process and `max_connections` is typically 100 by default: 12 x 10 = 120 pool connections alone exceed it. Options: shrink each pool so the total stays under the cap, put a pooler in front so many clients share fewer backends, or raise `max_connections`, which needs a server restart and costs a process per connection."
+    section: "Failure modes"
+    refs: [pg-connect-estab, pg-runtime-conn]
+  - id: postgres-architecture-2
+    kind: predict
+    scenario: "To speed up one nightly report with a large sort, someone sets `work_mem = '512MB'` in `postgresql.conf`. In the daytime 200 connections run queries that each do two or three sorts or hash joins."
+    question: "What risk did this change create?"
+    answer: "`work_mem` is allowed per sort or hash operation, not per query or server, and many sessions run such operations at once, so total memory can be many times the setting: hundreds of operations at up to 512MB each can exhaust RAM. Set it only for the report, for example `SET work_mem = '512MB'` in its session or transaction, or on the role it runs as."
+    section: "How it works"
+    refs: [pg-runtime-resource]
+  - id: postgres-architecture-3
+    kind: diagnose
+    scenario: "Writes to one table hang for minutes, then resume. `pg_stat_activity` shows a row from a web worker with state `idle in transaction`, `xact_start` 9 minutes ago, and last query an UPDATE on that table."
+    question: "What is going on, and what is the first thing to check in the application?"
+    answer: "The worker started a transaction, ran the UPDATE, and then stopped issuing statements without committing or rolling back, typically while waiting on an HTTP call or after an error path skipped the rollback. While idle in transaction it keeps its locks, so other writers to those rows wait. Check the code path for a transaction held open across slow non-database work or a missing commit or rollback."
+    section: "How it works"
+    refs: [pg-monitoring, pg-explicit-locking]
+  - id: postgres-architecture-4
+    kind: decide
+    scenario: "A team wants to split billing and accounts into two PostgreSQL databases on the same server for tidiness. Several reports join invoices with account records."
+    question: "Databases or schemas, and why?"
+    answer: "Schemas. A connection can only access data in the one database it connected to, so the reports could no longer join the tables with plain SQL, and each database needs its own connections. Two schemas in one database give separate namespaces and permissions while keeping joins and one pool."
+    section: "How it works"
+    refs: [pg-ddl-schemas]
+  - id: postgres-architecture-5
+    kind: explain
+    scenario: "A colleague says that a commit is slow because PostgreSQL rewrites the whole table file every time a row changes."
+    question: "What actually happens to make a commit durable?"
+    answer: "The change is recorded in the write-ahead log and that record is flushed to permanent storage; data files may only be written after the change is logged, and background processes write the changed pages later. After a crash the server replays the WAL. So a commit waits for a WAL flush, not for table files to be rewritten."
+    section: "How it works"
+    refs: [pg-wal-intro]

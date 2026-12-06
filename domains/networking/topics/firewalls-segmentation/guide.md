@@ -14,18 +14,43 @@ references:
     accessed: 2026-12-02
     section: "Executive Summary; 2.1.1 Packet Filtering; 2.1.2 Stateful Inspection; 2.3; 3.3; 4.3"
     kind: spec
+    anchors:
+      - quote: "all inbound and outbound traffic not expressly permitted by the firewall policy should be blocked"
+        supports: "Default deny: traffic not expressly permitted by policy should be blocked, inbound and outbound"
+      - quote: "Since the firewall is unable to determine when a"
+        supports: "for UDP/DNS the firewall cannot tell when a session has ended"
+      - quote: "session has ended, the entry is removed from the state table after a preconfigured timeout value is reached"
+        supports: "UDP state entries expire on a timer because the firewall cannot tell a session ended"
+      - quote: "it is common for firewalls to check attributes such as TCP sequence numbers and reject packets that are out of sequence"
+        supports: "Stateful firewalls may reject out-of-sequence TCP packets"
+      - quote: "Traditional packet filtering does not see the identities of the users who are communicating"
+        supports: "Packet filtering cannot see user identity"
+      - quote: "Firewalls are used to separate networks with differing security requirements, such as the Internet and an internal network that houses servers with sensitive data"
+        supports: "firewalls separate networks with differing security requirements"
+      - quote: "The inner firewall would block access to the database server by anyone outside the accounting network"
+        supports: "Inner boundary example: fencing a database from everyone outside one department"
   - id: nf-conntrack
     title: "Netfilter Conntrack Sysfs variables"
     url: https://www.kernel.org/doc/html/latest/networking/nf_conntrack-sysctl.html
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "This value is set to nf_conntrack_buckets by default"
+        supports: "nf_conntrack_max defaults to the bucket count"
+      - quote: "default 432000 (5 days)"
+        supports: "nf_conntrack_tcp_timeout_established default is 432000 s"
   - id: sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "any packets that are sent or received are dropped because a new connection cannot be established"
+        supports: "EC2 drops packets once the per-instance tracked-connection maximum is reached"
+      - quote: "then that flow of traffic is not tracked"
+        supports: "Flows are untracked when both directions allow all traffic"
 ---
 
 ## Why it matters
@@ -37,8 +62,8 @@ Firewalls explain three production surprises: connections that die after idling,
 - **A stateless filter judges each packet alone; a stateful one keeps a table of connections** and lets replies and in-state packets through. [@nist80041]
 - **State is memory with a timeout.** For UDP the firewall cannot know a session ended, so entries expire on a timer. [@nist80041]
 - **Default deny:** NIST's guidance is that traffic not expressly permitted by policy should be blocked, inbound and outbound. [@nist80041]
-- **Filter egress, not only ingress.** Outbound rules limit what a compromised host can reach. [@nist80041]
-- **Segment by risk and trust** so one breach does not equal full access. [@nist80041]
+- **Filter egress, not only ingress.** Outbound filtering can block unneeded outbound traffic, such as DoS attacks launched from inside, and packets with invalid source addresses. [@nist80041]
+- **Segment by trust level.** NIST says firewalls separate networks with differing security requirements. [@nist80041] Inference: this limits how far a breach spreads.
 - **Network location is not identity.** Packet filters cannot see users; identity-based policy needs another layer. [@nist80041]
 
 Defer: application-proxy gateways, WAFs, IPS, protocol analysis.
@@ -71,7 +96,7 @@ Cloud analogue: EC2 security groups cap tracked connections per instance, drop p
 
 1. Start from default deny both ways. [@nist80041]
 2. Allow by need: protocol, specific addresses, specific ports, ICMP types. [@nist80041]
-3. Egress: allow only the destinations a tier needs (package mirrors, DNS, APIs); also only legitimate source addresses leave. [@nist80041]
+3. Egress: block outbound traffic that is not needed and traffic with invalid source addresses [@nist80041]; allowing only the destinations a tier needs (package mirrors, DNS, APIs) is an inference from default deny.
 4. Log denies and review; remove dead rules (practice).
 
 ### Segmentation

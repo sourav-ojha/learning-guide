@@ -19,6 +19,7 @@ Task:
 1. Decide the single most valuable unit of work using RULES.md section 2. Scan the new items for anything that outranks the top candidate (an error in existing content, or a strong incident report relevant to a developed topic). Otherwise take the top unblocked candidate.
 2. Research it. Open every source you will cite.
 3. Make the change following the content spec. If you develop a planned topic, write `notes.md` and `guide.md` and set its status to `draft`.
+   Every reference cited next to a number with a unit, a default, a limit, or must/should/never wording needs at least one anchor: a verbatim quote (20 characters to 30 words) copied from the cited page, with a `supports` line naming the claim. `npm run validate` fails without it. If the page does not say it, reword the claim to what the page says or label it "(inference)"; do not add an anchor that does not support it, and do not add the reference to `research/anchor-baseline.json`.
 4. Add glossary terms the new material introduces, when they do not deserve their own section.
 5. Write the report to `research/reports/{{DATE}}-{{DOMAIN}}-daily.md` using `research/report-template.md`.
 6. Run `npm run validate` and fix what it reports about your files.

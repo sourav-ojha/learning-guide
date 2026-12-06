@@ -17,6 +17,8 @@ references:
         supports: "ALB idle timeout default is 60 s"
       - quote: "sets the HTTP client keepalive duration value for load balancers to 3600 seconds"
         supports: "ALB client keepalive duration default is 3600 s"
+      - quote: "The valid range is 60 to 604800 seconds"
+        supports: "ALB client keepalive duration range 60 to 604800 s"
   - id: alb-trouble
     title: "Troubleshoot your Application Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-troubleshooting.html
@@ -61,8 +63,10 @@ references:
     anchors:
       - quote: "The default idle timeout value for TCP flows is 350 seconds, but can be updated to any value between 60-6000 seconds"
         supports: "NLB TCP idle timeout default 350 s, range 60-6000 s"
-      - quote: "idle timeout value for UDP flows to 120 seconds"
+      - quote: "idle timeout value for UDP flows to 120 seconds. This cannot be changed."
         supports: "NLB UDP flow idle timeout is fixed at 120 s"
+      - quote: "Indicates whether cross-zone load balancing is enabled. The default is false"
+        supports: "NLB cross-zone is off by default; NLB defaults to off"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html
@@ -73,6 +77,10 @@ references:
     anchors:
       - quote: "until the time-to-live (TTL) in the DNS record expires (60 seconds)"
         supports: "NLB DNS failover record TTL is 60 s"
+      - quote: "With DNS failover, we remove the IP addresses of the unhealthy zones from the DNS hostname for the load balancer."
+        supports: "DNS failover removes unhealthy zones' IPs from the load balancer DNS name"
+      - quote: "you can specify a minimum count or percentage of targets that must be healthy"
+        supports: "NLB health thresholds are configurable (default: healthy with at least one healthy target)"
       - quote: "The range is 0-3600 seconds. The default value is 300 seconds"
         supports: "NLB deregistration delay default 300 s (range 0-3600)"
 ---
@@ -93,7 +101,7 @@ references:
 | Idle expiry | Closes connection | Client gets TCP RST if it sends data [@nlb] |
 | Cross-zone | Always on at LB level; per-target-group override [@alb-tg] | Off by default [@nlb] |
 | Client IP to target | Not covered here | Default depends on target type and protocol [@nlb-tg] |
-| Health fail-open | All targets unhealthy: send to all [@alb-health] | Zone removed from DNS when below threshold [@nlb-tg] |
+| Health fail-open | All targets unhealthy: send to all [@alb-health] | Optional DNS failover removes an unhealthy zone from DNS when healthy targets fall below your threshold [@nlb-tg] |
 
 ## Facts worth remembering
 

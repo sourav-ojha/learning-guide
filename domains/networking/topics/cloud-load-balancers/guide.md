@@ -33,6 +33,10 @@ references:
         supports: "ALB 408: TCP keepalive does not prevent the idle timeout"
       - quote: "the connection timeout expired (10 seconds)"
         supports: "ALB 504: target connect timeout is 10 s"
+      - quote: "the client closed the connection with the load balancer before the idle timeout period elapsed"
+        supports: "HTTP 460 means the client gave up before the idle timeout; keep client timeouts above the ALB idle timeout"
+      - quote: "Check whether the keep-alive duration of the target is shorter than the idle timeout value of the load balancer."
+        supports: "Application keep-alive must exceed the ALB idle timeout"
   - id: alb-tg
     title: "Edit target group attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-target-group-attributes.html
@@ -43,6 +47,10 @@ references:
     anchors:
       - quote: "By default, Elastic Load Balancing waits 300 seconds before completing the deregistration process"
         supports: "ALB deregistration delay defaults to 300 s"
+      - quote: "each load balancer node distributes traffic only across the registered targets in its Availability Zone"
+        supports: "With cross-zone off, each node sends traffic only to targets in its own zone"
+      - quote: "this triggers a 503 error for all HTTP requests that enter the empty Availability Zone"
+        supports: "With cross-zone off, an empty AZ yields 503s for requests entering that zone; avoid subnets without targets"
   - id: alb-health
     title: "Health checks for Application Load Balancer target groups"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/target-group-health-checks.html
@@ -69,6 +77,12 @@ references:
         supports: "NLB TCP idle timeout default 350 s, range 60-6000 s"
       - quote: "is set to a value equal to or greater than the Network Load Balancer idle timeout"
         supports: "Target ENI TcpEstablishedTimeout must be at least the NLB idle timeout"
+      - quote: "Indicates whether cross-zone load balancing is enabled. The default is false"
+        supports: "NLB cross-zone load balancing defaults to off"
+      - quote: "Elastic Load Balancing sets the idle timeout value for UDP flows to 120 seconds."
+        supports: "NLB UDP flows idle out at 120 s"
+      - quote: "Indicates whether cross-zone load balancing is enabled. The default is false"
+        supports: "NLB cross-zone is off by default; NLB defaults to off"
   - id: nlb-tg
     title: "Target groups for your Network Load Balancers"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-target-groups.html
@@ -79,8 +93,8 @@ references:
     anchors:
       - quote: "until the time-to-live (TTL) in the DNS record expires (60 seconds)"
         supports: "NLB DNS failover record TTL is 60 s"
-      - quote: "The default is disabled if the target group type is IP address and the target group protocol is TCP"
-        supports: "NLB client IP preservation defaults to disabled for ip target groups with TCP"
+      - quote: "The default is disabled if the target group type is IP address and the target group protocol is TCP or TLS. Otherwise, the default is enabled."
+        supports: "NLB client IP preservation defaults to disabled for ip target groups with TCP or TLS, otherwise enabled"
   - id: alb-logs
     title: "Access logs for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-access-logs.html

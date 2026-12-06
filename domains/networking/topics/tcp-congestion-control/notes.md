@@ -12,6 +12,19 @@ references:
     accessed: 2026-12-03
     section: "3.1 Slow Start and Congestion Avoidance; 3.2 Fast Retransmit/Fast Recovery"
     kind: spec
+    anchors:
+      - quote: "at most SMSS bytes for each ACK received that cumulatively acknowledges new data"
+        supports: "Slow start grows cwnd by at most one SMSS per ACK"
+      - quote: "cwnd MUST be set to no more than the loss window, LW, which equals 1 full-sized segment"
+        supports: "After an RTO cwnd is set to no more than one full-sized segment"
+      - quote: "the value of ssthresh MUST be set to no more than the value given in equation (4): ssthresh = max (FlightSize / 2, 2*SMSS)"
+        supports: "Fast retransmit/recovery: ssthresh no more than max(FlightSize/2, 2 SMSS)"
+      - quote: "The fast retransmit algorithm uses the arrival of 3 duplicate ACKs"
+        supports: "Fast retransmit/recovery on three duplicate ACKs"
+      - quote: "If SMSS > 2190 bytes: IW = 2 * SMSS bytes and MUST NOT be more than 2 segments"
+        supports: "RFC 5681 initial window 2 to 4 segments depending on SMSS"
+      - quote: "if SMSS <= 1095 bytes: IW = 4 * SMSS bytes and MUST NOT be more than 4 segments"
+        supports: "RFC 5681 initial window 2 to 4 segments depending on SMSS"
   - id: rfc9438
     title: "RFC 9438: CUBIC for Fast and Long-Distance Networks"
     url: https://www.rfc-editor.org/rfc/rfc9438
@@ -19,6 +32,15 @@ references:
     accessed: 2026-12-03
     section: "3.3 Principle 3 for RTT-Fairness; 4.2 Window Increase; 4.3 Reno-Friendly Region; 4.6 Multiplicative Decrease; 5.1 Fairness to Reno"
     kind: spec
+    anchors:
+      - quote: "Therefore, C SHOULD be set to 0.4"
+        supports: "CUBIC constant C should be 0.4"
+      - quote: "The parameter β cubic SHOULD be set to 0.7"
+        supports: "CUBIC beta (decrease factor) should be 0.7"
+      - quote: "CUBIC sets the multiplicative window decrease factor to 0.7, whereas Reno uses 0.5"
+        supports: "CUBIC decrease factor 0.7, Reno 0.5"
+      - quote: "CUBIC maintains a window increase rate that is independent of RTTs outside the Reno-friendly region"
+        supports: "CUBIC window increase is RTT-independent outside the Reno-friendly region"
   - id: rfc6928
     title: "RFC 6928: Increasing TCP's Initial Window"
     url: https://www.rfc-editor.org/rfc/rfc6928
@@ -27,6 +49,11 @@ references:
     accessed: 2026-12-03
     section: "2 TCP Modification; 5.1 Reducing Latency; 8 Mitigation of Negative Impact; 12 Usage and Deployment Recommendations"
     kind: spec
+    anchors:
+      - quote: "a TCP MAY start with an initial window that is smaller than 10 segments"
+        supports: "RFC 6928 initial window of 10 is optional, a sender may use less"
+      - quote: "MUST NOT be turned on by default on systems without such monitoring capabilities"
+        supports: "Larger initial window must not be on by default without monitoring"
   - id: bbr-draft
     title: "BBR Congestion Control (draft-ietf-ccwg-bbr-07, Internet-Draft)"
     url: https://datatracker.ietf.org/doc/html/draft-ietf-ccwg-bbr
@@ -35,6 +62,9 @@ references:
     accessed: 2026-12-03
     section: "Abstract; 1 Introduction; 2.9 Network Path Model Parameters; 5.1 State Machine"
     kind: spec
+    anchors:
+      - quote: "BBR is designed to have ProbeRTT sacrifice no more than roughly 1% of a flow's available bandwidth"
+        supports: "ProbeRTT designed to cost no more than roughly 1% of available bandwidth"
 ---
 
 ## Core ideas
@@ -46,10 +76,10 @@ references:
 
 ## Key mechanisms
 
-- **Slow start** while cwnd < ssthresh: cwnd grows by up to one SMSS per ACK, so roughly doubling per RTT [@rfc5681].
+- **Slow start** while cwnd < ssthresh: cwnd grows by at most one SMSS per ACK [@rfc5681] (inference: roughly doubling per RTT).
 - **Congestion avoidance** above ssthresh: about one SMSS per RTT [@rfc5681].
-- **Fast retransmit/recovery** on three duplicate ACKs: ssthresh = max(FlightSize/2, 2 SMSS), retransmit, continue without collapsing the window [@rfc5681].
-- **Timeout** (RTO): cwnd falls to one segment and slow start restarts [@rfc5681].
+- **Fast retransmit/recovery** on three duplicate ACKs: ssthresh no more than max(FlightSize/2, 2 SMSS), retransmit, continue without collapsing the window [@rfc5681].
+- **Timeout** (RTO): cwnd is set to no more than one full-sized segment and slow start restarts [@rfc5681].
 - **CUBIC** window grows as a cubic function of time since the last congestion event; decrease factor 0.7 [@rfc9438].
 - **BBR** states: Startup, Drain, ProbeBW, ProbeRTT [@bbr-draft].
 
@@ -61,7 +91,7 @@ references:
 | RFC 6928 initial window | min(10 MSS, max(2 MSS, 14600 bytes)); experimental, MAY be smaller [@rfc6928] |
 | CUBIC constants | C = 0.4, beta = 0.7 (SHOULD) [@rfc9438] |
 | Reno decrease | 0.5 [@rfc9438] |
-| BBR window of estimates | min_rtt over 10 s; ProbeRTT costs about 1% bandwidth by design [@bbr-draft] |
+| BBR window of estimates | min_rtt over 10 s; ProbeRTT is designed to cost no more than roughly 1% of bandwidth [@bbr-draft] |
 | BBR status | IETF Internet-Draft, intended Experimental [@bbr-draft] |
 
 ## Common misconceptions

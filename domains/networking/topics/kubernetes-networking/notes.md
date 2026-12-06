@@ -12,6 +12,9 @@ references:
     accessed: 2026-12-03
     section: "The Kubernetes network model"
     kind: official-docs
+    anchors:
+      - quote: "Pods can communicate with each other directly, without the use of proxies or address translation (NAT)"
+        supports: "Pods reach each other across nodes without proxies or NAT"
   - id: k8s-service
     title: "Kubernetes documentation: Service"
     url: https://kubernetes.io/docs/concepts/services-networking/service/
@@ -26,6 +29,11 @@ references:
     accessed: 2026-12-03
     section: "iptables proxy mode"
     kind: official-docs
+    anchors:
+      - quote: "A backend is chosen (either based on session affinity or randomly)"
+        supports: "backend chosen at random unless session affinity applies"
+      - quote: "though in those cases the client IP address does get altered"
+        supports: "ClusterIP keeps client IP; NodePort and load-balancer traffic alters it"
   - id: k8s-dns
     title: "Kubernetes documentation: DNS for Services and Pods"
     url: https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
@@ -33,6 +41,9 @@ references:
     accessed: 2026-12-03
     section: "Services; Pods"
     kind: official-docs
+    anchors:
+      - quote: "search <namespace>.svc.cluster.local svc.cluster.local cluster.local options ndots:5"
+        supports: "docs example resolv.conf has ndots:5"
   - id: k8s-cni
     title: "Kubernetes documentation: Network Plugins"
     url: https://kubernetes.io/docs/concepts/extend-kubernetes/compute-storage-net/network-plugins/
@@ -40,6 +51,9 @@ references:
     accessed: 2026-12-03
     section: "Installation; Network Plugin Requirements"
     kind: official-docs
+    anchors:
+      - quote: "These command-line parameters were removed in Kubernetes 1.24"
+        supports: "cni-bin-dir and network-plugin flags removed in 1.24"
   - id: k8s-netpol
     title: "Kubernetes documentation: Network Policies"
     url: https://kubernetes.io/docs/concepts/services-networking/network-policies/
@@ -47,6 +61,15 @@ references:
     accessed: 2026-12-03
     section: "The two sorts of pod isolation; The NetworkPolicy resource"
     kind: official-docs
+    anchors:
+      - quote: "By default, a pod is non-isolated for ingress; all inbound connections are allowed."
+        supports: "pods non-isolated for ingress by default"
+      - quote: "By default, a pod is non-isolated for egress; all outbound connections are allowed."
+        supports: "pods non-isolated for egress by default"
+      - quote: "both the egress policy on the source pod and the ingress policy on the destination pod need to allow the connection"
+        supports: "Both source egress and destination ingress must allow a connection"
+      - quote: "Network policies do not conflict; they are additive."
+        supports: "policies are additive"
   - id: k8s-ingress
     title: "Kubernetes documentation: Ingress"
     url: https://kubernetes.io/docs/concepts/services-networking/ingress/
@@ -54,6 +77,9 @@ references:
     accessed: 2026-12-03
     section: "What is Ingress?"
     kind: official-docs
+    anchors:
+      - quote: "You must have an Ingress controller to satisfy an Ingress."
+        supports: "Ingress needs a controller"
   - id: man-resolv
     title: "resolv.conf(5) - Linux manual page"
     url: https://man7.org/linux/man-pages/man5/resolv.conf.5.html
@@ -74,7 +100,7 @@ references:
 ## Key mechanisms
 
 - **Pod network.** One private network namespace per pod, shared by its containers (localhost works between them) [@k8s-net].
-- **CNI.** The container runtime loads the plugins; since Kubernetes 1.24 the kubelet no longer manages them [@k8s-cni]. The runtime must provide the loopback interface (it can reuse the CNI loopback plugin); hostPort support is optional and needs a portMappings-capable plugin such as portmap [@k8s-cni].
+- **CNI.** The container runtime loads the plugins; since Kubernetes 1.24 the kubelet no longer manages them [@k8s-cni]. The runtime must provide the loopback interface (it can reuse the CNI loopback plugin); hostPort support needs the portMappings capability, for example via the portmap plugin [@k8s-cni].
 - **Service.** Selector picks pods; the controller maintains EndpointSlices; the cluster IP is virtual [@k8s-service].
 - **kube-proxy (iptables mode).** Service IP, then per-Service rules, then per-endpoint DNAT rules; backend chosen at random unless session affinity is set [@k8s-vips].
 - **Exposure.** Ingress (frozen API; Gateway API recommended) needs a controller [@k8s-ingress]; Gateway API is the newer path [@k8s-net].
@@ -88,7 +114,7 @@ references:
 | Pod resolv.conf (docs example) | search `<ns>.svc.cluster.local svc.cluster.local cluster.local`, `ndots:5` [@k8s-dns] |
 | Service `targetPort` | Defaults to `port` [@k8s-service] |
 | ClusterIP source IP | Not rewritten; NodePort and LB traffic alters it [@k8s-vips] |
-| Policy default | Non-isolated both directions [@k8s-netpol] |
+| Policy default | Non-isolated for ingress and for egress until a policy selects the pod for that direction [@k8s-netpol] |
 | Policy composition | Additive union; both source egress and destination ingress must allow [@k8s-netpol] |
 
 ## Common misconceptions

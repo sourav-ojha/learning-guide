@@ -16,6 +16,10 @@ references:
     anchors:
       - quote: "the load on the database will increase 243x"
         supports: "243x amplification example"
+      - quote: "a five-deep stack of service calls. It ends with a query to a database, and three retries at each layer"
+        supports: "The AWS example is a five-deep stack with three retries at each layer"
+      - quote: "the timer included establishing a new secure connection, which was reused on subsequent requests"
+        supports: "A 20 ms timeout failed after deploys because it included new TLS connection setup"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -27,6 +31,12 @@ references:
     anchors:
       - quote: "A proxy MUST NOT automatically retry non-idempotent requests"
         supports: "Proxies must not auto-retry non-idempotent requests"
+      - quote: "A client SHOULD NOT automatically retry a request with a non-idempotent method unless it has some means to know that the request semantics are actually idempotent"
+        supports: "Clients should not auto-retry non-idempotent methods unless they know the request is idempotent"
+      - quote: "PUT , DELETE , and safe request methods are idempotent"
+        supports: "PUT, DELETE and safe methods are idempotent"
+      - quote: "the GET , HEAD , OPTIONS , and TRACE methods are defined to be safe"
+        supports: "GET, HEAD, OPTIONS and TRACE are the safe methods"
   - id: grpc-deadlines
     title: "gRPC: Deadlines"
     url: https://grpc.io/docs/guides/deadlines/
@@ -36,6 +46,10 @@ references:
     anchors:
       - quote: "By default, gRPC does not set a deadline"
         supports: "gRPC has no deadline by default"
+      - quote: "gRPC converts the deadline to a timeout from which the already elapsed time is already deducted"
+        supports: "A server calling onward passes the remaining time as a relative timeout, avoiding clock skew"
+      - quote: "the server application is responsible for stopping any activity it has spawned to service the RPC"
+        supports: "After expiry the client stops waiting and the server must stop its own work"
   - id: sre-overload
     title: "Site Reliability Engineering: Handling Overload"
     url: https://sre.google/sre-book/handling-overload/
@@ -48,6 +62,10 @@ references:
         supports: "10% retry budget reduces worst-case growth to about 1.1x"
       - quote: "A request will only be retried as long as this ratio is below 10%"
         supports: "Retries only while under 10% of requests"
+      - quote: "we implement a per-request retry budget of up to three attempts"
+        supports: "Google caps retries at three attempts per request"
+      - quote: "the number of requests will grow significantly, to somewhere just below 3X"
+        supports: "Without a per-client budget, worst-case load grows to just under 3x"
 ---
 
 ## Core ideas

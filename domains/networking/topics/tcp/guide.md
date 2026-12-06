@@ -3,7 +3,8 @@ domain: networking
 topic: tcp
 type: guide
 title: TCP
-updated: 2026-12-03
+updated: 2026-12-05
+word_budget: 3200
 references:
   - id: rfc9293
     title: "RFC 9293: Transmission Control Protocol (TCP)"
@@ -19,6 +20,24 @@ references:
         supports: "MSL is 2 minutes, so TIME-WAIT is 2xMSL"
       - quote: "the delay MUST be less than 0.5 seconds"
         supports: "Delayed ACK must be under 500 ms"
+      - quote: "an acknowledgment of sequence number X indicates that all octets up to but not including X have been received"
+        supports: "An acknowledgement number X means I have everything up to but not including X (cumulative ACK)"
+      - quote: "There are security issues that result if an off-path attacker is able to predict or guess ISN values"
+        supports: "Each connection starts at an ISN chosen to be hard for an off-path attacker to guess"
+      - quote: "For this specification the MSL is taken to be 2 minutes"
+        supports: "The RFC requires TIME-WAIT to last 2xMSL, with MSL taken as 2 minutes"
+      - quote: "SHOULD send the first zero-window probe when a zero window has existed for the retransmission timeout period"
+        supports: "The sender must stop, then probe periodically; first probe after one RTO"
+      - quote: "SHOULD increase exponentially the interval between successive probes"
+        supports: "Zero-window probes back off exponentially so a lost window-reopening ACK cannot deadlock the connection"
+      - quote: "The sending TCP peer must regularly transmit at least one octet of new data"
+        supports: "The sender must keep probing as long as probes are acknowledged, so a lost window-reopening ACK cannot deadlock the connection"
+      - quote: "Since there can be problematic interactions between the Nagle algorithm and delayed acknowledgments"
+        supports: "RFC 9293 calls the Nagle and delayed-ACK interaction problematic and notes some implementations use minor variations"
+      - quote: "there MUST be a way for an application to disable the Nagle algorithm on an individual connection"
+        supports: "RFC 9293 requires a per-connection way to disable Nagle"
+      - quote: "selects a new 32-bit ISN"
+        supports: "Sequence space is 32 bits and each connection starts at an initial sequence number (ISN)"
   - id: rfc1122
     title: "RFC 1122: Requirements for Internet Hosts -- Communication Layers"
     url: https://www.rfc-editor.org/rfc/rfc1122
@@ -45,6 +64,8 @@ references:
         supports: "Initial RTO is 1 second before any RTT measurement"
       - quote: "A maximum value MAY be placed on RTO provided it is at least 60 seconds"
         supports: "RTO ceiling, if any, must be at least 60 s"
+      - quote: "if it is less than 1 second, then the RTO SHOULD be rounded up to 1 second"
+        supports: "The RFC recommends a 1 second RTO floor; Linux instead uses a lower floor"
   - id: rfc5681
     title: "RFC 5681: TCP Congestion Control"
     url: https://www.rfc-editor.org/rfc/rfc5681
@@ -89,10 +110,16 @@ references:
     anchors:
       - quote: "will override keepalive"
         supports: "TCP_USER_TIMEOUT overrides keepalive when both are set"
+      - quote: "tcp_syn_retries (integer; default: 6; since Linux 2.2)"
+        supports: "tcp_syn_retries default is 6"
+      - quote: "Keep-alives are sent only when the SO_KEEPALIVE socket option is enabled."
+        supports: "Linux keepalive probes are sent only on sockets with SO_KEEPALIVE enabled"
       - quote: "retrying for up to approximately 127 seconds"
-        supports: "tcp_syn_retries default 6 is about 127 s before connect fails"
+        supports: "the default of 6 SYN retries corresponds to about 127 s before connect fails"
       - quote: "tcp_keepalive_time (integer; default: 7200; since Linux 2.2)"
         supports: "Linux keepalive idle default is 7200 s"
+      - quote: "The default value is 6, which corresponds to retrying for up to approximately 127 seconds"
+        supports: "SYN at t=0, retransmitted after 1, 2, 4, 8, 16, 32 s, failing 64 s later: about 127 s"
   - id: linux-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -103,6 +130,14 @@ references:
     anchors:
       - quote: "yields a hypothetical timeout of 924.6 seconds"
         supports: "tcp_retries2 default 15 gives a lower bound of about 924.6 s"
+      - quote: "The default value of 15 yields a hypothetical timeout of 924.6 seconds and is a lower bound for the effective timeout"
+        supports: "Linux gives up on an established connection after tcp_retries2 (default 15) backed-off retransmissions, about 924 seconds at minimum"
+      - quote: "Possible Values: 1000 - 120,000 Default: 120,000"
+        supports: "Linux uses a 120 s RTO ceiling (tcp_rto_max_ms 120,000) by default"
+      - quote: "Tail loss probe (TLP) converts RTOs occurring due to tail losses into fast recovery"
+        supports: "Linux normally sends a tail loss probe first, which turns such a loss into fast recovery; only when that fails does the RTO fire"
+      - quote: "With this the final timeout for an active TCP connection attempt will happen after 131seconds"
+        supports: "Current kernels send the first few SYN retries at a constant 1 s interval, which the kernel documentation totals as 131 s"
   - id: linux-snmp-counter
     title: "SNMP counter - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/snmp_counter.html
@@ -122,6 +157,12 @@ references:
         supports: "Linux TIME-WAIT is a fixed 60 seconds"
       - quote: "#define TCP_RTO_MAX ((unsigned)(120*HZ))"
         supports: "Linux RTO ceiling is 120 s"
+      - quote: "define TCP_RTO_MIN ((unsigned)(HZ/5))"
+        supports: "Linux uses a 200 ms RTO floor (HZ/5) by default"
+      - quote: "maximal time to delay before sending an ACK"
+        supports: "Linux's delayed-ACK timer ranges from 40 ms to 200 ms (TCP_DELACK_MAX is HZ/5, TCP_DELACK_MIN is HZ/25)"
+      - quote: "minimal time to delay before sending an ACK"
+        supports: "Delayed-ACK gap on an idle network: Nagle waiting on a delayed ACK, 40 ms (HZ/25) or more"
   - id: linux-tcp-input
     title: "Linux v6.12 source: net/ipv4/tcp_input.c"
     url: https://raw.githubusercontent.com/torvalds/linux/v6.12/net/ipv4/tcp_input.c
@@ -136,6 +177,11 @@ references:
     accessed: 2026-11-30
     section: "ERRORS"
     kind: official-docs
+    anchors:
+      - quote: "the timeout may be very long when syncookies are enabled on the server"
+        supports: "connect() ETIMEDOUT may take very long with server syncookies"
+      - quote: "Timeout while attempting connection."
+        supports: "ETIMEDOUT from connect() means timeout while attempting the connection"
   - id: linux-socket7
     title: "socket(7) - Linux manual page"
     url: https://man7.org/linux/man-pages/man7/socket.7.html
@@ -143,6 +189,17 @@ references:
     accessed: 2026-11-30
     section: "Signals; SO_KEEPALIVE; SO_REUSEADDR"
     kind: official-docs
+    anchors:
+      - quote: "When enabled, a close(2) or shutdown(2) will not return until all queued messages for the socket have been successfully sent or the linger timeout has been reached."
+        supports: "SO_LINGER enabled blocks close until data sent or timeout"
+      - quote: "Otherwise, the call returns immediately and the closing is done in the background."
+        supports: "Without linger, close returns at once and closing is in the background"
+      - quote: "For AF_INET sockets this means that a socket may bind, except when there is an active listening socket bound to the address."
+        supports: "SO_REUSEADDR allows bind unless a socket is actively listening on the address"
+      - quote: "Enable sending of keep-alive messages on connection- oriented sockets."
+        supports: "SO_KEEPALIVE is the socket option that enables sending keep-alive messages"
+      - quote: "SIGPIPE is sent to the writing process and EPIPE is returned"
+        supports: "Write to a shut-down socket: SIGPIPE and EPIPE"
   - id: ss8
     title: "ss(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ss.8.html
@@ -150,6 +207,15 @@ references:
     accessed: 2026-11-30
     section: "OPTIONS (-o, -i); STATE-FILTER"
     kind: official-docs
+    anchors:
+      - quote: "All standard TCP states: established , syn-sent , syn-recv , fin-wait-1 , fin-wait-2 , time-wait , closed , close-wait , last-ack , listening and closing."
+        supports: "ss state names are lower-case RFC names (syn-recv abbreviated)"
+      - quote: "persist : zero window probe timer"
+        supports: "ss -o persist timer is the zero-window probe timer"
+      - quote: "keepalive : tcp keep alive timer"
+        supports: "ss timer name keepalive"
+      - quote: "timewait : timewait stage timer"
+        supports: "ss timer name timewait"
   - id: nstat8
     title: "nstat(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/nstat.8.html
@@ -195,6 +261,8 @@ references:
     anchors:
       - quote: "TCP_KEEPCNT=10 TCP_KEEPINTVL=1"
         supports: "Node setKeepAlive uses 10 probes 1 s apart"
+      - quote: "then the socket will automatically end the writable side when the readable side ends"
+        supports: "Node avoids this: with the default allowHalfOpen false it ends the writable side automatically when the peer's FIN arrives"
   - id: node-http
     title: "Node.js v22 documentation: HTTP"
     url: https://nodejs.org/docs/latest-v22.x/api/http.html
@@ -212,6 +280,16 @@ references:
 TCP turns IP's lossy, unordered packets into a reliable, ordered byte stream. Every HTTP/1.1 and HTTP/2 request, database query and Redis command rides on it, and its state machine is what you are looking at when a `curl` hangs, a pool hands you a dead socket, or Node throws `ECONNRESET`.
 
 Most TCP-level production problems reduce to four questions: which packet did not arrive, which timer is running, who sent the RST, and whose buffer is full.
+
+## The 80/20
+
+- TCP numbers every byte, and a cumulative ACK of X means everything before X has arrived [@rfc9293]. Loss is repaired by retransmission, so most hangs come down to which packet did not arrive.
+- The retransmission timer is derived from measured round-trip time, and each expiry retransmits and doubles the RTO [@rfc6298]. Three duplicate ACKs trigger fast retransmit without waiting for it [@rfc5681].
+- Retransmission is bounded: Linux gives up on an established connection after `tcp_retries2` (default 15) backed-off retransmissions, about 924 seconds at minimum [@linux-ip-sysctl] [@linux-tcp7]. Both far exceed any sane request deadline, hence application timeouts.
+- A half-open connection is invisible until you send: a rebooted peer answers with RST, a vanished path answers with nothing [@rfc9293].
+- TIME-WAIT is held by whichever side closed first, and while it lasts the tuple is unavailable [@rfc9293].
+
+Defer: SACK details, the full state diagram, Nagle and delayed-ACK tuning, and [congestion control](topic:tcp-congestion-control).
 
 ## How it works
 
@@ -288,7 +366,7 @@ What the local application sees depends on the socket's state when the RST arriv
 | CLOSE-WAIT (peer's FIN already received) | `EPIPE` | You wrote to a connection the peer had closed |
 | Any other | `ECONNRESET` | An open connection was aborted |
 
-A timeout is the absence of an answer. A firewall that silently drops your SYN and a powered-off host look identical: SYN retransmissions, then `ETIMEDOUT` [@linux-connect2].
+A timeout is the absence of an answer. A firewall that silently drops your SYN and a powered-off host look identical from the client (inference): SYN retransmissions, then `ETIMEDOUT`, which `connect(2)` documents as "Timeout while attempting connection" [@linux-connect2].
 
 ### Half-open connections and keepalive
 
@@ -353,7 +431,7 @@ The same symptoms from the wire:
 | `ECONNREFUSED` | `connect` | SYN answered by RST: nothing listening on that address and port [@linux-tcp-input] [@node-errors] |
 | `ETIMEDOUT` | `connect`, `read` | No answer at all: SYN retries exhausted, or sent data never acknowledged, or keepalive probes unanswered [@linux-connect2] [@linux-tcp7] |
 | `ECONNRESET` | `read`, `write` | RST received on an established connection [@linux-tcp-input] [@node-errors] |
-| `EPIPE` | `write` | Write on a socket whose peer had already closed [@linux-socket7] [@node-errors] |
+| `EPIPE` | `write` | Write on a socket that has been shut down by the local or the remote end; SIGPIPE is sent as well unless suppressed [@linux-socket7] [@node-errors] |
 
 Two Node specifics. `socket.setTimeout()` is Node's own inactivity timer: it emits `'timeout'` and leaves the connection open until you destroy it [@node-net]. And an HTTP client request whose connection closes before a response arrives fails with message `socket hang up` and code `ECONNRESET`; the documentation describes the trigger only as a premature connection close, so this code alone does not prove a RST was on the wire [@node-http].
 

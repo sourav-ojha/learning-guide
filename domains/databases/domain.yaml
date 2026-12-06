@@ -1,0 +1,30 @@
+id: databases
+title: Databases
+description: >-
+  How a relational database stores, finds and protects data, taught on PostgreSQL: data model
+  and queries, indexes and query plans, transactions and isolation, storage and vacuum,
+  replication and backup, with the emphasis on reasoning about and diagnosing production
+  behaviour.
+rationale: >-
+  Second domain because every service the reader builds keeps its state in one, and the
+  expensive production problems (slow queries, lock waits, connection exhaustion, bloat,
+  replication lag, a restore that does not work) come from not knowing what the engine does
+  underneath. One engine, PostgreSQL, taught in depth first: behaviour differs between engines
+  and versions, so comparing engines before knowing one produces vague claims. Other engines
+  come later as comparison topics, each naming its own version.
+tracks:
+  - id: foundations
+    title: Foundations
+    description: The relational model, SQL as the reader meets it in practice, and how a PostgreSQL server is organised.
+  - id: queries
+    title: Queries and indexes
+    description: How the planner turns a query into work, and how indexes change that.
+  - id: transactions
+    title: Transactions and concurrency
+    description: ACID in practice, MVCC, isolation levels and locks.
+  - id: storage
+    title: Storage and maintenance
+    description: How rows live on disk, the write-ahead log, and what vacuum is for.
+  - id: operations
+    title: Operations and reliability
+    description: Connections, replication, backup and recovery, and the settings that matter.

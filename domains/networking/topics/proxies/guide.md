@@ -19,6 +19,10 @@ references:
         supports: "2xx response to CONNECT switches the connection to tunnel mode"
       - quote: "did not receive a timely response from an upstream server"
         supports: "504 means the gateway or proxy got no timely upstream response"
+      - quote: "while acting as a gateway or proxy, received an invalid response from an inbound server it accessed"
+        supports: "502 is defined as sent by a gateway or proxy that got an invalid upstream response"
+      - quote: "the server is currently unable to handle the request due to a temporary overload or scheduled maintenance"
+        supports: "503 is defined for any server, not only an intermediary"
   - id: rfc7239
     title: "RFC 7239: Forwarded HTTP Extension"
     url: https://www.rfc-editor.org/rfc/rfc7239
@@ -31,6 +35,8 @@ references:
     anchors:
       - quote: "field should be turned off by default"
         supports: "Forwarded header recommended to be off by default"
+      - quote: "this header field should be turned off by default"
+        supports: "RFC 7239 can carry address and protocol; the RFC says it is optional and recommends it off by default"
   - id: proxy-protocol
     title: "The PROXY protocol, versions 1 and 2"
     url: https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt
@@ -56,7 +62,7 @@ Almost every production request crosses a proxy: a load balancer, CDN, ingress o
 1. Each hop is a separate connection; timeouts, TLS and keep-alive are per hop. [@rfc9110]
 2. Forward proxy = client's choice; reverse proxy/gateway = server side's choice. [@rfc9110]
 3. L4 relays bytes; L7 understands HTTP and can route, rewrite and generate errors.
-4. 502, 503 and 504 are written by the intermediary; read them as statements about the upstream. [@rfc9110]
+4. 502 and 504 are by definition sent by a gateway or proxy about its upstream; a 503 can come from the proxy or the origin, so check which. [@rfc9110]
 5. Client identity is a claim by a hop. Trust it only from hops you control. [@rfc7239]
 
 Defer: caching rules, HTTP/2 multiplexing to upstreams, transparent interception, WebSocket upgrade.

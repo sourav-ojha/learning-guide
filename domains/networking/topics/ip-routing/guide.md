@@ -41,6 +41,12 @@ references:
     anchors:
       - quote: "Packets are discarded silently. The local senders get an EINVAL error"
         supports: "blackhole route drops silently"
+      - quote: "kernel - the route was installed by the kernel during autoconfiguration."
+        supports: "proto kernel marks a route the kernel created itself (e.g. on address assignment)"
+      - quote: "this command gets a single route to a destination and prints its contents exactly as the kernel sees it"
+        supports: "ip route get asks the kernel for the route a destination would use"
+      - quote: "The rest of the values are not reserved and the administrator is free to assign"
+        supports: "Protocol labels other than the reserved ones (such as dhcp) are assigned by whoever installs the route"
   - id: kernel-ip-sysctl
     title: "IP Sysctl - The Linux Kernel documentation"
     url: https://docs.kernel.org/networking/ip-sysctl.html
@@ -53,6 +59,10 @@ references:
         supports: "Kernel docs recommend loose rp_filter for asymmetric routing"
       - quote: "Default value is 0. Note that some distributions enable it in startup scripts"
         supports: "rp_filter kernel default 0, some distributions enable it"
+      - quote: "1 - Strict mode as defined in RFC3704 Strict Reverse Path Each incoming packet is tested against the FIB"
+        supports: "Strict rp_filter drops packets that arrive on an interface that is not the best reverse path (asymmetric paths break)"
+      - quote: "Forward Packets between interfaces."
+        supports: "ip_forward enables forwarding between interfaces; default 0 (disabled)"
   - id: traceroute-man
     title: "traceroute(8) (Linux man-pages)"
     url: https://man7.org/linux/man-pages/man8/traceroute.8.html
@@ -83,6 +93,12 @@ references:
     anchors:
       - quote: "there is a local route for IPv4 and a local route for IPv6"
         supports: "One local route per IP family"
+      - quote: "A route table that you create for your VPC"
+        supports: "In AWS you create custom route tables"
+      - quote: "The range of IP addresses where you want traffic to go (destination CIDR)"
+        supports: "Each route has a destination CIDR"
+      - quote: "The gateway, network interface, or connection through which to send the destination traffic"
+        supports: "Each route has a target"
   - id: aws-route-options
     title: "Amazon VPC User Guide: Example routing options"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/route-table-options.html
@@ -95,6 +111,8 @@ references:
         supports: "Middlebox appliance needs source/destination check disabled"
       - quote: "The appliance must be configured in a separate subnet to the source or destination traffic"
         supports: "Appliance cannot share a subnet with inspected traffic"
+      - quote: "We prioritize the most specific route"
+        supports: "The more specific routes beat the default"
   - id: aws-tgw
     title: "Amazon VPC Transit Gateways: How AWS Transit Gateway works"
     url: https://docs.aws.amazon.com/vpc/latest/tgw/how-transit-gateways-work.html
@@ -105,6 +123,8 @@ references:
     anchors:
       - quote: "uses the same Availability Zone for that VPC attachment for the lifetime of a flow of traffic"
         supports: "Appliance mode pins a flow to one AZ"
+      - quote: "This ensures that the transit gateway uses the same Availability Zone for that VPC attachment for the lifetime of a flow of traffic between source and destination."
+        supports: "Without appliance mode a transit gateway can send the response to an appliance that never saw the request; appliance mode pins the flow to one AZ"
 ---
 
 ## Why it matters
@@ -113,19 +133,19 @@ Every "connection timed out" that is not a DNS or TLS problem ends in one questi
 
 ## The 80/20
 
-- The longest matching prefix wins; the default route is just the shortest prefix [@rfc1812]. To predict where a packet goes, list every route that contains the destination.
-- In AWS, equal prefixes are tie-broken: a static route beats a propagated one with the identical destination, but a more specific route wins regardless [@aws-route-priority].
-- Routing needs a route in both directions. A one-way timeout is usually a missing return route (Inference: from the forward and return decisions being separate).
-- Stateful devices break on asymmetric paths: a transit gateway without appliance mode keeps traffic in its originating Availability Zone, so the response can reach an appliance that never saw the request [@aws-tgw]. Linux strict `rp_filter` has a similar effect, and the kernel documentation recommends loose mode for asymmetric routing [@kernel-ip-sysctl].
-- `ip route get <dst>` shows what the kernel would do without sending a packet [@iproute2-route].
+- The route table lookup decides everything: every route whose prefix contains the destination is a candidate, and the longest prefix wins [@rfc1812]. The default route `0.0.0.0/0` is just the shortest possible prefix.
+- Timeouts need a route both ways: nothing ties the return path to the forward path, so check the return table too (derivation).
+- With no matching route, a router replies ICMP Destination Unreachable [@rfc1812]; a Linux `blackhole` route drops silently instead [@iproute2-route].
+- TTL is decreased by every processing module, which bounds hops and is what traceroute exploits [@rfc791] [@traceroute-man].
+- Asymmetric paths break stateful devices: strict `rp_filter` drops packets, and without appliance mode a transit gateway can send the response to an appliance that never saw the request [@kernel-ip-sysctl] [@aws-tgw].
 
-Defer: TTL and traceroute internals, Linux route types, appliance routing details.
+Defer: interior protocols (OSPF, IS-IS) and policy routing / multiple tables.
 
 ## How it works
 
 ### Forwarding versus routing
 
-Forwarding is the data plane: for each packet, validate the header, decide whether it is for this node, find the next hop, send [@rfc1812]. Routing is the control plane: whatever fills the table. Sources are connected prefixes (created when an interface gets an address), static routes, DHCP (the default gateway), and protocols such as [BGP](topic:bgp). In a cloud, the route table is an API object you edit and the provider's data plane does the lookup [@aws-route-concepts].
+Forwarding is the data plane: for each packet, validate the header, decide whether it is for this node, find the next hop, send [@rfc1812]. Routing is the control plane: whatever fills the table. Sources are connected prefixes (created when an interface gets an address), static routes, DHCP (the default gateway), and protocols such as [BGP](topic:bgp). In AWS, you create route tables and associate them with subnets; each route is a destination CIDR plus a target [@aws-route-concepts]. That the provider's network does the lookup is an inference.
 
 ### Longest-prefix match
 
@@ -171,7 +191,7 @@ $ ip route get 127.0.0.1
 local 127.0.0.1 dev lo src 127.0.0.1
 ```
 
-(Some routes and a `cache` line omitted.) `proto dhcp` marks the default as learned from DHCP; `proto kernel scope link` marks a prefix created by assigning the address. `ip route get` queries the kernel as if sending, without sending a packet [@iproute2-route]. The `via` form means hand to a gateway; its absence means on-link.
+(Some routes and a `cache` line omitted.) `proto dhcp` is a label the DHCP client puts on the route it installs (the man page leaves unreserved protocol values to whoever adds the route); `proto kernel scope link` marks a prefix the kernel created when the address was assigned. `ip route get` queries the kernel as if sending, without sending a packet [@iproute2-route]. The `via` form means hand to a gateway; its absence means on-link.
 
 A cloud example, a private subnet that reaches S3 through an endpoint, a peer VPC through peering, and everything else through NAT. The more specific routes beat the default [@aws-route-options]:
 

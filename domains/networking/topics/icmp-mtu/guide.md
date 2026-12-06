@@ -53,6 +53,8 @@ references:
     anchors:
       - quote: "it does not depend on the delivery of ICMP messages"
         supports: "PLPMTUD does not depend on ICMP delivery"
+      - quote: "The isolated loss of a probe packet (with or without an ICMP Packet Too Big message) is treated as an indication of an MTU limit"
+        supports: "isolated probe loss is treated as an MTU limit"
   - id: rfc6691
     title: "RFC 6691: TCP Options and Maximum Segment Size (MSS)"
     url: https://www.rfc-editor.org/rfc/rfc6691
@@ -71,7 +73,7 @@ The classic production symptom: a service works for health checks and small resp
 
 ## The 80/20
 
-- ICMP is the control channel of IP. Ping uses echo; traceroute exploits TTL expiry [@rfc792].
+- ICMP is the control channel of IP. RFC 792 defines the echo exchange and the Time Exceeded message [@rfc792]; ping and traceroute build on these (inference: the RFC names neither tool).
 - Each link has an MTU; the path MTU is the minimum. Senders find it by setting DF and listening for ICMP "too big" errors [@rfc1191].
 - Filtering those ICMP errors creates a black hole: handshake and small packets pass, large ones vanish, the connection hangs [@rfc8201].
 - Tunnels cost header bytes. Lower the MTU or clamp the MSS at the tunnel.

@@ -4,6 +4,7 @@ topic: dns
 type: notes
 title: DNS resolution
 updated: 2026-11-30
+word_budget: 900
 references:
   - id: rfc1034
     title: "RFC 1034: Domain Names - Concepts and Facilities"
@@ -22,6 +23,13 @@ references:
     accessed: 2026-11-30
     section: "3.3.13 SOA RDATA format; 4.1.1 Header section format; 4.2 Transport"
     kind: spec
+    anchors:
+      - quote: "messages carried by UDP are restricted to 512 bytes"
+        supports: "Classic DNS limits a UDP message to 512 bytes"
+      - quote: "on server port 53 (decimal)"
+        supports: "DNS uses port 53 over TCP and UDP"
+      - quote: "prefixed with a two byte length field"
+        supports: "TCP framing uses a two-byte length prefix"
   - id: rfc2181
     title: "RFC 2181: Clarifications to the DNS Specification"
     url: https://www.rfc-editor.org/rfc/rfc2181
@@ -48,6 +56,13 @@ references:
     accessed: 2026-11-30
     section: "Sections 3, 5, 6 and 7"
     kind: spec
+    anchors:
+      - quote: "a server that knows the content of a DNS zone from local knowledge"
+        supports: "authoritative server definition"
+      - quote: "the name server acts in the role of a resolver and returns either an error or the answer, but never referrals"
+        supports: "a recursive resolver returns an answer or an error, never a referral"
+      - quote: "Stub resolvers generally depend on a recursive resolver to undertake the actual resolution function"
+        supports: "stub resolvers depend on a recursive resolver"
   - id: rfc6891
     title: "RFC 6891: Extension Mechanisms for DNS (EDNS(0))"
     url: https://www.rfc-editor.org/rfc/rfc6891
@@ -64,6 +79,9 @@ references:
     accessed: 2026-11-30
     section: "Sections 4, 5, 6.2 and 8"
     kind: spec
+    anchors:
+      - quote: "All general-purpose DNS implementations MUST support both UDP and TCP transport"
+        supports: "Both UDP and TCP are mandatory to support for general-purpose implementations"
   - id: rfc3596
     title: "RFC 3596: DNS Extensions to Support IP Version 6"
     url: https://www.rfc-editor.org/rfc/rfc3596
@@ -79,6 +97,17 @@ references:
     accessed: 2026-11-30
     section: "nameserver, search, options (ndots, timeout, attempts, rotate, use-vc)"
     kind: official-docs
+    anchors:
+      - quote: "Up to MAXNS (currently 3, see <res_state.h> ) name servers may be listed"
+        supports: "at most 3 nameservers (MAXNS, currently 3)"
+      - quote: "the default is RES_DFLRETRY (currently 2, see <resolv.h> ). The value for this option is silently capped to 5"
+        supports: "attempts default is 2, capped at 5"
+      - quote: "the default is RES_TIMEOUT (currently 5, see <resolv.h> ). The value for this option is silently capped to 30"
+        supports: "timeout default is 5 seconds, capped at 30"
+      - quote: "The default for n is 1, meaning that if there are any dots in a name"
+        supports: "ndots default is 1"
+      - quote: "the value for this option is silently capped to 15"
+        supports: "ndots is capped at 15"
   - id: node-dns
     title: "Node.js documentation: DNS"
     url: https://nodejs.org/api/dns.html
@@ -86,6 +115,15 @@ references:
     accessed: 2026-11-30
     section: "Implementation considerations; dns.lookup(); Resolver options; Error codes"
     kind: official-docs
+    anchors:
+      - quote: "dns.lookup() uses the operating system facilities to perform name resolution"
+        supports: "dns.lookup() takes the OS resolution path, unlike dns.resolve*()"
+      - quote: "they do not use the same set of configuration files that dns.lookup() uses"
+        supports: "dns.resolve*() skips /etc/hosts"
+      - quote: "This network communication is always done asynchronously and does not use libuv's threadpool"
+        supports: "dns.resolve*() does not use the libuv threadpool"
+      - quote: "err.code will be set to 'ENOTFOUND' not only when the host name does not exist"
+        supports: "ENOTFOUND is also reported for other lookup failures"
   - id: route53-alias
     title: "Amazon Route 53 Developer Guide: Choosing between alias and non-alias records"
     url: https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resource-record-sets-choosing-alias-non-alias.html
@@ -115,12 +153,20 @@ references:
     org: systemd
     accessed: 2026-11-30
     kind: official-docs
+    anchors:
+      - quote: "It implements a caching and validating DNS/DNSSEC stub resolver"
+        supports: "systemd-resolved provides an OS-level DNS cache"
   - id: chromium-dns
     title: "Chromium source: net/dns/README.md (Chrome Host Resolution)"
     url: https://chromium.googlesource.com/chromium/src/+/main/net/dns/README.md
     org: The Chromium Projects
     accessed: 2026-11-30
     kind: official-docs
+    anchors:
+      - quote: "Secure DNS requests cannot be made using the system resolver"
+        supports: "Chromium cannot send Secure DNS requests through the system resolver"
+      - quote: "including an owned net::HostCache"
+        supports: "Chromium host resolution keeps its own host cache (net::HostCache) in the browser"
 ---
 
 ## Core ideas
@@ -174,7 +220,7 @@ references:
 - Create a record before anything queries the name.
 - Allow TCP 53 wherever you allow UDP 53.
 - Changing name servers is slow: `.com` delegation NS records showed a 172800 s TTL in a `dig +trace` on 2026-11-30.
-- Node's `dns.lookup()` runs `getaddrinfo` on the libuv thread pool, so slow DNS consumes those threads; `dns.resolve*()` avoids the pool but ignores `/etc/hosts` [@node-dns].
+- Node's `dns.lookup()` runs `getaddrinfo` on the libuv thread pool, which Node's docs say can hurt performance in some applications; `dns.resolve*()` skips the pool and `/etc/hosts` [@node-dns].
 - In Kubernetes pods, `ndots:5` plus three search domains multiplies queries for external names; check the pod's resolv.conf when DNS load or latency looks high [@k8s-dns][@resolv-conf].
 - Debugging: read `status` and `flags`, then compare with `dig @authoritative +norecurse` [@dig-man].
 - Stale answers come from the recursive resolver, an OS cache (systemd-resolved [@systemd-resolved]), a browser host cache [@chromium-dns], or an open connection that never re-resolved.

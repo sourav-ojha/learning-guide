@@ -12,18 +12,31 @@ references:
     accessed: 2026-12-02
     section: "Use cases; Choose the AWS Region; Estimate costs; Origin Shield and CloudFront logging"
     kind: official-docs
+    anchors:
+      - quote: "consolidated with other requests for the same object, resulting in as few as one request going to your origin"
+        supports: "Origin Shield consolidates concurrent requests for the same object into as few as one origin request"
+      - quote: "get and head requests that have a time to live (ttl) setting of less than 3600 seconds are considered dynamic requests"
+        supports: "GET/HEAD with TTL under 3600 s count as dynamic requests for Origin Shield billing"
+      - quote: "For dynamic (non-cacheable) requests that are proxied to the origin, Origin Shield is always an incremental layer."
+        supports: "For dynamic requests Origin Shield is always an incremental layer"
   - id: cf-tiered
     title: "Tiered Cache"
     url: https://developers.cloudflare.com/cache/how-to/tiered-cache/
     org: Cloudflare
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "if the upper-tier does not have the content, only the upper-tier can ask the origin for content"
+        supports: "Cloudflare Tiered Cache: only the upper tier contacts the origin on a miss"
   - id: cf-purge
     title: "Purge cache"
     url: https://developers.cloudflare.com/cache/how-to/purge-cache/
     org: Cloudflare
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "it does not confirm that cloudflare cached the targeted content or evicted any content"
+        supports: "A Cloudflare purge 200 only acknowledges receipt of the request"
   - id: rfc9213
     title: "RFC 9213: Targeted HTTP Cache Control"
     url: https://www.rfc-editor.org/rfc/rfc9213
@@ -33,6 +46,9 @@ references:
     accessed: 2026-12-02
     section: "2 Targeted Cache-Control Header Fields"
     kind: spec
+    anchors:
+      - quote: "it must ignore the cache-control and expires header fields in that response, unless no valid, non-empty value is available"
+        supports: "A cache that finds a valid targeted field uses it and ignores Cache-Control and Expires, else falls back"
   - id: rfc5861
     title: "RFC 5861: HTTP Cache-Control Extensions for Stale Content"
     url: https://www.rfc-editor.org/rfc/rfc5861
@@ -42,6 +58,9 @@ references:
     accessed: 2026-12-02
     section: "3 The stale-while-revalidate Cache-Control Extension; 4 The stale-if-error Cache-Control Extension"
     kind: spec
+    anchors:
+      - quote: "an error is any situation that would result in a 500, 502, 503, or 504 HTTP response status code being returned"
+        supports: "stale-if-error applies to 500, 502, 503 and 504"
   - id: rfc7871
     title: "RFC 7871: Client Subnet in DNS Queries"
     url: https://www.rfc-editor.org/rfc/rfc7871
@@ -51,6 +70,11 @@ references:
     accessed: 2026-12-02
     section: "7.1.1; 11.1 Privacy"
     kind: spec
+    anchors:
+      - quote: "recursive resolvers are strongly encouraged to conceal part of the user's IP address by truncating IPv4 addresses to 24 bits. 56 bits are recommended for IPv6"
+        supports: "ECS truncation: strongly encouraged /24 for IPv4, /56 recommended for IPv6"
+      - quote: "users who wish their full IP address to be hidden need to configure their client software, if possible, to include an ECS option specifying the wildcard address"
+        supports: "A client can hide its address by sending an ECS option with source prefix-length 0, if its software supports it"
 ---
 
 ## Core ideas
@@ -73,7 +97,7 @@ references:
 
 ## Facts worth remembering
 
-- ECS: resolvers are strongly encouraged to truncate to /24 (IPv4) and /56 (IPv6); a client can send prefix length 0 to hide its address [@rfc7871].
+- ECS: resolvers are strongly encouraged to truncate IPv4 to 24 bits and 56 bits are recommended for IPv6; a user can hide the full address by configuring client software, if possible, to send source prefix-length 0 [@rfc7871].
 - `stale-if-error` applies to 500, 502, 503, 504 [@rfc5861].
 - CloudFront bills Origin Shield per request; GET/HEAD with TTL under 3600 s count as dynamic, so Shield is always an extra layer for them [@cf-origin-shield].
 - Origin Shield is a property of the origin; choose the AWS Region with lowest latency to the origin [@cf-origin-shield].
@@ -82,8 +106,8 @@ references:
 
 ## Common misconceptions
 
-- "A CDN only helps static files." Tiering, connection reuse and consolidation also help dynamic content, but Origin Shield is documented as a poor fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
-- "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are untouched.
+- "A CDN only helps static files." Tiering and consolidation target cacheable objects (inference); Origin Shield is documented as possibly not a good fit for low-cacheability or dynamic proxied content [@cf-origin-shield].
+- "Purge succeeded, so users see new content." Verify per [@cf-purge]; browser caches are not purged by a CDN purge (inference).
 - "More cache layers always cost less." Shield adds per-request charges [@cf-origin-shield].
 
 ## Practical implications

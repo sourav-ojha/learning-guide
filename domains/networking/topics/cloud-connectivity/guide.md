@@ -12,6 +12,11 @@ references:
     accessed: 2026-12-02
     section: "VPC peering limitations"
     kind: official-docs
+    anchors:
+      - quote: "you can't create a VPC peering connection if any of the CIDR blocks overlap"
+        supports: "one overlapping block among several blocks blocks peering"
+      - quote: "VPC peering does not support transitive peering relationships"
+        supports: "peering is non-transitive"
   - id: aws-tgw
     title: "Amazon VPC Transit Gateways: What is AWS Transit Gateway"
     url: https://docs.aws.amazon.com/vpc/latest/tgw/what-is-transit-gateway.html
@@ -19,6 +24,9 @@ references:
     accessed: 2026-12-02
     section: "Transit gateway concepts; Pricing"
     kind: official-docs
+    anchors:
+      - quote: "Each attachment is associated with exactly one route table"
+        supports: "each TGW attachment associates with exactly one route table"
   - id: aws-privatelink
     title: "AWS PrivateLink: What is AWS PrivateLink"
     url: https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html
@@ -33,6 +41,9 @@ references:
     accessed: 2026-12-02
     section: "Considerations; Private DNS"
     kind: official-docs
+    anchors:
+      - quote: "gateway endpoints do not allow access from on-premises networks, from peered VPCs in other AWS Regions, or through a transit gateway"
+        supports: "S3 gateway endpoint cannot be used from on-premises, cross-Region peers or via a TGW"
   - id: aws-dx
     title: "AWS Direct Connect User Guide: What is Direct Connect"
     url: https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html
@@ -47,6 +58,9 @@ references:
     accessed: 2026-12-02
     section: "Tunnel options for your connection"
     kind: official-docs
+    anchors:
+      - quote: "Direct Connect backup : Provide backup or overlay connectivity for high-capacity Direct Connect circuits"
+        supports: "VPN as backup for Direct Connect is a use the AWS docs name"
   - id: aws-vpn-quotas
     title: "AWS Site-to-Site VPN quotas"
     url: https://docs.aws.amazon.com/vpn/latest/s2svpn/vpn-limits.html
@@ -54,6 +68,13 @@ references:
     accessed: 2026-12-02
     section: "Bandwidth and throughput; Maximum transmission unit (MTU)"
     kind: official-docs
+    anchors:
+      - quote: "Maximum packets per second (PPS) per standard VPN tunnel Up to 140,000"
+        supports: "per-tunnel limit 140,000 packets/s for standard tunnels"
+      - quote: "ECMP is not supported on VPN connections that use static routing"
+        supports: "ECMP across VPN tunnels needs dynamic routing (on a transit gateway)"
+      - quote: "A Site-to-Site VPN connection does not support Path MTU Discovery"
+        supports: "no PMTUD over VPN, so lower MSS"
 ---
 
 ## Why it matters
@@ -62,8 +83,8 @@ Once you have more than one VPC, account or office, connectivity is a routing de
 
 ## The 80/20
 
-- Connectivity = route on each side + permitting security rules. If either is missing, packets vanish without an error [@aws-peering].
-- Peering is pairwise and non-transitive. Past a handful of VPCs, or when a shared VPN or Direct Connect is needed, use a transit gateway [@aws-peering] [@aws-tgw].
+- Connectivity = route on each side + permitting security rules. If either is missing, traffic does not flow [@aws-peering].
+- Peering is pairwise and non-transitive. AWS says a transit gateway attachment can be used instead of peering in some cases [@aws-peering]; past a handful of VPCs, or when a shared VPN or Direct Connect is needed, prefer a transit gateway (inference) [@aws-tgw].
 - Overlapping CIDRs cannot be peered, and a single overlapping block among several blocks is enough to block it [@aws-peering]. Allocate non-overlapping ranges up front ([IP addressing](topic:ip-addressing)).
 - Endpoints connect to a service, not a network. They avoid internet paths and keep address overlap from mattering to the consumer [@aws-privatelink] (overlap point is inference from the model, not a documented claim).
 - On-premises links are VPN (quick, internet, MTU-limited) or Direct Connect (dedicated, needs BGP) [@aws-vpn-quotas] [@aws-dx].
@@ -78,7 +99,7 @@ A request is accepted by the other VPC's owner; neither side gets traffic until 
 
 ### Transit gateway
 
-A regional hub. VPCs, VPNs, Direct Connect gateways, other transit gateways and more attach to it. Each attachment is associated with exactly one TGW route table, which picks the next hop by destination [@aws-tgw]. Propagation differs by attachment: VPCs need static routes in their own route tables pointing at the gateway; VPN and Direct Connect gateway routes propagate dynamically using BGP; peering attachments need static routes [@aws-tgw]. Separate route tables let you segment (for example prod from dev) while sharing one VPN. You pay per attachment-hour and per traffic processed [@aws-tgw].
+A hub. VPCs, VPNs, Direct Connect gateways, other transit gateways and more attach to it. Each attachment is associated with exactly one TGW route table, which picks the next hop by destination [@aws-tgw]. Propagation differs by attachment: VPCs need static routes in their own route tables pointing at the gateway; VPN and Direct Connect gateway attachments can propagate routes dynamically to the TGW route table (BGP is used toward the on-premises router); peering attachments need static routes [@aws-tgw]. Separate route tables let you segment (for example prod from dev) while sharing one VPN (inference). You pay per attachment-hour and per traffic processed [@aws-tgw].
 
 ### Private endpoints
 
@@ -86,7 +107,7 @@ Interface endpoints (PrivateLink) let private subnets reach AWS services, partne
 
 ### Hybrid links
 
-Site-to-Site VPN: two tunnels per connection, each to a different public IP; configure both. On-premises to AWS traffic can use both, AWS to on-premises prefers one [@aws-vpn-tunnels]. Per tunnel: up to 1.25 Gbps and 140,000 packets/s (5 Gbps for large-bandwidth tunnels on a transit gateway). ECMP across tunnels needs dynamic routing [@aws-vpn-quotas]. See [VPNs and tunnelling](topic:vpn-tunneling).
+Site-to-Site VPN: two tunnels per connection, each to a different public IP; configure both. On-premises to AWS traffic can use both, AWS to on-premises prefers one [@aws-vpn-tunnels]. Per tunnel: up to 1.25 Gbps and 140,000 packets/s (5 Gbps for large-bandwidth tunnels on a transit gateway). For VPN connections on a transit gateway, ECMP across tunnels needs dynamic routing; it is not supported with static routing [@aws-vpn-quotas]. See [VPNs and tunnelling](topic:vpn-tunneling).
 
 Direct Connect: you need colocation or a partner, single-mode fibre, 802.1Q VLANs, and a router that speaks BGP [@aws-dx]. Private VIF reaches a VPC, public VIF reaches public AWS services, transit VIF reaches transit gateways via a Direct Connect gateway [@aws-dx]. Route exchange is [BGP](topic:bgp).
 
@@ -122,9 +143,9 @@ aws ec2 search-transit-gateway-routes --transit-gateway-route-table-id tgw-rtb-E
 
 ## Trade-offs
 
-- Peering: no hourly hub cost and simple, but full-mesh route and peering counts grow quadratically (arithmetic) and quotas apply [@aws-peering]. Transit gateway: central routing and sharing of VPN/DX, at attachment and data-processing charges [@aws-tgw].
+- Peering: simple, and no hub charge is stated on the cited page (inference), but full-mesh route and peering counts grow quadratically (arithmetic) and quotas apply [@aws-peering]. Transit gateway: central routing and sharing of VPN/DX, at attachment and data-processing charges [@aws-tgw].
 - Endpoints: strong scoping of what is reachable, extra per-endpoint cost for interface endpoints [@aws-s3-gateway-endpoint].
-- VPN: fast to set up, bounded by tunnel limits and MTU. Direct Connect: dedicated path, longer lead time (needs a physical cross-connect or partner) [@aws-dx] [@aws-vpn-quotas]. Using VPN as backup for Direct Connect is a use the AWS docs name [@aws-vpn-tunnels].
+- VPN: fast to set up, bounded by tunnel limits and MTU. Direct Connect: dedicated path, longer lead time (inference: it needs colocation or a partner) [@aws-dx] [@aws-vpn-quotas]. Using VPN as backup for Direct Connect is a use the AWS docs name [@aws-vpn-tunnels].
 
 ## Troubleshooting
 

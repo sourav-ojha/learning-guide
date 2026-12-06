@@ -1,0 +1,256 @@
+# Databases curriculum (PostgreSQL first). List order is the recommended learning order.
+# Field reference: docs/content-spec.md, schemas/curriculum.schema.json.
+# status describes the learning material on disk, not this entry. Order is for a reader who knows the theory but has not used PostgreSQL: SQL first, then what a working
+# developer needs (transactions, plans, indexes, isolation, locks, connections), then operations.
+topics:
+  - id: sql-and-relational-model
+    title: "SQL and the relational model in practice"
+    summary: "Tables, keys, constraints, joins and NULL semantics as they behave in PostgreSQL, and the mistakes they cause in application code."
+    track: foundations
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    core: true
+    status: draft
+    objectives:
+      - "Explain how primary keys, foreign keys and constraints enforce correctness in the database rather than the application"
+      - "Predict the result of a join and of NULL comparisons, including NOT IN with NULLs"
+      - "Choose between normalised and denormalised designs for a given access pattern"
+    prerequisites: []
+    related: [postgres-architecture, indexes-btree]
+    expected_material: [notes, guide, lab]
+    defer: "Window functions, recursive CTEs and advanced SQL features until after plans and indexes."
+
+  - id: postgres-architecture
+    title: "How a PostgreSQL server is organised"
+    summary: "Processes, shared buffers, the data directory, system catalogs and the life of a connection and a query."
+    track: foundations
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    core: true
+    status: draft
+    objectives:
+      - "Describe the process-per-connection model and what it implies for connection counts"
+      - "Name the main memory areas and where data files and the WAL live"
+      - "Use the system catalogs and psql to inspect a running server"
+    prerequisites: [sql-and-relational-model]
+    related: [connections-and-pooling, wal-and-durability]
+    expected_material: [notes, guide, lab]
+    defer: "Source-level internals of the executor."
+
+  - id: transactions-and-acid
+    title: "Transactions and what ACID means here"
+    summary: "What atomicity, consistency, isolation and durability promise in PostgreSQL, and what the application must still do."
+    track: transactions
+    tier: foundation
+    difficulty: basic
+    importance: essential
+    core: true
+    status: draft
+    objectives:
+      - "State what each ACID property guarantees and what it does not"
+      - "Use savepoints and understand what an aborted transaction does"
+      - "Explain why a transaction left open is a production problem"
+    prerequisites: [sql-and-relational-model, postgres-architecture]
+    related: [mvcc-and-isolation, locks-and-deadlocks]
+    expected_material: [notes, guide, lab]
+    defer: "Two-phase commit across systems."
+
+  - id: explain-and-query-plans
+    title: "Reading EXPLAIN and query plans"
+    summary: "Scan and join node types, estimated versus actual rows, cost units, and how to find the node that makes a query slow."
+    track: queries
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    core: true
+    status: planned
+    objectives:
+      - "Read an EXPLAIN (ANALYZE, BUFFERS) output node by node"
+      - "Spot estimate errors and say what causes them"
+      - "Explain what planner costs are and what they are not"
+    prerequisites: [sql-and-relational-model, postgres-architecture]
+    related: [indexes-btree, statistics-and-planner]
+    expected_material: [notes, guide, lab]
+    defer: "Parallel query internals."
+
+  - id: indexes-btree
+    title: "B-tree indexes and when they help"
+    summary: "How a B-tree index is used, composite and partial indexes, covering indexes, and why an index is sometimes ignored."
+    track: queries
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    core: true
+    status: planned
+    objectives:
+      - "Choose column order for a composite index from a query's predicates and sort"
+      - "Explain why the planner chooses a sequential scan over an available index"
+      - "Weigh the write and space cost of an index against its read benefit"
+    prerequisites: [explain-and-query-plans]
+    related: [other-index-types, statistics-and-planner]
+    expected_material: [notes, guide, lab]
+    defer: "Index internals such as page splits."
+
+  - id: mvcc-and-isolation
+    title: "MVCC and isolation levels"
+    summary: "How row versions and snapshots work, what each isolation level prevents in PostgreSQL, and serialization failures."
+    track: transactions
+    tier: foundation
+    difficulty: advanced
+    importance: essential
+    core: true
+    status: planned
+    objectives:
+      - "Explain snapshots and row visibility"
+      - "Say which anomalies READ COMMITTED, REPEATABLE READ and SERIALIZABLE allow in PostgreSQL"
+      - "Write application code that retries serialization failures"
+    prerequisites: [transactions-and-acid]
+    related: [locks-and-deadlocks, vacuum-and-bloat]
+    expected_material: [notes, guide, lab]
+    defer: "Serializable snapshot isolation internals."
+
+  - id: locks-and-deadlocks
+    title: "Locks, lock waits and deadlocks"
+    summary: "Row and table lock modes, what blocks what, how to find a blocker, and how to make DDL safe on a live table."
+    track: transactions
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    core: false
+    status: planned
+    objectives:
+      - "Read pg_locks and pg_stat_activity to find a blocking session"
+      - "Explain why a plain ALTER TABLE can stall an entire table"
+      - "Prevent deadlocks by ordering lock acquisition"
+    prerequisites: [mvcc-and-isolation]
+    related: [vacuum-and-bloat]
+    expected_material: [notes, guide, lab]
+    defer: "Advisory-lock patterns."
+
+  - id: connections-and-pooling
+    title: "Connections and pooling"
+    summary: "Why connections are expensive, max_connections, application pools versus PgBouncer, and pooling modes that break session features."
+    track: operations
+    tier: practice
+    difficulty: intermediate
+    importance: most-used
+    core: true
+    status: planned
+    objectives:
+      - "Size a pool from the server limit and the number of application instances"
+      - "Explain what transaction pooling breaks (prepared statements, session settings)"
+      - "Diagnose connection exhaustion"
+    prerequisites: [postgres-architecture]
+    related: [replication]
+    expected_material: [notes, guide, lab]
+    defer: "Multiplexing protocols other than the PostgreSQL wire protocol."
+
+  - id: wal-and-durability
+    title: "The write-ahead log and durability"
+    summary: "What the WAL is, fsync and synchronous_commit, checkpoints, and what a crash recovery replays."
+    track: storage
+    tier: foundation
+    difficulty: intermediate
+    importance: essential
+    core: true
+    status: planned
+    objectives:
+      - "Explain why a commit is durable once its WAL record is flushed"
+      - "Describe checkpoints and their effect on I/O"
+      - "State what synchronous_commit and fsync trade away when relaxed"
+    prerequisites: [postgres-architecture, transactions-and-acid]
+    related: [replication, backup-and-recovery]
+    expected_material: [notes, guide, lab]
+    defer: "WAL record formats."
+
+  - id: vacuum-and-bloat
+    title: "Vacuum, autovacuum and bloat"
+    summary: "Why dead row versions exist, what vacuum reclaims, transaction ID wraparound, and how to find and fix bloat."
+    track: storage
+    tier: practice
+    difficulty: advanced
+    importance: essential
+    core: true
+    status: planned
+    objectives:
+      - "Explain why updates leave dead tuples and what reclaims them"
+      - "Tune autovacuum for a hot table and recognise a wraparound warning"
+      - "Tell apart table bloat, index bloat and a long-running transaction holding back cleanup"
+    prerequisites: [mvcc-and-isolation, wal-and-durability]
+    related: [statistics-and-planner]
+    expected_material: [notes, guide, lab]
+    defer: "pg_repack and extension-based tools."
+
+  - id: statistics-and-planner
+    title: "Statistics and the planner"
+    summary: "How ANALYZE statistics drive estimates, extended statistics, and the settings that change plans."
+    track: queries
+    tier: practice
+    difficulty: advanced
+    importance: most-used
+    core: false
+    status: planned
+    objectives:
+      - "Explain how n_distinct, most common values and correlation affect estimates"
+      - "Decide when extended statistics or a changed statistics target is warranted"
+      - "Diagnose a plan that regressed after data growth"
+    prerequisites: [explain-and-query-plans, indexes-btree]
+    related: [vacuum-and-bloat]
+    expected_material: [notes, guide, lab]
+    defer: "Planner hooks and extensions."
+
+  - id: other-index-types
+    title: "GIN, GiST, BRIN and hash indexes"
+    summary: "What each non-B-tree index type is built for and the queries that justify it."
+    track: queries
+    tier: practice
+    difficulty: intermediate
+    importance: good-to-know
+    core: false
+    status: planned
+    objectives:
+      - "Match JSONB, full-text and array queries to the right index type"
+      - "Explain when a BRIN index is enough"
+      - "State what a hash index does and does not give you"
+    prerequisites: [indexes-btree]
+    related: [statistics-and-planner]
+    expected_material: [notes, guide, lab]
+    defer: "Writing a custom operator class."
+
+  - id: backup-and-recovery
+    title: "Backup and point-in-time recovery"
+    summary: "Logical versus physical backups, WAL archiving, point-in-time recovery and restore testing."
+    track: operations
+    tier: practice
+    difficulty: intermediate
+    importance: essential
+    core: false
+    status: planned
+    objectives:
+      - "Choose between pg_dump and a physical base backup for a recovery objective"
+      - "Describe how WAL archiving enables point-in-time recovery"
+      - "Design a restore test that proves the backup works"
+    prerequisites: [wal-and-durability]
+    related: [replication]
+    expected_material: [notes, guide, lab]
+    defer: "Vendor backup tools beyond naming them."
+
+  - id: replication
+    title: "Replication and failover"
+    summary: "Streaming replication, synchronous versus asynchronous, replication lag, logical replication and what a failover loses."
+    track: operations
+    tier: practice
+    difficulty: advanced
+    importance: most-used
+    core: false
+    status: planned
+    objectives:
+      - "Explain what each replication mode guarantees at failover"
+      - "Measure and interpret replication lag"
+      - "Decide when logical replication fits instead of physical"
+    prerequisites: [wal-and-durability]
+    related: [backup-and-recovery]
+    expected_material: [notes, guide, lab]
+    defer: "Multi-master topologies."

@@ -5,7 +5,13 @@ import Badges from './Badges.astro';
 import { url, LABELS, docLabel } from '../lib/model.mjs';
 const { domain, topic, active, headings = [] } = Astro.props;
 const docHref = (type) => url(`${domain.id}/${topic.id}/${type === 'notes' ? '' : type + '/'}`);
-const tabs = ['notes', 'guide', 'deep-dive'].filter((t) => topic.expected_material.includes(t) || topic.available.includes(t));
+const tabs = ['notes', 'guide', 'lab', 'deep-dive'].filter((t) => topic.expected_material.includes(t) || topic.available.includes(t));
+const tabLabel = { notes: 'Overview', guide: 'Guide', lab: 'Lab', 'deep-dive': 'Deep dive' };
+// The order a learner works through a topic: overview, guide, lab, practice. Each page ends with the next step.
+const steps = [...tabs.filter((t) => t !== 'deep-dive' && topic.available.includes(t)), ...(topic.questions.length ? ['practice'] : [])];
+const stepHref = (t) => (t === 'practice' ? url(`${domain.id}/${topic.id}/practice/`) : docHref(t));
+const stepText = { notes: 'Read the overview', guide: 'Read the learning guide', lab: 'Do the hands-on lab', practice: `Test yourself: ${topic.questions.length} questions` };
+const nextStep = steps[steps.indexOf(active) + 1];
 const prev = domain.topics[topic.index - 1];
 const next = domain.topics[topic.index + 1];
 const link = (id) => domain.topic(id);
@@ -25,20 +31,25 @@ const toc = headings.filter((h) => h.depth === 2);
       <span hidden data-pagefind-filter="Difficulty">{LABELS[topic.difficulty]}</span>
       <ul class="tabs" data-pagefind-ignore>
         {tabs.map((t) => (
-          <li class={t === 'deep-dive' ? 'depth' : undefined}>
+          <li class={t === 'deep-dive' ? 'depth' : t === 'lab' ? 'lab' : undefined}>
             {topic.available.includes(t)
-              ? <a href={docHref(t)} aria-current={t === active ? 'page' : undefined}>{t === 'notes' ? 'Overview and quick notes' : docLabel[t]}</a>
+              ? <a href={docHref(t)} aria-current={t === active ? 'page' : undefined}>{tabLabel[t]}{t === 'guide' && topic.readMinutes ? <small>{topic.readMinutes} min</small> : null}</a>
               : t === 'notes'
                 ? <a href={docHref(t)} aria-current={active === 'notes' ? 'page' : undefined}>Overview</a>
-                : <span title="Expected, not written yet">{docLabel[t]} · not written yet</span>}
+                : <span title="Expected, not written yet">{tabLabel[t]} <small>soon</small></span>}
           </li>
         ))}
-        {topic.questions.length > 0 && <li><a href={url(`${domain.id}/${topic.id}/practice/`)} aria-current={active === 'practice' ? 'page' : undefined}>Practice · {topic.questions.length}</a></li>}
+        {topic.questions.length > 0 && <li><a href={url(`${domain.id}/${topic.id}/practice/`)} aria-current={active === 'practice' ? 'page' : undefined}>Practice<small>{topic.questions.length}</small></a></li>}
       </ul>
     </header>
     <div class="layout">
       <div>
         <slot />
+        {nextStep && (
+          <a class="next-step" href={stepHref(nextStep)} data-pagefind-ignore>
+            <small>Next step</small><span>{stepText[nextStep]}</span>
+          </a>
+        )}
         <nav class="pager" aria-label="Learning order" data-pagefind-ignore>
           {prev && <a class="prev" href={url(`${domain.id}/${prev.id}/`)}><small>← Previous in learning order</small>{prev.title}</a>}
           {next && <a class="next" href={url(`${domain.id}/${next.id}/`)}><small>Next in learning order →</small>{next.title}</a>}

@@ -32,3 +32,28 @@ test('staleReferences lists only references on or before today', () => {
   const domains = [{ documents: [{ file: 'a.md', data: { references: [{ id: 'x', verify_by: '2026-01-01', volatility: 'fast' }, { id: 'y', verify_by: '2027-01-01' }, { id: 'z' }] } }], caseStudies: [] }];
   assert.deepEqual(staleReferences(domains, '2026-06-01').map((s) => s.id), ['x']);
 });
+
+import { claimCoverage, overlap } from '../scripts/lib/anchors.mjs';
+
+test('claimCoverage: a sentence is covered when an anchor on a cited reference backs it', () => {
+  const refs = [{ id: 'a', anchors: [{ quote: 'q'.repeat(20), supports: 'Default retransmission timeout is 1 second' }] }, { id: 'b' }];
+  const body = 'The default retransmission timeout is 1 second [@a]. A client must retry after 30 seconds [@b].';
+  const c = claimCoverage(body, refs);
+  assert.equal(c.total, 2);
+  assert.equal(c.covered, 1);
+  assert.deepEqual(c.uncovered[0].refs, ['b']);
+});
+
+test('claimCoverage: code and uncited sentences are ignored; overlap handles empty supports', () => {
+  const c = claimCoverage('```\nmust 5 seconds [@a]\n```\nPlain text with no citation must be ignored.', [{ id: 'a' }]);
+  assert.equal(c.total, 0);
+  assert.equal(overlap('anything', ''), 0);
+});
+
+test('claimCoverage: inline code words count for matching and a table row is one unit', () => {
+  const refs = [{ id: 'k', anchors: [{ quote: 'q'.repeat(20), supports: 'ip_forward is 0 by default on Linux' }] }];
+  const row = '| Linux router does not forward | `ip_forward` is 0 by default [@k] |';
+  const c = claimCoverage(row, refs);
+  assert.equal(c.total, 1);
+  assert.equal(c.covered, 1);
+});

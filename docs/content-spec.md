@@ -14,7 +14,7 @@ A full-stack engineer with about five years of production experience (Node.js, R
 4. **Original synthesis.** Explain in your own words. Quote at most one short sentence per source. Do not mirror a source's structure.
 5. **Density.** No introductions that restate the title, no "in today's world", no summary that repeats the body. A sentence that could be deleted without losing information is deleted. Prefer a concrete example, command, table or small ASCII diagram to a paragraph of description.
 6. **Practical framing.** For each mechanism: how it works, why it exists, where you meet it, how it fails, how you would notice, what decision it influences.
-7. **80/20.** Lead with what is needed to reason about production behaviour; the guide opens with an explicit `## The 80/20` section and names what can be deferred. Depth that most readers will not need belongs in a deep dive, not in the guide. Budgets are deliberately tight (notes 700, guide 2200 words): learning speed beats completeness. Cut by deleting what a working engineer already knows or can look up, never by deleting evidence or failure modes.
+7. **80/20.** Lead with what is needed to reason about production behaviour; the guide opens with an explicit `## The 80/20` section and names what can be deferred. Depth that most readers will not need belongs in a deep dive, not in the guide. Budgets are deliberately tight (notes 700, guide 2200 words): learning speed beats completeness. A document may raise its own limit with `word_budget:` in its frontmatter (caps: notes 900, guide 3300) when the depth is evidence or failure modes that cannot be cut; the override is an exception that should be reviewed, not a new default. Cut by deleting what a working engineer already knows or can look up, never by deleting evidence or failure modes.
 8. **Command output is real or labelled.** Output you captured in this piece of work may be shown as real. Output you could not capture (no shell, wrong operating system) must be labelled illustrative, show only the shape the tool's documentation supports, and use obviously example values. Never present invented output as a capture.
 9. **Defaults drift.** When stating an implementation default (a kernel sysctl, a browser limit, a cloud quota), name the implementation and cite it. Do not present one implementation's default as the protocol's behaviour.
 10. **Non-destructive edits.** When improving an existing document, change what needs changing. Do not rewrite sections whose content is already correct, and never change topic ids, reference ids that are still cited, or file names.
@@ -29,6 +29,7 @@ domains/<domain>/
   topics/<topic-id>/
     notes.md               quick notes
     guide.md               learning guide
+    lab.md                 hands-on lab, its own tab
     deep-dive.md           optional
   case-studies/<slug>.md   real incidents, migrations, architecture decisions
 ```
@@ -65,7 +66,7 @@ Topic documents (`schemas/document.schema.json`):
 ---
 domain: networking
 topic: tcp                 # must equal the directory name
-type: guide                # notes | guide | deep-dive, must equal the file name
+type: guide                # notes | guide | lab | deep-dive, must equal the file name
 title: TCP
 updated: 2026-11-30        # date of the last substantive change
 references:
@@ -86,7 +87,7 @@ references:
 ---
 ```
 
-**Anchors.** `npm run validate` only checks that a citation resolves to a reference, not that the source supports the claim. An anchor records the sentence fragment that does (20 to 30 words max, copied verbatim, plus the claim it backs). `node scripts/check-anchors.mjs` fetches each page weekly and fails if a quote is gone, which means the source changed and the claim needs re-checking. It cannot judge whether a quote really supports a claim; a reviewer still does that. Add anchors for numbers, defaults, limits and "must/should" wording first. `check-anchors` also lists references past `verify_by`.
+**Anchors.** `npm run validate` only checks that a citation resolves to a reference, not that the source supports the claim. An anchor records the sentence fragment that does (20 to 30 words max, copied verbatim, plus the claim it backs). `node scripts/check-anchors.mjs` fetches each page weekly and fails if a quote is gone, which means the source changed and the claim needs re-checking. It cannot judge whether a quote really supports a claim; a reviewer still does that. Add anchors for numbers, defaults, limits and "must/should" wording first. **Anchor gate:** `npm run validate` fails when a reference is cited in a sentence with a number-with-unit, a default, a limit or must/should/never wording and has no anchors at all (the check is per reference, not per sentence, and is a heuristic). References that were already unanchored when the gate was introduced are listed in `research/anchor-baseline.json`; that file is a human-maintained ratchet (automation may not edit it), entries are only ever removed, and an entry that is no longer needed shows as a stale-baseline warning. Do not add an entry to get a build green: anchor the reference. `check-anchors` also lists references past `verify_by`. `npm run claim-coverage` is a report-only, offline check that lists risky sentences no anchor appears to back (word overlap with the anchor's `supports` line); it never fails the build. See `docs/design-sentence-anchors.md`.
 
 Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `summary`, `topics` (topic ids), `organization`, `kind` (incident | migration | architecture | operations) and optional `event_date`.
 
@@ -104,6 +105,14 @@ Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `
   - `[the 2021 outage](case:facebook-2021-bgp-dns-outage)` links to a case study
   - Cross-domain: `topic:<domain>/<id>`.
 - Diagrams: ASCII in a fenced block. Keep them under 72 columns.
+- **Callouts** are blockquotes whose first line is a marker. Use them sparingly: one or two per section at most, or nothing stands out.
+  - `> [!KEY]` the one idea to keep from this section
+  - `> [!TIP]` a practical shortcut
+  - `> [!NOTE]` context, such as where captured output came from
+  - `> [!WARNING]` a pitfall that causes real incidents
+  - `> [!PREDICT]` (labs) ask the reader to commit to an answer before running the step
+  - `> [!EXPECTED]` (labs) the captured result and what it shows; collapsed until the reader opens it
+  Markers are rendered after sanitizing, so they add fixed markup only. An unknown marker stays a plain quote.
 
 ## Templates
 
@@ -134,6 +143,19 @@ For rapid understanding and later revision. Bullets and tables, not prose.
 | `## Trade-offs` | Decisions an engineer actually makes and what each option costs |
 | `## Troubleshooting` | A procedure: what to check first, which tool, what the output means |
 | `## Related topics` | Links with one line on how each relates. Also state what to defer. |
+
+### Lab (`lab.md`), budget 1500 words
+
+Shown as its own tab: reading and doing are different modes. Runs in about 20 minutes on a laptop with Docker.
+
+| Section | Content |
+|---|---|
+| `## Goal` | What the reader will see for themselves, and how long it takes |
+| `## Setup` | Commands to start from nothing; say if it reuses an earlier lab |
+| `## Steps` | H3 per step: the command, a `[!PREDICT]` question, then `[!EXPECTED]` with captured output (rule 8) and one or two lines on what it shows |
+| `## Clean up` | How to remove what the lab created |
+
+Cite only where a step's explanation states a fact; captured output needs no citation, but say where and on which version it was captured.
 
 ### Deep dive (`deep-dive.md`), budget 3500 words
 

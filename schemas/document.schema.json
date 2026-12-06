@@ -1,16 +1,17 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "document.schema.json",
-  "title": "Frontmatter of topic documents (notes.md, guide.md, deep-dive.md)",
+  "title": "Frontmatter of topic documents (notes.md, guide.md, lab.md, deep-dive.md)",
   "type": "object",
   "additionalProperties": false,
   "required": ["domain", "topic", "type", "title", "updated", "references"],
   "properties": {
     "domain": { "$ref": "defs.schema.json#/definitions/id" },
     "topic": { "$ref": "defs.schema.json#/definitions/id" },
-    "type": { "enum": ["notes", "guide", "deep-dive"] },
+    "type": { "enum": ["notes", "guide", "lab", "deep-dive"] },
     "title": { "type": "string", "minLength": 3 },
     "summary": { "type": "string" },
+    "word_budget": { "type": "integer", "minimum": 700, "maximum": 3500 },
     "created": { "$ref": "defs.schema.json#/definitions/date" },
     "updated": { "$ref": "defs.schema.json#/definitions/date" },
     "references": { "type": "array", "minItems": 1, "items": { "$ref": "defs.schema.json#/definitions/reference" } }

@@ -24,6 +24,8 @@ references:
         supports: "UDP mapping timer floor of two minutes"
       - quote: "A NAT MUST have an \"Endpoint-Independent Mapping\" behavior"
         supports: "RFC 4787 requires endpoint-independent mapping"
+      - quote: "REQ-9: A NAT MUST support \"Hairpinning\"."
+        supports: "Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support"
   - id: rfc5382
     title: "RFC 5382: NAT Behavioral Requirements for TCP"
     url: https://www.rfc-editor.org/rfc/rfc5382
@@ -36,6 +38,10 @@ references:
         supports: "TCP established-connection idle timeout minimum of 2 hours 4 minutes"
       - quote: "A NAT MUST NOT respond to an unsolicited inbound SYN packet for at least 6 seconds after the packet is received"
         supports: "Unsolicited inbound SYN is not answered for at least 6 seconds"
+      - quote: "the NAT SHOULD send an ICMP Port Unreachable error (Type 3, Code 3) for the original SYN, unless REQ-4a applies"
+        supports: "After the interval a NAT should send ICMP port unreachable for the unsolicited SYN"
+      - quote: "The NAT MUST silently drop the original SYN packet if sending a response violates the security policy of the NAT"
+        supports: "Silent drop is required when responding violates the NAT's security policy"
   - id: aws-nat-troubleshoot
     title: "Amazon VPC User Guide: Troubleshoot NAT gateways"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-troubleshooting.html
@@ -48,6 +54,10 @@ references:
         supports: "AWS NAT gateway idle timeout is 350 seconds"
       - quote: "a NAT gateway returns an RST packet to any resources behind the NAT gateway that attempt to continue the connection"
         supports: "After timeout the NAT gateway answers later packets with RST, not FIN"
+      - quote: "Check that there are no other route table entries that route all or part of the internet traffic to another device instead of the NAT gateway."
+        supports: "Check the route table: the private subnet must route to the NAT gateway and nothing more specific must override it"
+      - quote: "Your instance must be in a private subnet with a route table that routes internet traffic to the NAT gateway."
+        supports: "the private subnet must route to the NAT gateway"
   - id: aws-nat-metrics
     title: "NAT gateway metrics and dimensions"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
@@ -66,12 +76,16 @@ references:
     volatility: fast
     verify_by: 2027-06-01
     anchors:
-      - quote: "can support up to 55,000 simultaneous connections to each unique destination"
-        supports: "NAT gateway 55,000 limit applies per unique destination, not per gateway"
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination"
+        supports: "NAT gateway 55,000 limit applies per IPv4 address and unique destination, not per gateway"
+      - quote: "A unique destination is identified by a unique combination of destination IP address, the destination port, and protocol"
+        supports: "A destination is the tuple (destination IP, port, protocol)"
       - quote: "up to 8 IPv4 addresses"
         supports: "Zonal NAT gateway address limit"
       - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default"
-        supports: "Public NAT gateway defaults to 2 Elastic IPs; quota request can raise it"
+        supports: "Public NAT gateway defaults to 2 Elastic IPs"
+      - quote: "You can increase this limit by requesting a quota adjustment."
+        supports: "A quota adjustment request can raise the Elastic IP limit"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
@@ -86,6 +100,13 @@ references:
   - id: whatsnew-regional-nat
     title: "AWS NAT Gateway regional availability (What's New, 19 Nov 2025)"
     url: https://aws.amazon.com/about-aws/whats-new/2025/11/aws-nat-gateway-regional-availability
+    anchors:
+      - quote: "automatically expands and contracts across availability zones (AZs) in your Virtual Private Cloud (VPC) based on your workload presence"
+        supports: "regional NAT gateway expands across AZs with workload"
+      - quote: "You do not need a public subnet to host a regional NAT Gateway"
+        supports: "regional NAT gateway needs no public subnet"
+      - quote: "AWS NAT Gateway now supports regional availability Posted on: Nov 19, 2025"
+        supports: "regional NAT gateway announced November 2025"
     org: AWS
     accessed: 2026-12-03
     kind: official-docs
@@ -129,11 +150,11 @@ RFC 4787 splits NAT behaviour into mapping (is the external address and port reu
 
 ### Inbound traffic
 
-A packet with no mapping has nothing to be translated to. RFC 5382 specifies that an unsolicited inbound SYN may be answered with ICMP port unreachable after at least 6 seconds, or silently dropped when policy requires it [@rfc5382]. RFC 3022 describes inbound sessions as reachable only through static mappings [@rfc3022]. Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support [@rfc4787].
+A packet with no mapping has nothing to be translated to. RFC 5382 says a NAT must not respond to an unsolicited inbound SYN for at least 6 seconds, after which it should send ICMP port unreachable, and must silently drop the SYN if responding violates its security policy [@rfc5382]. RFC 3022 describes inbound sessions as reachable only through static mappings [@rfc3022]. Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support [@rfc4787].
 
 ### Cloud NAT gateways
 
-An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Add addresses to raise that: a zonal gateway takes up to 8 (1 primary, 7 secondary), and a public gateway is limited to 2 Elastic IPs by default, which a quota request can raise [@aws-nat-basics]. That is the standard, zonal gateway, created in one Availability Zone [@aws-nat-basics]. Since November 2025 AWS also offers regional NAT gateways, which expand across zones with your workload, need no public subnet, support up to 32 addresses per zone, and do not support private NAT [@natgw-regional][@whatsnew-regional-nat]. The rest of this guide describes zonal gateways.
+An AWS NAT gateway only passes traffic from a private subnet outward; it does not answer pings and is not a target [@aws-nat-troubleshoot]. It does not support IP fragmentation for TCP or ICMP, and it does not support IPsec directly, so use NAT-T over UDP [@aws-nat-troubleshoot]. Each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (destination IP, port and protocol) [@aws-nat-basics]. Add addresses to raise that: a zonal gateway takes up to 8 (1 primary, 7 secondary), and a public gateway is limited to 2 Elastic IPs by default, which a quota request can raise [@aws-nat-basics]. That is the standard, zonal gateway, created in one Availability Zone [@aws-nat-basics]. Since November 2025 AWS also offers regional NAT gateways, which expand across zones with your workload and need no public subnet [@whatsnew-regional-nat], support up to 32 addresses per zone, and do not support private NAT [@natgw-regional]. The rest of this guide describes zonal gateways.
 
 ## Practical examples
 

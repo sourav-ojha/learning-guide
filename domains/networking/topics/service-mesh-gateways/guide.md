@@ -12,6 +12,21 @@ references:
     accessed: 2026-12-02
     section: "Components"
     kind: official-docs
+    anchors:
+      - quote: "Envoy proxies are the only Istio components that interact with data plane traffic"
+        supports: "In sidecar mode Envoy is the only Istio component on the data plane traffic path"
+      - quote: "acts as a certificate authority (CA) and generates certificates to allow secure mTLS communication in the data plane"
+        supports: "istiod acts as the CA for workload mTLS certificates"
+      - quote: "converts high level routing rules that control traffic behavior into Envoy-specific configurations, and propagates them to the sidecars at runtime"
+        supports: "istiod translates routing rules into Envoy config pushed at runtime"
+      - quote: "setup retries, failovers, circuit breakers, and fault injection"
+        supports: "Envoy-enabled resiliency features include retries, circuit breakers and fault injection"
+      - quote: "enforce access control and rate limiting defined through the configuration API"
+        supports: "rate limiting is listed among Envoy-enabled security features"
+      - quote: "staged rollouts with %-based traffic split"
+        supports: "percentage-based traffic splitting"
+      - quote: "allows you to add Istio capabilities to an existing deployment without requiring you to rearchitect or rewrite code"
+        supports: "mesh features without app changes"
   - id: istio-ambient
     title: "Istio documentation: Ambient mode overview"
     url: https://istio.io/latest/docs/ambient/overview/
@@ -19,6 +34,23 @@ references:
     accessed: 2026-12-02
     section: "Overview; ztunnel; waypoint proxies"
     kind: official-docs
+    anchors:
+      - quote: "per-node layer 4 (L4) proxy, and optionally a per-namespace layer 7 (L7) proxy"
+        supports: "ambient uses a per-node L4 proxy plus optional per-namespace L7 proxy"
+      - quote: "is written in Rust and is intentionally scoped to handle L3 and L4 functions such as mTLS, authentication, L4 authorization and telemetry"
+        supports: "ztunnel is Rust and does mTLS, L4 authorization and L4 telemetry"
+      - quote: "does not terminate workload HTTP traffic or parse workload HTTP headers"
+        supports: "ztunnel does not terminate HTTP or inspect headers"
+      - quote: "HTTP CONNECT-based traffic tunneling protocol called HBONE"
+        supports: "ztunnel tunnels with HBONE (HTTP CONNECT)"
+      - quote: "run outside of application pods. They are installed, upgraded, and scale independently from applications"
+        supports: "waypoints run outside app pods, scaled and upgraded independently"
+      - quote: "while heavier than the ztunnel overlay alone"
+        supports: "waypoints are heavier than ztunnel alone"
+      - quote: "use cases requiring advanced traffic management and L7 networking features will require deployment of a waypoint"
+        supports: "waypoints needed for L7 features"
+      - quote: "pods and workloads using sidecar mode can co-exist within the same mesh as pods that use ambient mode"
+        supports: "ambient and sidecar workloads can coexist"
 ---
 
 ## Why it matters
@@ -28,8 +60,8 @@ Once services call each other over [load balancers](topic:load-balancing), every
 ## The 80/20
 
 - **Three roles.** API gateway and ingress proxy sit at the edge; a mesh sits between services (derivation from common usage; the sources opened here describe Istio's mesh only).
-- **Data plane vs control plane.** Proxies carry traffic; the control plane only configures them and issues certificates [@istio-arch].
-- **What you get:** circuit breakers, traffic splitting, fault injection, mTLS, metrics, without app changes [@istio-arch]; retries and rate limiting are also typical mesh features (not listed on the cited page).
+- **Data plane vs control plane.** Proxies carry traffic; the control plane configures them and handles service discovery and certificate management [@istio-arch].
+- **What you get:** circuit breakers, traffic splitting, fault injection, mTLS, metrics, without rewriting application code [@istio-arch]; retries and rate limiting are also listed there as Envoy-enabled features [@istio-arch].
 - **What it costs:** an extra proxy hop per call, proxy resources, and misconfiguration risk (derivation).
 - **Sidecar vs ambient** is a cost and granularity trade-off [@istio-ambient].
 
@@ -45,7 +77,7 @@ Defer: Wasm extensions, multi-cluster meshes, specific gateway products.
 | Ingress proxy | Cluster edge | Host and path routing into [Kubernetes](topic:kubernetes-networking) |
 | Mesh | Service to service | mTLS, retries, telemetry, policy |
 
-Boundaries blur: Envoy-based products can play several roles [@istio-arch].
+Boundaries blur: the same Envoy-based proxy technology can serve several roles (inference; the cited page describes only sidecars).
 
 ### Data plane and control plane
 
@@ -62,7 +94,7 @@ Because proxies keep their last config, a control plane outage should affect cha
 
 ### What the proxy adds
 
-Envoy supplies dynamic service discovery, load balancing, circuit breakers, health checks, fault injection, percentage-based traffic splitting, HTTP/2 and gRPC proxying, TLS termination and rich metrics [@istio-arch]; retries and rate limiting are also common mesh features but are not listed on the cited page. Retry behaviour is governed by the rules in [timeouts and retries](topic:timeouts-retries): only idempotent work is safe to retry, and layered retries multiply.
+Envoy supplies dynamic service discovery, load balancing, circuit breakers, health checks, fault injection, percentage-based traffic splitting, HTTP/2 and gRPC proxying, TLS termination and rich metrics; the same page also lists retries, failovers and rate limiting among the features Envoy proxies enable [@istio-arch]. Retry behaviour is governed by the rules in [timeouts and retries](topic:timeouts-retries): only idempotent work is safe to retry, and layered retries multiply.
 
 ### Ambient mode
 
@@ -89,7 +121,7 @@ Worked arithmetic (derivation): if the app retries 3 times and the mesh retries 
 | Certificate or identity errors | mTLS certs come from the control plane CA [@istio-arch] | Check proxy cert status and clock |
 | Config not applied | Control plane pushes config to proxies [@istio-arch] | Check proxy sync status in your mesh tooling |
 | L7 policy ignored in ambient | Only ztunnel in path, so L4 only [@istio-ambient] | Is a waypoint attached? |
-| Upgrades disrupt apps | Sidecars live in app pods (derivation); waypoints upgrade separately [@istio-ambient] | Review rollout |
+| Upgrades disrupt apps | Sidecars live in app pods (derivation); waypoints are installed, upgraded and scaled independently [@istio-ambient] | Review rollout |
 
 ## Trade-offs
 

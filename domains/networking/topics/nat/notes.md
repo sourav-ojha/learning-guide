@@ -22,6 +22,8 @@ references:
     anchors:
       - quote: "A NAT UDP mapping timer MUST NOT expire in less than two minutes"
         supports: "UDP mapping timer floor of two minutes"
+      - quote: "A default value of five minutes or more for the NAT UDP mapping timer is RECOMMENDED"
+        supports: "default of five minutes or more is recommended"
       - quote: "A NAT MUST have an \"Endpoint-Independent Mapping\" behavior"
         supports: "RFC 4787 requires endpoint-independent mapping"
   - id: rfc5382
@@ -57,6 +59,8 @@ references:
     anchors:
       - quote: "there was no activity for the last 350 seconds"
         supports: "IdleTimeoutCount: connections move to idle after 350 s without activity"
+      - quote: "The number of times the NAT gateway could not allocate a source port"
+        supports: "ErrorPortAllocation counts failed source-port allocations"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html
@@ -66,6 +70,8 @@ references:
     anchors:
       - quote: "You are limited to associating 2 Elastic IP addresses to your public NAT gateway by default"
         supports: "Public NAT gateway defaults to 2 Elastic IPs; quota request can raise it"
+      - quote: "Each IPv4 address can support up to 55,000 simultaneous connections to each unique destination."
+        supports: "AWS NAT gateway connections: each IPv4 address supports up to 55,000 simultaneous connections to each unique destination (IP, port, protocol)"
   - id: natgw-regional
     title: "Regional NAT gateways for automatic multi-AZ expansion (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html
@@ -106,7 +112,7 @@ references:
 
 | Fact | Value | Source |
 |---|---|---|
-| UDP mapping timer minimum | not less than 2 minutes; 5 minutes or more recommended | [@rfc4787] |
+| UDP mapping timer minimum | not less than 2 minutes; default of 5 minutes or more recommended | [@rfc4787] |
 | TCP established idle timeout minimum | 2 h 4 min (RFC 5382; updated by RFC 7857) | [@rfc5382] |
 | TCP transitory idle timeout minimum | 4 min | [@rfc5382] |
 | AWS NAT gateway idle timeout | 350 s, then RST to the sender on later packets | [@aws-nat-troubleshoot] |
@@ -124,7 +130,7 @@ references:
 ## Practical implications
 
 - Set TCP keepalive or application heartbeats below the NAT idle timeout; set connection-pool max idle below it too [@aws-nat-troubleshoot].
-- Watch ErrorPortAllocation (non-zero means source ports were exhausted) and IdleTimeoutCount [@aws-nat-metrics].
+- Watch ErrorPortAllocation (non-zero means the gateway could not allocate a source port) and IdleTimeoutCount [@aws-nat-metrics].
 - Add NAT addresses or spread clients across gateways to raise per-destination connection capacity [@aws-nat-basics] [@aws-nat-troubleshoot].
 - Do not ping or connect to a NAT gateway as a target; it only passes traffic from private subnets outward [@aws-nat-troubleshoot].
 

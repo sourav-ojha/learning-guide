@@ -14,18 +14,39 @@ references:
     accessed: 2026-12-02
     section: "Executive Summary; 2.1.1 Packet Filtering; 2.1.2 Stateful Inspection; 2.3; 3.3; 4.3"
     kind: spec
+    anchors:
+      - quote: "all inbound and outbound traffic not expressly permitted by the firewall policy should be blocked"
+        supports: "Default deny: traffic not expressly permitted by policy should be blocked, inbound and outbound"
+      - quote: "the entry is removed from the state table after a preconfigured timeout value is reached"
+        supports: "UDP state entries expire on a timer because the firewall cannot tell a session ended"
+      - quote: "network address translation (NAT) is sometimes thought of as a firewall technology, but it is actually a routing technology"
+        supports: "NIST calls NAT a routing technology"
+      - quote: "Traditional packet filtering does not see the identities of the users who are communicating"
+        supports: "Packet filtering cannot see user identity"
   - id: nf-conntrack
     title: "Netfilter Conntrack Sysfs variables"
     url: https://www.kernel.org/doc/html/latest/networking/nf_conntrack-sysctl.html
     org: Linux kernel
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "This value is set to nf_conntrack_buckets by default"
+        supports: "nf_conntrack_max defaults to the bucket count"
+      - quote: "default 432000 (5 days)"
+        supports: "nf_conntrack_tcp_timeout_established default is 432000 s"
   - id: sg-conntrack
     title: "Amazon EC2 security group connection tracking"
     url: https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html
     org: AWS
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "Amazon EC2 defines the maximum number of connections that can be tracked per instance"
+        supports: "EC2 SGs cap tracked connections per instance"
+      - quote: "configure TCP keep alives to be sent at intervals of less than 5 minutes"
+        supports: "Keepalive guidance for long-lived connections"
+      - quote: "Default: 350 seconds for Nitro v6"
+        supports: "Nitro v6 default TCP established timeout is 350 s"
 ---
 
 ## Core ideas
@@ -60,7 +81,7 @@ references:
 
 ## Practical implications
 
-- Set app keepalives below the state timeout. [@sg-conntrack]
+- On EC2 (Nitro v6 default established timeout 350 s), AWS advises TCP keepalives at intervals under 5 minutes for long-lived connections. [@sg-conntrack]
 - Avoid asymmetric routing through stateful devices (derivation).
 - Restrict egress per tier; log denies.
 

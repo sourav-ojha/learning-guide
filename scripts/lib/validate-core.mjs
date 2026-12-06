@@ -3,9 +3,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
-import { anchorProblems } from './anchors.mjs';
+import { anchorProblems, claimCitations } from './anchors.mjs';
 import {
-  ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, STATUS,
+  ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, WORD_BUDGET_CAP, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
 } from './content.mjs';
 
@@ -24,7 +24,15 @@ const RESERVED_TOPIC_IDS = ['glossary', 'case-studies'];
 
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
-export function validateDomains(domains, { registry } = {}) {
+// The anchor gate's ratchet: documents whose references were already unanchored when the gate was
+// introduced. Human-maintained (automation may not change it); entries only ever get removed.
+export function loadAnchorBaseline() {
+  const f = path.join(ROOT, 'research', 'anchor-baseline.json');
+  return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')).entries : [];
+}
+
+// `anchorBaseline` (array of {file, ref, reason}) switches the anchor gate on. Without it the gate is off.
+export function validateDomains(domains, { registry, anchorBaseline } = {}) {
   const errors = [];
   const warnings = [];
   // Machine-readable twin of `warnings` (same order): consumers such as the candidate selector
@@ -210,11 +218,32 @@ export function validateDomains(domains, { registry } = {}) {
         if (!target) { err(dw, `link to unknown domain "${link.domain}"`); continue; }
         if (!target[link.scheme].has(link.id)) err(dw, `broken internal link ${link.scheme}:${link.domain ? link.domain + '/' : ''}${link.id}`);
       }
+      if (anchorBaseline) {
+        const claims = claimCitations(doc.body);
+        const anchored = new Set((doc.data?.references ?? []).filter((r) => (r.anchors ?? []).length).map((r) => r.id));
+        for (const [id, examples] of claims) {
+          if (anchored.has(id) || !refIds.has(id)) continue;
+          if (anchorBaseline.some((b) => b.file === dw && b.ref === id)) continue;
+          err(dw, `reference "${id}" is cited next to numeric or must/should claims but has no anchors (e.g. "${examples[0]}"); add an anchor: a verbatim quote from the source for each number, default or must/should claim`);
+        }
+        for (const b of anchorBaseline) {
+          if (b.file !== dw) continue;
+          if (anchored.has(b.ref) || !claims.has(b.ref)) warn(dw, `anchor baseline entry for "${b.ref}" is stale (the reference is anchored or no longer cited next to a claim); remove it from research/anchor-baseline.json`, 'stale-anchor-baseline');
+        }
+      }
       const words = wordCount(doc.body);
-      if (words > WORD_BUDGET[type]) warn(dw, `${words} words exceeds the ${WORD_BUDGET[type]}-word budget for ${type}; tighten or split`, 'over-budget');
+      let budget = WORD_BUDGET[type];
+      const override = doc.data?.word_budget;
+      if (override !== undefined) {
+        const cap = WORD_BUDGET_CAP[type];
+        if (override <= budget) warn(dw, `word_budget ${override} is not above the default ${budget}; remove it`);
+        else if (override > cap) err(dw, `word_budget ${override} exceeds the ${cap}-word cap for ${type}`);
+        else budget = override;
+      }
+      if (words > budget) warn(dw, `${words} words exceeds the ${budget}-word budget for ${type}; tighten or split`, 'over-budget');
     };
 
-    for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, deep-dive.md');
+    for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, lab.md, deep-dive.md');
     for (const doc of d.documents) {
       if (!byId.has(doc.topicDir)) { err(doc.file, `directory "${doc.topicDir}" is not a topic id in the curriculum`); continue; }
       if (!doc.data) { err(doc.file, 'missing YAML frontmatter'); continue; }
