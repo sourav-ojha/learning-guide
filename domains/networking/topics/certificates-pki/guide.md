@@ -46,6 +46,8 @@ references:
         supports: "http-01: the CA connects to at least one of the A/AAAA addresses, at its discretion"
       - quote: "The returned authorization MUST include the optional \"wildcard\" field, with a value of true"
         supports: "wildcard authorization names the base domain with wildcard: true"
+      - quote: "The server SHOULD follow redirects when dereferencing the URL."
+        supports: "the server SHOULD follow redirects but a blocked path fails"
     kind: spec
   - id: rfc8446
     title: "RFC 8446: The Transport Layer Security (TLS) Protocol Version 1.3"
