@@ -36,6 +36,8 @@ references:
         supports: "TCP keepalive idle interval defaults to no less than two hours"
       - quote: "they MUST default to off"
         supports: "TCP keepalives default to off"
+      - quote: "if a keep-alive mechanism is implemented it MUST NOT interpret failure to respond to any specific probe as a dead connection"
+        supports: "Probe loss alone must not be read as a dead connection"
   - id: aws-alb-attributes
     title: "Elastic Load Balancing: Edit attributes for your Application Load Balancer"
     url: https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html
@@ -80,6 +82,8 @@ references:
         supports: "Agent hands out free sockets LIFO or FIFO"
       - quote: "Maximum number of sockets to allow per host"
         supports: "Agent maxSockets caps sockets per host"
+      - quote: "Timeout in milliseconds. Default: 5000 (5 seconds)."
+        supports: "Raise Node's keepAliveTimeout above the ALB idle timeout; the 5 s default is too short"
   - id: aws-nat-basics
     title: "NAT gateway basics (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html

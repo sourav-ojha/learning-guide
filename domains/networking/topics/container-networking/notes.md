@@ -48,6 +48,8 @@ references:
         supports: "Rules cover bridge networks (no rules for ipvlan, macvlan, host)"
       - quote: "you should not modify the rules created by Docker"
         supports: "Docker says not to modify its rules"
+      - quote: "When it does that, it also configures the firewall to drop forwarded packets unless they are explicitly accepted."
+        supports: "IP forwarding. Docker enables it and sets the default forwarding policy to drop unless traffic is accepted"
   - id: docker-drivers
     title: "Docker Engine documentation: Network drivers"
     url: https://docs.docker.com/engine/network/drivers/

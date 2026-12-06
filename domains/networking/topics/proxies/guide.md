@@ -35,6 +35,8 @@ references:
     anchors:
       - quote: "field should be turned off by default"
         supports: "Forwarded header recommended to be off by default"
+      - quote: "this header field should be turned off by default"
+        supports: "RFC 7239 can carry address and protocol; the RFC says it is optional and recommends it off by default"
   - id: proxy-protocol
     title: "The PROXY protocol, versions 1 and 2"
     url: https://www.haproxy.org/download/1.8/doc/proxy-protocol.txt
