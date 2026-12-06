@@ -17,6 +17,14 @@ references:
         supports: "Slow start grows cwnd by at most one SMSS per ACK"
       - quote: "cwnd MUST be set to no more than the loss window, LW, which equals 1 full-sized segment"
         supports: "After an RTO cwnd is set to no more than one full-sized segment"
+      - quote: "the value of ssthresh MUST be set to no more than the value given in equation (4): ssthresh = max (FlightSize / 2, 2*SMSS)"
+        supports: "Fast retransmit/recovery: ssthresh no more than max(FlightSize/2, 2 SMSS)"
+      - quote: "The fast retransmit algorithm uses the arrival of 3 duplicate ACKs"
+        supports: "Fast retransmit/recovery on three duplicate ACKs"
+      - quote: "If SMSS > 2190 bytes: IW = 2 * SMSS bytes and MUST NOT be more than 2 segments"
+        supports: "RFC 5681 initial window 2 to 4 segments depending on SMSS"
+      - quote: "if SMSS <= 1095 bytes: IW = 4 * SMSS bytes and MUST NOT be more than 4 segments"
+        supports: "RFC 5681 initial window 2 to 4 segments depending on SMSS"
   - id: rfc9438
     title: "RFC 9438: CUBIC for Fast and Long-Distance Networks"
     url: https://www.rfc-editor.org/rfc/rfc9438

@@ -49,6 +49,8 @@ references:
         supports: "With no healthy endpoint, traffic goes to all endpoints"
       - quote: "By default, the weight for an endpoint is 128—that is, half of the maximum value for a weight, 255"
         supports: "Endpoint weight default 128, max 255"
+      - quote: "Note that for PMTUD to work, the security groups of your endpoints must also allow ICMP traffic."
+        supports: "Behind Global Accelerator, endpoint security groups must allow ICMP or path MTU discovery fails for some client networks"
 ---
 
 ## Core ideas

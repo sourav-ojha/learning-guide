@@ -24,6 +24,8 @@ references:
         supports: "UDP mapping timer floor of two minutes"
       - quote: "A NAT MUST have an \"Endpoint-Independent Mapping\" behavior"
         supports: "RFC 4787 requires endpoint-independent mapping"
+      - quote: "REQ-9: A NAT MUST support \"Hairpinning\"."
+        supports: "Hairpinning, two hosts behind one NAT talking via the external address, is a separate behaviour NAT devices must support"
   - id: rfc5382
     title: "RFC 5382: NAT Behavioral Requirements for TCP"
     url: https://www.rfc-editor.org/rfc/rfc5382
@@ -52,6 +54,10 @@ references:
         supports: "AWS NAT gateway idle timeout is 350 seconds"
       - quote: "a NAT gateway returns an RST packet to any resources behind the NAT gateway that attempt to continue the connection"
         supports: "After timeout the NAT gateway answers later packets with RST, not FIN"
+      - quote: "Check that there are no other route table entries that route all or part of the internet traffic to another device instead of the NAT gateway."
+        supports: "Check the route table: the private subnet must route to the NAT gateway and nothing more specific must override it"
+      - quote: "Your instance must be in a private subnet with a route table that routes internet traffic to the NAT gateway."
+        supports: "the private subnet must route to the NAT gateway"
   - id: aws-nat-metrics
     title: "NAT gateway metrics and dimensions"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/metrics-dimensions-nat-gateway.html
