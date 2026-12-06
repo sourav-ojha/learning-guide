@@ -84,7 +84,7 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
       const refs = doc.data?.references ?? [];
       const own = warnings.filter((w) => w.file === doc.file);
       for (const w of own) { problems.push(w.message); if (STRUCTURAL.has(w.code)) structural = true; }
-      if (type !== 'notes' && refs.length < 3) problems.push(`${type}.md rests on only ${refs.length} reference(s)`);
+      if (type !== 'notes' && type !== 'lab' && refs.length < 3) problems.push(`${type}.md rests on only ${refs.length} reference(s)`);
       if (doc.data?.updated && daysSince(doc.data.updated) > staleDays) problems.push(`${type}.md not updated for ${daysSince(doc.data.updated)} days; re-verify against sources`);
       if (type === 'guide' && wordCount(doc.body) < 600) problems.push('guide.md is thin (< 600 words)');
     }
@@ -120,7 +120,8 @@ export function selectCandidates(domain, { today = new Date().toISOString().slic
   // Anything that can be worked on now comes before anything waiting on a prerequisite.
   candidates.sort((a, b) => (a.blockedBy.length > 0) - (b.blockedBy.length > 0) || b.score - a.score);
   for (const c of candidates) c.score = Math.round(c.score * 10) / 10;
-  return candidates;
+  // A domain can limit what automation picks (registry `research_kinds`).
+  return domain.researchKinds ? candidates.filter((c) => domain.researchKinds.includes(c.kind)) : candidates;
 }
 
 function main() {

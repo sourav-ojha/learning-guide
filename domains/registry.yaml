@@ -4,4 +4,7 @@ domains:
   - id: networking
     research: true
   - id: databases
-    research: false
+    research: true
+    # Automation keeps developed topics accurate and watches the feeds. New topics, labs and questions are
+    # written as reviewed vertical slices (docs/learning-loop.md), so the daily run does not pick them.
+    research_kinds: [improve, verify]

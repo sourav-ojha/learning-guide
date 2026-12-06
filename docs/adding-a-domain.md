@@ -22,7 +22,7 @@ Nothing in the validator, the research scripts or the frontend is specific to Ne
 
 5. **Check.** `npm run validate && npm run build`. The domain appears in the site navigation automatically. Planned topics render as planned.
 
-6. **Enable scheduled research.** Set `research: true` in `domains/registry.yaml`. The daily and weekly workflows run for one domain per run: the `domain` input when started manually, otherwise the repository variable `RESEARCH_DOMAIN` (default `networking`). To cover several domains on a schedule, duplicate the caller workflow with a different cron and `domain`, or rotate `RESEARCH_DOMAIN`.
+6. **Enable scheduled research.** Set `research: true` in `domains/registry.yaml`, and optionally `research_kinds` to limit what the daily run may pick (`develop`, `complete`, `improve`, `verify`; omit for all). A domain needs its own cron entry in `research.yml`: the 02:30 and 08:30 entries are Networking, 02:50 and 08:50 are Databases, and the `domain` input selects one when started manually. Each domain has its own concurrency group and branch (`research/daily-<domain>`). A daily run starts the model only when there is an allowed candidate or a new feed item, so a quiet day costs nothing.
 
 ## Adding a content type
 
