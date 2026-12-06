@@ -45,6 +45,12 @@ references:
         supports: "ip_local_port_range default 32768 to 60999"
       - quote: "It should not be changed without advice/request of technical experts"
         supports: "tcp_tw_reuse: docs warn against changing it without expert advice"
+      - quote: "Forward Packets between interfaces."
+        supports: "ip_forward enables forwarding between interfaces; default 0 (disabled)"
+      - quote: "syncookies seriously violate TCP protocol, do not allow to use TCP extensions"
+        supports: "The syncookie fallback does not allow use of TCP extensions"
+      - quote: "Send out syncookies when the syn backlog queue of a socket overflows."
+        supports: "When the SYN backlog overflows, tcp_syncookies=1 (default) sends cookies"
   - id: kernel-net-sysctl
     title: "/proc/sys/net/ (Linux kernel documentation)"
     url: https://www.kernel.org/doc/html/latest/admin-guide/sysctl/net.html
@@ -68,6 +74,8 @@ references:
     anchors:
       - quote: "added to the table twice -- once for the original direction and once for the reply direction"
         supports: "conntrack entries are stored twice, once per direction"
+      - quote: "nf_conntrack_tcp_timeout_established - INTEGER (seconds) default 432000 (5 days)"
+        supports: "Established TCP conntrack entries live 5 days by default"
   - id: nft-hooks
     title: "Netfilter hooks (nftables wiki)"
     url: https://wiki.nftables.org/wiki-nftables/index.php/Netfilter_hooks

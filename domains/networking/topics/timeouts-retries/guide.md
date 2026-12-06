@@ -20,6 +20,10 @@ references:
         supports: "Three retries at each of five layers gives 243x database load"
       - quote: "a five-deep stack of service calls. It ends with a query to a database, and three retries at each layer"
         supports: "The AWS example is a five-deep stack with three retries at each layer"
+      - quote: "we improved the system by establishing these connections when a process started up, but before receiving traffic"
+        supports: "Opening connections at startup fixed the 20 ms timeout errors that appeared after deployments"
+      - quote: "We avoid this amplification by retrying only when we observe that the dependency is healthy."
+        supports: "Retry only when the dependency appears healthy"
   - id: rfc9110
     title: "RFC 9110: HTTP Semantics"
     url: https://www.rfc-editor.org/rfc/rfc9110
@@ -44,6 +48,8 @@ references:
     anchors:
       - quote: "By default, gRPC does not set a deadline"
         supports: "gRPC has no deadline by default"
+      - quote: "A gRPC server deals with this situation by automatically cancelling a call ( CANCELLED status) once a deadline set by the client has passed."
+        supports: "gRPC cancels the call server-side on deadline expiry"
   - id: sre-overload
     title: "Site Reliability Engineering: Handling Overload"
     url: https://sre.google/sre-book/handling-overload/
@@ -56,6 +62,8 @@ references:
         supports: "Per-request cap of three attempts"
       - quote: "A request will only be retried as long as this ratio is below 10%"
         supports: "Per-client retry budget of 10%"
+      - quote: "they return an \"overloaded; don't retry\" error response instead of the standard \"task overloaded\" error that triggers retries"
+        supports: "Backends that give up should say 'overloaded, don't retry'"
 ---
 
 ## Why it matters

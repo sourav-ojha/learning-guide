@@ -33,6 +33,14 @@ references:
     anchors:
       - quote: "horizontally scaled, redundant, and highly available VPC component"
         supports: "The internet gateway is horizontally scaled and highly available"
+      - quote: "Your instance is only aware of the private"
+        supports: "The instance never sees its public IP; the internet gateway translates"
+      - quote: "For communication using IPv4, the internet gateway also performs network address translation (NAT)."
+        supports: "For IPv4 the internet gateway translates between public and private addresses"
+      - quote: "IPv6 addresses are globally unique, and therefore public by default."
+        supports: "IPv6 addresses are globally unique and public by default"
+      - quote: "Alternatively, you can scope the route to a narrower range of IP addresses"
+        supports: "The IGW route can be scoped to specific ranges instead of 0.0.0.0/0"
   - id: natgw
     title: "NAT gateways (Amazon VPC User Guide)"
     url: https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html
