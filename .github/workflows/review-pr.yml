@@ -25,10 +25,12 @@ jobs:
     runs-on: ubuntu-latest
     # The OAuth token lives in this environment, which only deployments from main can use.
     environment: research
-    timeout-minutes: 45
+    timeout-minutes: 90
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      skip: ${{ steps.prompt.outputs.skip }}
     steps:
       - name: Validate input
         env:
@@ -125,14 +127,44 @@ jobs:
       # The agent has no write tool (a Write to the review file was denied even though it was allowed by
       # path). Its final message is the review; this step, not the agent, saves it.
       - name: Save the agent's final message as the review
+        id: save
         if: steps.prompt.outputs.skip == 'false'
         env:
           EXEC_FILE: ${{ steps.claude.outputs.execution_file }}
+        run: .github/scripts/extract-review.sh "$EXEC_FILE" research/out/review.md >> "$GITHUB_OUTPUT"
+
+      # One retry when the first attempt ended without a review (PR 27 ended on "writing up the review now").
+      - name: Lock everything except the review output (retry)
+        if: steps.prompt.outputs.skip == 'false' && steps.save.outputs.ok != 'true'
         run: |
           set -euo pipefail
-          # The agent sometimes opens with a sentence before the VERDICT line (a run was lost to this on 2026-12-05).
-          # Drop anything before the first VERDICT line; the check below still requires it to be valid.
-          jq -r '[.[] | select(.type=="result")] | last | .result // ""' "$EXEC_FILE" | sed -n '/^VERDICT:/,$p' > research/out/review.md
+          chmod -R a-w .
+          chmod -R u+w research/out .git
+
+      - name: Review again, the first attempt ended without a review
+        id: claude2
+        if: steps.prompt.outputs.skip == 'false' && steps.save.outputs.ok != 'true'
+        uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          allowed_bots: "github-actions"
+          prompt: ${{ steps.prompt.outputs.text }}
+          claude_args: |
+            --model ${{ vars.REVIEW_MODEL || vars.RESEARCH_MODEL || 'claude-sonnet-5-5' }}
+            --max-turns ${{ vars.REVIEW_MAX_TURNS || '120' }}
+            --allowedTools "Read,Glob,Grep,WebSearch,WebFetch"
+            --disallowedTools "NotebookEdit,Agent,Bash,Write,Edit"
+
+      - name: Unlock (retry)
+        if: always()
+        run: chmod -R u+w .
+
+      - name: Save the retry's review
+        if: steps.prompt.outputs.skip == 'false' && steps.save.outputs.ok != 'true' && steps.claude2.outputs.execution_file != ''
+        env:
+          EXEC_FILE: ${{ steps.claude2.outputs.execution_file }}
+        run: .github/scripts/extract-review.sh "$EXEC_FILE" research/out/review.md
 
       - name: Check output
         id: out
@@ -151,6 +183,8 @@ jobs:
 
   comment:
     needs: review
+    # Always say something: a skipped or failed review used to leave the pull request silent.
+    if: always() && needs.review.result != 'cancelled'
     runs-on: ubuntu-latest
     permissions:
       pull-requests: write
@@ -163,23 +197,41 @@ jobs:
           path: review
 
       - name: Post comment
-        if: steps.dl.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           PR: ${{ inputs.pr }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REVIEW_RESULT: ${{ needs.review.result }}
+          SKIPPED: ${{ needs.review.outputs.skip }}
+          GOT_REVIEW: ${{ steps.dl.outcome }}
         run: |
           set -euo pipefail
-          verdict=$(head -n 1 review/review.md | sed 's/^VERDICT: //')
-          {
-            echo "<!-- automated-review -->"
-            echo "## Automated source review: \`$verdict\`"
-            echo
-            echo "_An independent agent re-checked claims against the cited sources ([run]($RUN_URL)). It can be wrong: verify anything you act on, and treat this as a reading aid, not an approval._"
-            echo
-            tail -n +2 review/review.md | head -c 60000
-          } > comment.md
+          if [[ "$GOT_REVIEW" == "success" && -s review/review.md ]]; then
+            verdict=$(head -n 1 review/review.md | sed 's/^VERDICT: //')
+            {
+              echo "<!-- automated-review -->"
+              echo "## Automated source review: \`$verdict\`"
+              echo
+              echo "_An independent agent re-checked claims against the cited sources ([run]($RUN_URL)). It can be wrong: verify anything you act on, and treat this as a reading aid, not an approval._"
+              echo
+              tail -n +2 review/review.md | head -c 60000
+            } > comment.md
+          elif [[ "$SKIPPED" == "true" ]]; then
+            {
+              echo "<!-- automated-review -->"
+              echo "## Automated source review: not needed"
+              echo
+              echo "This pull request changes no document under \`domains/\` (only reports, state or other files), so there are no claims to re-check ([run]($RUN_URL))."
+            } > comment.md
+          else
+            {
+              echo "<!-- automated-review -->"
+              echo "## Automated source review: no verdict"
+              echo
+              echo "The review run ended without a usable review (result: \`$REVIEW_RESULT\`). Details: [run]($RUN_URL). Do not read this as a pass. Re-run it from Actions, Review pull request, Run workflow, with pull request number $PR."
+            } > comment.md
+          fi
           # Replace the previous automated review comment instead of stacking them.
           # Only comments written by this workflow's own bot count; anyone else's comment with the marker is ignored.
           old=$(gh api "repos/$GH_REPO/issues/$PR/comments" --paginate -q '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- automated-review -->"))) | .id' | tail -n 1 || true)
