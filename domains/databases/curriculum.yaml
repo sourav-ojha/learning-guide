@@ -18,7 +18,7 @@ topics:
       - "Choose between normalised and denormalised designs for a given access pattern"
     prerequisites: []
     related: [postgres-architecture, indexes-btree]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Window functions, recursive CTEs and advanced SQL features until after plans and indexes."
 
   - id: postgres-architecture
@@ -36,7 +36,7 @@ topics:
       - "Use the system catalogs and psql to inspect a running server"
     prerequisites: [sql-and-relational-model]
     related: [connections-and-pooling, wal-and-durability]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Source-level internals of the executor."
 
   - id: transactions-and-acid
@@ -54,7 +54,7 @@ topics:
       - "Explain why a transaction left open is a production problem"
     prerequisites: [sql-and-relational-model, postgres-architecture]
     related: [mvcc-and-isolation, locks-and-deadlocks]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Two-phase commit across systems."
 
   - id: explain-and-query-plans
@@ -72,7 +72,7 @@ topics:
       - "Explain what planner costs are and what they are not"
     prerequisites: [sql-and-relational-model, postgres-architecture]
     related: [indexes-btree, statistics-and-planner]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Parallel query internals."
 
   - id: indexes-btree
@@ -90,7 +90,7 @@ topics:
       - "Weigh the write and space cost of an index against its read benefit"
     prerequisites: [explain-and-query-plans]
     related: [other-index-types, statistics-and-planner]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Index internals such as page splits."
 
   - id: mvcc-and-isolation
@@ -108,7 +108,7 @@ topics:
       - "Write application code that retries serialization failures"
     prerequisites: [transactions-and-acid]
     related: [locks-and-deadlocks, vacuum-and-bloat]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Serializable snapshot isolation internals."
 
   - id: locks-and-deadlocks
@@ -126,7 +126,7 @@ topics:
       - "Prevent deadlocks by ordering lock acquisition"
     prerequisites: [mvcc-and-isolation]
     related: [vacuum-and-bloat]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Advisory-lock patterns."
 
   - id: connections-and-pooling
@@ -144,7 +144,7 @@ topics:
       - "Diagnose connection exhaustion"
     prerequisites: [postgres-architecture]
     related: [replication]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Multiplexing protocols other than the PostgreSQL wire protocol."
 
   - id: wal-and-durability
@@ -162,7 +162,7 @@ topics:
       - "State what synchronous_commit and fsync trade away when relaxed"
     prerequisites: [postgres-architecture, transactions-and-acid]
     related: [replication, backup-and-recovery]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "WAL record formats."
 
   - id: vacuum-and-bloat
@@ -180,7 +180,7 @@ topics:
       - "Tell apart table bloat, index bloat and a long-running transaction holding back cleanup"
     prerequisites: [mvcc-and-isolation, wal-and-durability]
     related: [statistics-and-planner]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "pg_repack and extension-based tools."
 
   - id: statistics-and-planner
@@ -198,7 +198,7 @@ topics:
       - "Diagnose a plan that regressed after data growth"
     prerequisites: [explain-and-query-plans, indexes-btree]
     related: [vacuum-and-bloat]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Planner hooks and extensions."
 
   - id: other-index-types
@@ -216,7 +216,7 @@ topics:
       - "State what a hash index does and does not give you"
     prerequisites: [indexes-btree]
     related: [statistics-and-planner]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Writing a custom operator class."
 
   - id: backup-and-recovery
@@ -234,7 +234,7 @@ topics:
       - "Design a restore test that proves the backup works"
     prerequisites: [wal-and-durability]
     related: [replication]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Vendor backup tools beyond naming them."
 
   - id: replication
@@ -252,5 +252,5 @@ topics:
       - "Decide when logical replication fits instead of physical"
     prerequisites: [wal-and-durability]
     related: [backup-and-recovery]
-    expected_material: [notes, guide]
+    expected_material: [notes, guide, lab]
     defer: "Multi-master topologies."

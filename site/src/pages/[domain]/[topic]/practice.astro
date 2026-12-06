@@ -1,6 +1,10 @@
 ---
 import TopicShell from '../../../components/TopicShell.astro';
 import { loadSite, url } from '../../../lib/model.mjs';
+// Questions are plain text from YAML; the only markup they get is `code` spans, built from escaped text.
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const rich = (t) => esc(t).replace(/`([^`]+)`/g, '<code>$1</code>');
+const KIND = { diagnose: 'Diagnose', predict: 'Predict', decide: 'Decide', explain: 'Explain' };
 export function getStaticPaths() {
   return loadSite().flatMap((d) => d.topics.filter((t) => t.questions.length).map((t) => ({ params: { domain: d.id, topic: t.id } })));
 }
@@ -10,22 +14,24 @@ const topic = domain.topic(topicId);
 ---
 <TopicShell domain={domain} topic={topic} active="practice">
   <div class="prose" data-pagefind-ignore>
-    <p>Answer from memory before you reveal the model answer, then mark how it went. Rated questions join your <a href={url(`${domain.id}/review/`)}>review queue</a>, which resurfaces them on a schedule. Your ratings stay in this browser only.</p>
+    <p class="callout callout-tip"><span class="callout-title">How to use this page</span>Answer each question in your head or on paper first, then reveal the model answer and mark how it went. Marked questions come back in your <a href={url(`${domain.id}/review/`)}>review queue</a> on a schedule. Ratings stay in this browser.</p>
     <ol class="qs">
-      {topic.questions.map((q) => (
+      {topic.questions.map((q, i) => (
         <li class="q" data-qid={q.id}>
-          <p class="small muted">{q.kind}</p>
-          <p>{q.scenario}</p>
-          <p><b>{q.question}</b></p>
+          <p class="q-head"><span class="q-num">Q{i + 1}</span><span class={`q-kind kind-${q.kind}`}>{KIND[q.kind] ?? q.kind}</span></p>
+          <p class="q-scenario" set:html={rich(q.scenario)} />
+          <p class="q-ask" set:html={rich(q.question)} />
           <details>
             <summary>Reveal model answer</summary>
-            <p>{q.answer}</p>
-            <p class="small muted">Source: <a href={url(`${domain.id}/${topic.id}/guide/`)}>learning guide, "{q.section}"</a>.</p>
-            <p class="rate" role="group" aria-label="How did you do?">
-              <button type="button" data-rate="again">Missed it</button>
-              <button type="button" data-rate="good">Got it</button>
-            </p>
-            <p class="small muted rated" aria-live="polite"></p>
+            <div class="q-answer">
+              <p set:html={rich(q.answer)} />
+              <p class="small muted">Explained in the <a href={url(`${domain.id}/${topic.id}/guide/#${q.section.toLowerCase().replace(/[^a-z0-9 -]/g, '').replace(/ /g, '-')}`)}>learning guide, "{q.section}"</a>.</p>
+              <p class="rate" role="group" aria-label="How did you do?">
+                <button type="button" data-rate="again">Missed it</button>
+                <button type="button" data-rate="good">Got it</button>
+              </p>
+              <p class="small muted rated" aria-live="polite"></p>
+            </div>
           </details>
         </li>
       ))}

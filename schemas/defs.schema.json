@@ -9,7 +9,7 @@
     "importance": { "enum": ["essential", "most-used", "good-to-know", "rare", "specialized"] },
     "status": { "enum": ["planned", "researching", "draft", "reviewed", "published"] },
     "tier": { "enum": ["foundation", "practice", "advanced", "specialized"] },
-    "material": { "enum": ["notes", "guide", "deep-dive", "case-study"] },
+    "material": { "enum": ["notes", "guide", "lab", "deep-dive", "case-study"] },
     "reference": {
       "type": "object",
       "additionalProperties": false,

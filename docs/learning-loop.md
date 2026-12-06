@@ -8,7 +8,7 @@ reader can answer its questions and complete its lab, not when its anchors are c
 1. **Write** `notes.md` and `guide.md` to `docs/content-spec.md`, anchoring every number, default and
    must/should claim while writing (the anchor gate enforces this). No separate anchor batches afterwards.
 2. **Questions**: 5 to 8 scenario questions in `questions/<topic>.yaml`, each answerable from the guide.
-3. **Lab**: a `## Lab` section in the guide (between `## Practical examples` and `## Failure modes`) that
+3. **Lab**: `lab.md` next to the guide, shown as its own tab (template in content-spec), that
    runs in 20 minutes on a laptop with Docker. Every output shown is captured from a real run and labelled
    with the version it came from (content-spec rule 8, LESSONS L1).
 4. **Merge when green.** The topic stays `draft`.

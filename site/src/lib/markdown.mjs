@@ -42,6 +42,31 @@ export function preprocess(body, { domain, references = [], base = '/' }) {
   return outsideCode(body, FENCE, (chunk) => outsideCode(chunk, INLINE, transform));
 }
 
+// Callouts: a blockquote whose first line is a marker such as `> [!TIP]` becomes a styled box. `[!EXPECTED]`
+// becomes a collapsed <details> so a lab reader predicts before looking. This runs on the HTML the Markdown
+// sanitizer returned, so the allowlist stays strict: the only markup added is the fixed wrapper below, and the
+// marker must be one of the known names. Apply it to sanitized HTML only.
+export const CALLOUTS = {
+  KEY: 'Key idea', TIP: 'Tip', NOTE: 'Note', WARNING: 'Pitfall', PREDICT: 'Predict first', EXPECTED: 'Show the expected result',
+};
+export function callouts(html) {
+  const stack = [];
+  return html.replace(/<blockquote>\s*<p>\[!([A-Z]+)\][ \t]*(?:\n|<br>\s*)?|<blockquote>|<\/blockquote>/g, (m, kind) => {
+    if (m === '</blockquote>') return stack.pop() ?? m;
+    if (!kind || !CALLOUTS[kind]) {
+      stack.push('</blockquote>');
+      return m;
+    }
+    const k = kind.toLowerCase();
+    if (kind === 'EXPECTED') {
+      stack.push('</details>');
+      return `<details class="expected"><summary>${CALLOUTS[kind]}</summary><p>`;
+    }
+    stack.push('</blockquote>');
+    return `<blockquote class="callout callout-${k}"><p class="callout-title">${CALLOUTS[kind]}</p><p>`;
+  }).replace(/<p>\s*<\/p>/g, '');
+}
+
 // Enforcement, not detection: every rendered document passes through a parser-based allowlist sanitizer
 // (sanitize-html, built on htmlparser2). Content is partly drafted by automation from web sources, so
 // whatever the Markdown engine emits, only this vocabulary reaches the page. Anything else is dropped.

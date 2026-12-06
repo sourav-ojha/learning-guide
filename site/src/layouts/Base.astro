@@ -5,6 +5,17 @@ const { title, description, section = '' } = Astro.props;
 const domains = loadSite();
 const path = Astro.url.pathname;
 const current = (href) => (path.startsWith(href) ? 'page' : undefined);
+// Inside a domain, a second row gives that domain's own pages, so every domain keeps its path, cheatsheet and review.
+const inDomain = domains.find((d) => path.startsWith(url(`${d.id}/`)));
+const sub = inDomain ? [
+  ['', 'Topics'], ['start/', 'Start here'], ['cheatsheet/', 'Cheatsheet'], ['review/', 'Review'],
+  ...(inDomain.caseStudies.length ? [['case-studies/', 'Case studies']] : []),
+  ...(inDomain.glossary.length ? [['glossary/', 'Glossary']] : []),
+].map(([p, label]) => ({ href: url(`${inDomain.id}/${p}`), label })) : [];
+const subCurrent = (href) => {
+  const best = sub.filter((x) => path.startsWith(x.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  return best?.href === href && (href !== url(`${inDomain.id}/`) || path === href) ? 'page' : undefined;
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -25,19 +36,16 @@ const current = (href) => (path.startsWith(href) ? 'page' : undefined);
       <div class="wrap">
         <a class="brand" href={url()}>Engineering Learning Guide</a>
         <nav class="site-nav" aria-label="Primary">
-          {domains.map((d) => <a href={url(`${d.id}/`)} aria-current={current(url(`${d.id}/`)) && !path.includes('/glossary/') && !path.includes('/case-studies/') ? 'page' : undefined}>{d.meta.title}</a>)}
-          {domains.length === 1 && (
-            <>
-              <a href={url(`${domains[0].id}/start/`)} aria-current={current(url(`${domains[0].id}/start/`))}>Start here</a>
-              <a href={url(`${domains[0].id}/review/`)} aria-current={current(url(`${domains[0].id}/review/`))}>Review</a>
-              <a href={url(`${domains[0].id}/case-studies/`)} aria-current={current(url(`${domains[0].id}/case-studies/`))}>Case studies</a>
-              <a href={url(`${domains[0].id}/glossary/`)} aria-current={current(url(`${domains[0].id}/glossary/`))}>Glossary</a>
-            </>
-          )}
+          {domains.map((d) => <a href={url(`${d.id}/`)} aria-current={inDomain?.id === d.id ? 'page' : undefined}>{d.meta.title}</a>)}
           <a href={url('recent/')} aria-current={current(url('recent/'))}>Recent</a>
           <a href={url('search/')} aria-current={current(url('search/'))}>Search</a>
         </nav>
       </div>
+      {sub.length > 0 && (
+        <nav class="sub-nav" aria-label={`${inDomain.meta.title} pages`}>
+          <div class="wrap">{sub.map((x) => <a href={x.href} aria-current={subCurrent(x.href)}>{x.label}</a>)}</div>
+        </nav>
+      )}
     </header>
     <main id="main" class="wrap">
       <slot />
@@ -47,5 +55,14 @@ const current = (href) => (path.startsWith(href) ? 'page' : undefined);
         Rendered from the repository. Material marked <em>Draft</em> has not been checked by a human against its sources.
       </div>
     </footer>
+    <script is:inline>
+      // Copy buttons on code blocks. Progressive enhancement: without scripts the code is still selectable.
+      if (navigator.clipboard) for (const pre of document.querySelectorAll('.prose pre')) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'copy'; b.textContent = 'Copy';
+        b.addEventListener('click', () => navigator.clipboard.writeText(pre.querySelector('code')?.innerText ?? pre.innerText).then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 1500); }));
+        pre.append(b);
+      }
+    </script>
   </body>
 </html>
