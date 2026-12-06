@@ -47,7 +47,7 @@ topics:
     difficulty: basic
     importance: essential
     core: true
-    status: planned
+    status: draft
     objectives:
       - "State what each ACID property guarantees and what it does not"
       - "Use savepoints and understand what an aborted transaction does"

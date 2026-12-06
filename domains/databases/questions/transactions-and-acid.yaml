@@ -1,0 +1,51 @@
+topic: transactions-and-acid
+questions:
+  - id: transactions-and-acid-1
+    kind: diagnose
+    scenario: "A nightly import loops over 10,000 rows inside one transaction, inserting each. The code catches any exception, logs it and moves to the next row. After the first row that violates a `CHECK`, every following insert fails with `current transaction is aborted, commands ignored until end of transaction block`."
+    question: "Why does one bad row break all the rest, and how would you fix the import?"
+    answer: "An error inside a transaction block puts it into an aborted state, and only `ROLLBACK` or `ROLLBACK TO` a savepoint regains control. Catching the exception in the application does not clear that state. Wrap each row in a savepoint and `ROLLBACK TO` it on failure (then `RELEASE` on success)."
+    section: "How it works"
+    refs: [pg-tx-tutorial, pg-savepoint]
+  - id: transactions-and-acid-2
+    kind: predict
+    scenario: "A script run with `psql -f` sends `UPDATE accounts SET balance = balance - 50 WHERE id = 1;` then `UPDATE accounts SET balance = balance + 50 WHERE id = 99;`. There is no `BEGIN` and the second statement fails because of a foreign key."
+    question: "What state is the data in afterwards?"
+    answer: "Without `BEGIN`, each statement is its own transaction and commits when it succeeds, and `psql` has autocommit on by default. So the first debit is committed and stays; only the second statement fails. Money has left account 1 and arrived nowhere. Wrap both statements in `BEGIN ... COMMIT` so they succeed or fail together."
+    section: "How it works"
+    refs: [pg-begin, pg-psql]
+  - id: transactions-and-acid-3
+    kind: predict
+    scenario: "`BEGIN; INSERT 1; SAVEPOINT a; INSERT 2; SAVEPOINT b; INSERT 3; ROLLBACK TO a; INSERT 4; COMMIT;` (each INSERT adds one distinct row)."
+    question: "Which rows exist afterwards, and what happened to savepoint `b`?"
+    answer: "Rows 1 and 4. Rolling back to `a` discards rows 2 and 3, and keeps row 1, which was inserted before the savepoint. `ROLLBACK TO` implicitly destroys every savepoint established after the named one, so `b` no longer exists, while `a` stays defined."
+    section: "How it works"
+    refs: [pg-tx-tutorial, pg-rollback-to]
+  - id: transactions-and-acid-4
+    kind: decide
+    scenario: "An engineer proposes `synchronous_commit = off` for the whole cluster because commits are the bottleneck. The cluster stores both payments and an analytics event stream."
+    question: "What does that setting risk, and what would you do instead?"
+    answer: "A crash can lose the most recent transactions, up to three times `wal_writer_delay` of them, though the database recovers consistent rather than corrupted. A client may already have been told a payment was saved. Keep it on for payments and set it off only for the transactions or roles that write the event stream, since the commit mode can be chosen per transaction."
+    section: "How it works"
+    refs: [pg-async-commit]
+  - id: transactions-and-acid-5
+    kind: diagnose
+    scenario: "A busy table keeps growing and autovacuum is running, yet dead rows are not reclaimed. `pg_stat_activity` shows one session `idle in transaction` with `xact_start` three days ago, belonging to a reporting tool someone left open."
+    question: "How does that session cause this, and what do you do now and later?"
+    answer: "An open transaction prevents vacuum from removing recently dead rows that might still be visible to it, and it also holds any locks it took. Now: have the owner commit or roll back. Later: set `idle_in_transaction_session_timeout` for that role, and make the tool close its transactions."
+    section: "Failure modes"
+    refs: [pg-runtime-client, pg-explicit-locking]
+  - id: transactions-and-acid-6
+    kind: explain
+    scenario: "A teammate says: 'The database guarantees consistency, so I do not need a CHECK on `balance`; the ACID C covers it.'"
+    question: "What is wrong with that?"
+    answer: "In PostgreSQL consistency means the server rejects writes that violate the constraints you declared, checked at the end of each statement or at commit if deferred. It cannot know a business rule you did not declare. Without the `CHECK`, a negative balance is accepted; the database stays consistent with its schema while the data is wrong."
+    section: "How it works"
+    refs: [pg-constraints, pg-set-constraints]
+  - id: transactions-and-acid-7
+    kind: decide
+    scenario: "After moving a service to Serializable isolation, users see rare 500 errors with SQLSTATE `40001`. A developer suggests catching the error and ignoring it, since 'the data is fine'."
+    question: "What should the service do instead?"
+    answer: "Treat `40001` (and `40P01` deadlocks) as a signal to retry the whole transaction from `BEGIN`, not just the statement, since applications must not depend on results read in a transaction that aborted. Ignoring the error silently drops the user's write."
+    section: "How it works"
+    refs: [pg-iso, pg-errcodes]
