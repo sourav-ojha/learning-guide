@@ -18,6 +18,8 @@ references:
         supports: "The RFC leaves cache aging/timeouts out of the protocol; they are implementation choices"
       - quote: "it probably informs the caller that it is throwing the packet away"
         supports: "On a cache miss the RFC says the outgoing packet is probably thrown away (higher layer retransmits)"
+      - quote: "ares_op$REQUEST (= 1, high byte transmitted first) and ares_op$REPLY (= 2), and ares_hrd$Ethernet (= 1)"
+        supports: "ARP hardware type 1 is Ethernet, opcode 1 is request, 2 is reply"
   - id: rfc5227
     title: "RFC 5227: IPv4 Address Conflict Detection"
     url: https://www.rfc-editor.org/rfc/rfc5227
@@ -39,6 +41,8 @@ references:
         supports: "Broadcast ARP Replies are not recommended for general use"
       - quote: "in the worst case by no more than a factor of two"
         supports: "Broadcast ARP replies increase broadcast traffic by at most a factor of two"
+      - quote: "ANNOUNCE_NUM 2 (number of Announcement packets) ANNOUNCE_INTERVAL 2 seconds (time between Announcement packets)"
+        supports: "After acquiring an address a host sends 2 announcements 2 s apart"
   - id: ip-neighbour
     title: "ip-neighbour(8) - Linux manual page"
     url: https://man7.org/linux/man-pages/man8/ip-neighbour.8.html
@@ -68,6 +72,8 @@ references:
         supports: "Per-port learning is on by default; without an FDB entry traffic is flooded"
       - quote: "Controls whether unicast traffic for which there is no FDB entry will be flooded towards this given port. By default this flag is on."
         supports: "The per-port flood flag is on by default and floods unicast with no FDB entry"
+      - quote: "Controls whether unicast traffic for which there is no FDB entry will be flooded towards this given port. By default this flag is on."
+        supports: "Unicast flooding (on by default) sends traffic with no FDB entry to bridge ports"
 ---
 
 ## Why it matters

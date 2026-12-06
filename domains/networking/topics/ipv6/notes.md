@@ -17,6 +17,8 @@ references:
     anchors:
       - quote: "Interface IDs are required to be 64 bits long"
         supports: "64-bit interface ID for most unicast (all except those starting with binary 000)"
+      - quote: "A Solicited-Node multicast address is formed by taking the low-order 24 bits of an address"
+        supports: "Solicited-node group is built from the target's low 24 bits (FF02::1:FF00:0/104 prefix)"
   - id: rfc4861
     title: "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)"
     url: https://www.rfc-editor.org/rfc/rfc4861
@@ -29,6 +31,12 @@ references:
     anchors:
       - quote: "The IP Hop Limit field has a value of 255, i.e., the packet could not possibly have been forwarded by a router"
         supports: "ND messages are discarded if Hop Limit is not 255"
+      - quote: "Neighbor Solicitation messages are multicast to the solicited-node multicast address of the target address."
+        supports: "NS goes to the target's solicited-node multicast address"
+      - quote: "The target returns its link-layer address in a unicast Neighbor Advertisement"
+        supports: "The unicast NA answers the NS"
+      - quote: "If the IP source address is the unspecified address, the IP destination address is a solicited-node multicast address."
+        supports: "A DAD NS has source :: and goes to the tentative address's solicited-node group"
   - id: rfc4862
     title: "RFC 4862: IPv6 Stateless Address Autoconfiguration"
     url: https://www.rfc-editor.org/rfc/rfc4862
@@ -43,6 +51,8 @@ references:
         supports: "DAD default is 1 transmit (DupAddrDetectTransmits), overridable per link type"
       - quote: "the Prefix Information option MUST be ignored"
         supports: "prefix length plus interface ID length not equal to 128 means the option is ignored"
+      - quote: "Default: 1, but may be overridden by a link-type specific value"
+        supports: "DupAddrDetectTransmits (DAD transmits) defaults to 1"
   - id: rfc8305
     title: "RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency"
     url: https://www.rfc-editor.org/rfc/rfc8305
