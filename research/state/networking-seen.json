@@ -77,7 +77,7 @@
     "date": "2026-12-03",
     "summary": "APNIC and NNIX launched a new RPKI repository mirror and demonstrated a locally hosted APNIC Academy training environment in Hangzhou, China. The initiatives aim to improve access to RPKI data and practical technical training for network engineers to deploy IPv6 and RPKI."
    },
-   "offered": 1
+   "offered": 2
   },
   "https://www.rfc-editor.org/info/rfc10088/": {
    "item": {
@@ -87,7 +87,7 @@
     "date": "2026-12-02",
     "summary": "This document defines a mechanism for accessing provisioning domain information associated with a proxy, such as other proxy URIs that support different protocols and information about which destinations are accessible using a proxy."
    },
-   "offered": 1
+   "offered": 2
   },
   "https://www.rfc-editor.org/info/rfc10099/": {
    "item": {
@@ -97,7 +97,7 @@
     "date": "2026-12-03",
     "summary": "This document defines a mechanism to formally document an existing behavior, implemented by servers of YANG-driven network management protocols (e.g., the Network Configuration Protocol (NETCONF) and RESTCONF), on the immutability of some system-provided nodes, using a YANG metadata annotation calle"
    },
-   "offered": 1
+   "offered": 2
   }
  }
 }
