@@ -89,3 +89,16 @@ test('automation may not add or change review records', () => {
   const unchanged = dom([t('a'), t('b', { status: 'reviewed', review: { by: 'me', date: '2026-01-01' } })]);
   assert.deepEqual(validateTransitions([unchanged], prev, { actor: 'automation' }).errors, []);
 });
+
+import { callouts } from '../site/src/lib/markdown.mjs';
+test('callouts: markers become styled boxes, EXPECTED collapses, unknown markers and plain quotes are left alone', () => {
+  const clean = (html) => callouts(sanitizeHtml(html, SANITIZE_OPTIONS));
+  const tip = clean('<blockquote>\n<p>[!TIP]\nPredict first.</p>\n</blockquote>');
+  assert.match(tip, /^<blockquote class="callout callout-tip"><p class="callout-title">Tip<\/p><p>Predict first.<\/p>\s*<\/blockquote>$/);
+  const exp = clean('<blockquote>\n<p>[!EXPECTED]</p>\n<pre><code>x</code></pre>\n</blockquote>');
+  assert.match(exp, /^<details class="expected"><summary>Show the expected result<\/summary>\s*<pre><code>x<\/code><\/pre>\s*<\/details>$/);
+  assert.equal(clean('<blockquote>\n<p>plain</p>\n</blockquote>'), '<blockquote>\n<p>plain</p>\n</blockquote>');
+  assert.equal(clean('<blockquote>\n<p>[!BOGUS] x</p>\n</blockquote>'), '<blockquote>\n<p>[!BOGUS] x</p>\n</blockquote>');
+  assert.doesNotMatch(clean('<p class="evil">x</p>'), /evil/);
+  assert.doesNotMatch(clean('<details open ontoggle="x()"><summary>a</summary></details>'), /details|ontoggle/);
+});

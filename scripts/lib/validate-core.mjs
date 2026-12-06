@@ -243,7 +243,7 @@ export function validateDomains(domains, { registry, anchorBaseline } = {}) {
       if (words > budget) warn(dw, `${words} words exceeds the ${budget}-word budget for ${type}; tighten or split`, 'over-budget');
     };
 
-    for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, deep-dive.md');
+    for (const f of d.strayFiles) err(f, 'unexpected file in topics/; allowed: notes.md, guide.md, lab.md, deep-dive.md');
     for (const doc of d.documents) {
       if (!byId.has(doc.topicDir)) { err(doc.file, `directory "${doc.topicDir}" is not a topic id in the curriculum`); continue; }
       if (!doc.data) { err(doc.file, 'missing YAML frontmatter'); continue; }

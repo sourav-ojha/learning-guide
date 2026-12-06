@@ -37,7 +37,7 @@ function build() {
         ...t,
         index,
         position: index + 1,
-        available: ['notes', 'guide', 'deep-dive'].filter((x) => docs.has(x)),
+        available: ['notes', 'guide', 'lab', 'deep-dive'].filter((x) => docs.has(x)),
         developed: statusRank(t.status) >= statusRank('draft') && docs.size > 0,
         updated,
         questions: (d.questions ?? []).find((q) => q.topicDir === t.id)?.data?.questions ?? [],
@@ -70,4 +70,4 @@ function build() {
   });
 }
 
-export const docLabel = { notes: 'Quick notes', guide: 'Learning guide', 'deep-dive': 'Deep dive' };
+export const docLabel = { notes: 'Quick notes', guide: 'Learning guide', lab: 'Lab', 'deep-dive': 'Deep dive' };

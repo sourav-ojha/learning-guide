@@ -30,9 +30,9 @@
       if (!queue.length) return;
       const q = queue[0];
       el('rc-meta').textContent = `${q.topicTitle} · ${q.kind}`;
-      el('rc-scenario').textContent = q.scenario;
-      el('rc-question').textContent = q.question;
-      el('rc-answer').textContent = q.answer;
+      el('rc-scenario').textContent = q.scenario.replace(/`/g, '');
+      el('rc-question').textContent = q.question.replace(/`/g, '');
+      el('rc-answer').textContent = q.answer.replace(/`/g, '');
       el('rc-source').textContent = `Source: learning guide, "${q.section}"`;
       el('rc-details').open = false;
       card.dataset.qid = q.id;

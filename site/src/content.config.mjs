@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { DOMAINS_DIR, loadAll } from '../../scripts/lib/content.mjs';
 import sanitizeHtml from 'sanitize-html';
-import { preprocess, SANITIZE_OPTIONS } from './lib/markdown.mjs';
+import { preprocess, callouts, SANITIZE_OPTIONS } from './lib/markdown.mjs';
 
 // One collection holds every rendered document. Entry ids:
 //   <domain>/<topic>/<notes|guide|deep-dive>      <domain>/case/<slug>
@@ -21,7 +21,7 @@ const docs = defineCollection({
             const id = doc.type === 'case-study' ? `${d.id}/case/${doc.slug}` : `${d.id}/${doc.topicDir}/${doc.type}`;
             const source = preprocess(doc.body, { domain: d.id, references: doc.data.references ?? [], base: config.base });
             const rendered = await renderMarkdown(source);
-            rendered.html = sanitizeHtml(rendered.html, SANITIZE_OPTIONS);
+            rendered.html = callouts(sanitizeHtml(rendered.html, SANITIZE_OPTIONS));
             store.set({ id, data: { ...doc.data, file: doc.file }, body: doc.body, rendered });
           }
         }

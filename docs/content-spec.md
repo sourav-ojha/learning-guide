@@ -29,6 +29,7 @@ domains/<domain>/
   topics/<topic-id>/
     notes.md               quick notes
     guide.md               learning guide
+    lab.md                 hands-on lab, its own tab
     deep-dive.md           optional
   case-studies/<slug>.md   real incidents, migrations, architecture decisions
 ```
@@ -65,7 +66,7 @@ Topic documents (`schemas/document.schema.json`):
 ---
 domain: networking
 topic: tcp                 # must equal the directory name
-type: guide                # notes | guide | deep-dive, must equal the file name
+type: guide                # notes | guide | lab | deep-dive, must equal the file name
 title: TCP
 updated: 2026-11-30        # date of the last substantive change
 references:
@@ -104,6 +105,14 @@ Case studies (`schemas/case-study.schema.json`) use `type: case-study` and add `
   - `[the 2021 outage](case:facebook-2021-bgp-dns-outage)` links to a case study
   - Cross-domain: `topic:<domain>/<id>`.
 - Diagrams: ASCII in a fenced block. Keep them under 72 columns.
+- **Callouts** are blockquotes whose first line is a marker. Use them sparingly: one or two per section at most, or nothing stands out.
+  - `> [!KEY]` the one idea to keep from this section
+  - `> [!TIP]` a practical shortcut
+  - `> [!NOTE]` context, such as where captured output came from
+  - `> [!WARNING]` a pitfall that causes real incidents
+  - `> [!PREDICT]` (labs) ask the reader to commit to an answer before running the step
+  - `> [!EXPECTED]` (labs) the captured result and what it shows; collapsed until the reader opens it
+  Markers are rendered after sanitizing, so they add fixed markup only. An unknown marker stays a plain quote.
 
 ## Templates
 
@@ -134,6 +143,19 @@ For rapid understanding and later revision. Bullets and tables, not prose.
 | `## Trade-offs` | Decisions an engineer actually makes and what each option costs |
 | `## Troubleshooting` | A procedure: what to check first, which tool, what the output means |
 | `## Related topics` | Links with one line on how each relates. Also state what to defer. |
+
+### Lab (`lab.md`), budget 1500 words
+
+Shown as its own tab: reading and doing are different modes. Runs in about 20 minutes on a laptop with Docker.
+
+| Section | Content |
+|---|---|
+| `## Goal` | What the reader will see for themselves, and how long it takes |
+| `## Setup` | Commands to start from nothing; say if it reuses an earlier lab |
+| `## Steps` | H3 per step: the command, a `[!PREDICT]` question, then `[!EXPECTED]` with captured output (rule 8) and one or two lines on what it shows |
+| `## Clean up` | How to remove what the lab created |
+
+Cite only where a step's explanation states a fact; captured output needs no citation, but say where and on which version it was captured.
 
 ### Deep dive (`deep-dive.md`), budget 3500 words
 

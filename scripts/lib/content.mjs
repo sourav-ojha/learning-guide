@@ -15,14 +15,14 @@ export const DIFFICULTY = ['basic', 'intermediate', 'advanced', 'expert'];
 export const IMPORTANCE = ['essential', 'most-used', 'good-to-know', 'rare', 'specialized'];
 export const STATUS = ['planned', 'researching', 'draft', 'reviewed', 'published'];
 export const TIERS = ['foundation', 'practice', 'advanced', 'specialized'];
-export const TOPIC_DOC_TYPES = ['notes', 'guide', 'deep-dive'];
+export const TOPIC_DOC_TYPES = ['notes', 'guide', 'lab', 'deep-dive'];
 
 export const LABELS = {
   basic: 'Basic', intermediate: 'Intermediate', advanced: 'Advanced', expert: 'Expert',
   essential: 'Essential', 'most-used': 'Most used', 'good-to-know': 'Good to know', rare: 'Rare', specialized: 'Specialized',
   planned: 'Planned', researching: 'Researching', draft: 'Draft', reviewed: 'Reviewed', published: 'Published',
   foundation: 'Foundation', practice: 'Practical engineering',
-  notes: 'Quick notes', guide: 'Learning guide', 'deep-dive': 'Deep dive', 'case-study': 'Case study',
+  notes: 'Quick notes', guide: 'Learning guide', lab: 'Lab', 'deep-dive': 'Deep dive', 'case-study': 'Case study',
 };
 // "specialized" is both a tier and an importance value; tiers get their own label lookup.
 export const TIER_LABELS = { foundation: 'Foundation', practice: 'Practical engineering', advanced: 'Advanced', specialized: 'Specialized' };
@@ -31,6 +31,7 @@ export const TIER_LABELS = { foundation: 'Foundation', practice: 'Practical engi
 export const REQUIRED_SECTIONS = {
   notes: ['Core ideas', 'Key mechanisms', 'Facts worth remembering', 'Common misconceptions', 'Practical implications', 'Terminology'],
   guide: ['Why it matters', 'How it works', 'Practical examples', 'Failure modes', 'Trade-offs', 'Troubleshooting', 'Related topics'],
+  lab: ['Goal', 'Setup', 'Steps', 'Clean up'],
   'deep-dive': ['Scope'],
   'case-study': ['Context', 'What happened', 'System behavior', 'Root cause', 'Resolution', 'Lessons from the source', 'Applying it'],
 };
@@ -40,16 +41,17 @@ export const SECTION_ALIASES = { 'Root cause': ['Decision rationale'] };
 export const CITED_SECTIONS = {
   notes: ['Key mechanisms', 'Facts worth remembering'],
   guide: ['How it works', 'Failure modes'],
+  lab: [],
   'deep-dive': [],
   'case-study': ['What happened', 'Root cause', 'Decision rationale', 'Resolution'],
 };
 // Budgets follow the 80/20 rule: a guide is what you need to reason about production, not everything known.
-export const WORD_BUDGET = { notes: 700, guide: 2200, 'deep-dive': 3500, 'case-study': 1800 };
+export const WORD_BUDGET = { notes: 700, guide: 2200, lab: 1500, 'deep-dive': 3500, 'case-study': 1800 };
 // Ceiling for a per-document `word_budget` frontmatter override (an exception, not a new default).
-export const WORD_BUDGET_CAP = { notes: 900, guide: 3300, 'deep-dive': 3500, 'case-study': 1800 };
+export const WORD_BUDGET_CAP = { notes: 900, guide: 3300, lab: 2200, 'deep-dive': 3500, 'case-study': 1800 };
 // Sections every document of the type should have, reported as a warning (and picked up as an "improve"
 // candidate by the research selector) rather than an error, so older documents stay valid while they are backfilled.
-export const RECOMMENDED_SECTIONS = { notes: [], guide: ['The 80/20'], 'deep-dive': [], 'case-study': [] };
+export const RECOMMENDED_SECTIONS = { notes: [], guide: ['The 80/20'], lab: [], 'deep-dive': [], 'case-study': [] };
 
 export function readYaml(file) {
   try {
