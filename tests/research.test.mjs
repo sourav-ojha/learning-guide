@@ -20,6 +20,16 @@ test('importance and tier drive the order of unblocked topics', () => {
   assert.deepEqual(selectCandidates(d, opts).map((x) => x.topic), ['core', 'used', 'rare']);
 });
 
+test('a domain can limit which candidate kinds automation may pick', () => {
+  const d = {
+    ...domain([topic('new'), topic('a', { status: 'draft', expected_material: ['notes', 'guide', 'lab'] })], [doc('a', 'notes'), doc('a', 'guide', { data: { updated: '2025-01-01', references: [{}] } })]),
+    researchKinds: ['improve', 'verify'],
+  };
+  const kinds = selectCandidates(d, opts).map((x) => x.kind);
+  assert.deepEqual(kinds, ['improve']);
+  assert.ok(selectCandidates({ ...d, researchKinds: null }, opts).some((x) => x.kind === 'develop'));
+});
+
 test('developed topics yield complete and improve candidates, not develop', () => {
   const d = domain(
     [topic('a', { status: 'draft', expected_material: ['notes', 'guide', 'deep-dive', 'case-study'] })],

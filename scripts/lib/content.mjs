@@ -172,7 +172,7 @@ export function loadDomain(id) {
 
 export function loadAll() {
   const registry = loadRegistry();
-  return registry.domains.map((d) => ({ ...loadDomain(d.id), research: d.research }));
+  return registry.domains.map((d) => ({ ...loadDomain(d.id), research: d.research, researchKinds: d.research_kinds ?? null }));
 }
 
 export function statusRank(s) {

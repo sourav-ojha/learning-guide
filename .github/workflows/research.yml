@@ -21,6 +21,10 @@ on:
     - cron: "30 8 * * *"
     # Weekly curriculum review, Sundays 03:30 UTC. (Keep in sync with RUN_MODE below.)
     - cron: "30 3 * * 0"
+    # Databases daily research, 20 minutes after networking, with the same backstop. Runs for different
+    # domains have their own concurrency group and branch, so they do not queue behind each other.
+    - cron: "50 2 * * *"
+    - cron: "50 8 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -45,15 +49,16 @@ on:
 permissions: {}
 
 concurrency:
-  group: research-${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}
+  group: research-${{ inputs.domain || (contains(fromJSON('["50 2 * * *","50 8 * * *"]'), github.event.schedule) && 'databases' || 'networking') }}-${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}
   cancel-in-progress: false
 
 env:
   RUN_MODE: ${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}
-  RUN_DOMAIN: ${{ inputs.domain || vars.RESEARCH_DOMAIN || 'networking' }}
+  # Schedules: the 02:50 and 08:50 crons are Databases, every other cron is Networking.
+  RUN_DOMAIN: ${{ inputs.domain || (github.event_name == 'schedule' && (contains(fromJSON('["50 2 * * *","50 8 * * *"]'), github.event.schedule) && 'databases' || 'networking')) || vars.RESEARCH_DOMAIN || 'networking' }}
   RUN_FOCUS: ${{ inputs.focus || 'none' }}
   RUN_SKIP_IF_OPEN: ${{ github.event_name == 'schedule' || inputs.skip_if_open_pr }}
-  BRANCH: research/${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}-${{ inputs.domain || vars.RESEARCH_DOMAIN || 'networking' }}
+  BRANCH: research/${{ github.event_name == 'schedule' && (github.event.schedule == '30 3 * * 0' && 'weekly' || 'daily') || inputs.mode }}-${{ inputs.domain || (github.event_name == 'schedule' && (contains(fromJSON('["50 2 * * *","50 8 * * *"]'), github.event.schedule) && 'databases' || 'networking')) || vars.RESEARCH_DOMAIN || 'networking' }}
 
 jobs:
   gate:
@@ -130,6 +135,26 @@ jobs:
           DOMAIN: ${{ env.RUN_DOMAIN }}
         run: node scripts/research/fetch-sources.mjs --domain "$DOMAIN" --out research/out/new-items.json
 
+      # Do not start the model on a day with nothing to research: no candidate the domain allows, no new
+      # feed item, and no operator focus. Weekly and init runs always go ahead.
+      - name: Anything to research?
+        id: work
+        env:
+          MODE: ${{ env.RUN_MODE }}
+          FOCUS: ${{ env.RUN_FOCUS }}
+        run: |
+          set -euo pipefail
+          work=$(node -e '
+            const fs = require("fs");
+            const read = (f) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return null; } };
+            const candidates = read("research/out/candidates.json")?.domains?.[0]?.candidates?.length ?? 0;
+            const items = read("research/out/new-items.json")?.items?.length ?? 0;
+            const focus = process.env.FOCUS && process.env.FOCUS !== "none";
+            console.log(process.env.MODE !== "daily" || focus || candidates > 0 || items > 0 ? "true" : "false");
+          ')
+          echo "work=$work" >> "$GITHUB_OUTPUT"
+          [[ "$work" == "true" ]] || echo "::notice::nothing to research today (no allowed candidates, no new feed items)"
+
       - name: Check reference URLs
         if: env.RUN_MODE == 'weekly'
         continue-on-error: true
@@ -152,6 +177,7 @@ jobs:
 
       - name: Render prompt
         id: prompt
+        if: steps.work.outputs.work == 'true'
         env:
           MODE: ${{ env.RUN_MODE }}
           DOMAIN: ${{ env.RUN_DOMAIN }}
@@ -171,6 +197,7 @@ jobs:
       # everything except the content paths is made read-only for the duration of the agent step.
       # Edit/Write are additionally restricted to the content paths by permission rules.
       - name: Lock everything except content paths
+        if: steps.work.outputs.work == 'true'
         run: |
           set -euo pipefail
           mkdir -p research/reports research/state research/out
@@ -180,6 +207,7 @@ jobs:
           chmod -R u+w domains research/reports research/state research/out .git
 
       - name: Research with Claude Code
+        if: steps.work.outputs.work == 'true'
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c # v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
