@@ -1,0 +1,43 @@
+# Starts the independent source review (review-pr.yml) for pull requests that change learning content.
+#
+# review-pr.yml needs the OAuth token in the `research` environment, which only runs from main, so it can
+# only be started by workflow_dispatch on main. research.yml does that for the pull requests it opens;
+# this workflow does it for every other pull request from this repository (the owner's, Claude Code's).
+#
+# No checkout, no secrets, no pull request code is run. It only starts the other workflow with the pull
+# request number.
+name: Start review
+
+on:
+  pull_request:
+    types: [opened, reopened, ready_for_review]
+    paths:
+      - 'domains/**'
+
+permissions: {}
+
+concurrency:
+  group: start-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  start:
+    # Fork pull requests get a read-only token and no secrets; they are never reviewed automatically.
+    # Pull requests opened by github-actions[bot] (research.yml) are started by research.yml itself.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.draft == false &&
+      github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[0-9]{1,7}$ ]] || { echo "::error::bad pr number"; exit 1; }
+          gh workflow run review-pr.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pr="$PR"
