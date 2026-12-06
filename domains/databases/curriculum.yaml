@@ -29,7 +29,7 @@ topics:
     difficulty: basic
     importance: essential
     core: true
-    status: planned
+    status: draft
     objectives:
       - "Describe the process-per-connection model and what it implies for connection counts"
       - "Name the main memory areas and where data files and the WAL live"
