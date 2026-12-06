@@ -25,6 +25,15 @@ references:
     org: CISA
     accessed: 2026-12-02
     kind: official-docs
+    anchors:
+      - quote: "DNS 28 to 54 see: TA13-088A [ 4 ] NTP 556.9 see: TA14-013A"
+        supports: "DNS 28 to 54, NTP 556.9 bandwidth amplification factor"
+      - quote: "Memcached [ 25 ] 10,000 to 51,000"
+        supports: "memcached 10,000 to 51,000 bandwidth amplification factor"
+      - quote: "SSDP 30.8 SEARCH request"
+        supports: "SSDP 30.8 bandwidth amplification factor"
+      - quote: "CLDAP [ 7 ] 56 to 70"
+        supports: "CLDAP 56 to 70 bandwidth amplification factor"
   - id: rfc2827
     title: "RFC 2827: Network Ingress Filtering: Defeating Denial of Service Attacks which employ IP Source Address Spoofing"
     url: https://www.rfc-editor.org/rfc/rfc2827

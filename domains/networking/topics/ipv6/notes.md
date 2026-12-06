@@ -19,6 +19,8 @@ references:
         supports: "64-bit interface ID for most unicast (all except those starting with binary 000)"
       - quote: "A Solicited-Node multicast address is formed by taking the low-order 24 bits of an address"
         supports: "Solicited-node group is built from the target's low 24 bits (FF02::1:FF00:0/104 prefix)"
+      - quote: "Interface IDs are required to be 64 bits long and to be constructed in Modified EUI-64 format"
+        supports: "Interface ID is 64 bits for most unicast addresses"
   - id: rfc4861
     title: "RFC 4861: Neighbor Discovery for IP version 6 (IPv6)"
     url: https://www.rfc-editor.org/rfc/rfc4861
@@ -53,6 +55,10 @@ references:
         supports: "prefix length plus interface ID length not equal to 128 means the option is ignored"
       - quote: "Default: 1, but may be overridden by a link-type specific value"
         supports: "DupAddrDetectTransmits (DAD transmits) defaults to 1"
+      - quote: "Default: 1, but may be overridden by a link-type specific value"
+        supports: "DAD default 1 transmit"
+      - quote: "The number of consecutive Neighbor Solicitation messages sent while performing Duplicate Address Detection on a tentative address."
+        supports: "DAD: before use, an address is tested by Neighbor Solicitation (NS) transmissions; default 1 transmit"
   - id: rfc8305
     title: "RFC 8305: Happy Eyeballs Version 2: Better Connectivity Using Concurrency"
     url: https://www.rfc-editor.org/rfc/rfc8305
