@@ -36,6 +36,8 @@ references:
         supports: "Publish default bind is all IPv4 and IPv6 addresses"
       - quote: "is considered a legacy detail of Docker and is not recommended for production use"
         supports: "Docs advise against the default bridge in production"
+      - quote: "the default is to make the container's port 80 available on all host addresses, IPv4 and IPv6"
+        supports: "-p 8080:80 is local only? It binds all addresses by default"
   - id: docker-fw
     title: "Docker Engine documentation: Packet filtering and firewalls"
     url: https://docs.docker.com/engine/network/packet-filtering-firewalls/

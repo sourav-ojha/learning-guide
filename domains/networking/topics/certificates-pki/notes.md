@@ -26,6 +26,8 @@ references:
         supports: "without cA asserted the key must not verify certificate signatures"
       - quote: "MUST reject the certificate if it encounters a critical extension it does not recognize"
         supports: "verifier must reject a certificate with an unrecognized critical extension"
+      - quote: "A certificate-using system MUST reject the certificate if it encounters a critical extension it does not recognize"
+        supports: "Clients must reject certificates with unsupported critical extensions"
     kind: spec
   - id: rfc8555
     title: "RFC 8555: Automatic Certificate Management Environment (ACME)"

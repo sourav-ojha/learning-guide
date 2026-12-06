@@ -65,6 +65,12 @@ references:
     anchors:
       - quote: "If learning if off, the bridge will end up flooding any traffic for which it has no FDB entry. By default this flag is on."
         supports: "Per-port learning is on by default; without an FDB entry traffic is flooded"
+      - quote: "Controls whether unicast traffic for which there is no FDB entry will be flooded towards this given port. By default this flag is on."
+        supports: "controls forwarding of unknown unicast (default on)"
+      - quote: "Controls whether a given port will learn MAC addresses from received traffic or not."
+        supports: "Switch. Learning is a per-port flag (default on)"
+      - quote: "If learning if off, the bridge will end up flooding any traffic for which it has no FDB entry. By default this flag is on."
+        supports: "Learning is a per-port flag (default on)"
 ---
 
 ## Core ideas
