@@ -78,7 +78,14 @@ domains:
       - { host: www.crunchydata.com, tier: 3 }
       - { host: www.vldb.org, tier: 4 }
       - { host: dl.acm.org, tier: 4 }
+    # The PostgreSQL news feed is mostly extension releases and event announcements. Only the project's own
+    # release and security announcements bear on what the guide teaches, so this feed has its own, narrow
+    # keywords. (Matching is by word prefix.)
     feeds:
-      - { id: postgresql-news, url: "https://www.postgresql.org/news.rss" }
-      - { id: github-engineering, url: "https://github.blog/engineering/feed/" }
+      - id: postgresql-news
+        url: "https://www.postgresql.org/news.rss"
+        keywords: ["global development group", "security vulnerabilit", "security fix", "cve-20", "out-of-cycle", "end of life", "end-of-life", "no longer supported", "supported versions"]
+      - id: github-engineering
+        url: "https://github.blog/engineering/feed/"
+        keywords: [postgres, postgresql, pgbouncer, vacuum, mvcc, "query plan", failover, deadlock]
     keywords: [postgres, postgresql, database, sql, index, vacuum, mvcc, transaction, isolation, replication, wal, query plan, lock, deadlock, backup, failover, pgbouncer, partition, outage, incident, postmortem, post-mortem]

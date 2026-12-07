@@ -124,7 +124,7 @@ async function main() {
     for (const item of r.value) {
       const host = new URL(item.url).host;
       // Feeds can link anywhere; only keep links that stay on a registered host.
-      if (!trusted.has(host) || !matchesKeywords(item, cfg.keywords)) continue;
+      if (!trusted.has(host) || !matchesKeywords(item, feed.keywords ?? cfg.keywords)) continue;
       if (state.seen[item.url]) continue;
       fresh.push({ feed: feed.id, ...item });
       kept++;
