@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import Ajv from 'ajv';
-import { anchorProblems, claimCitations } from './anchors.mjs';
+import { anchorProblems, claimCitations, modalDrift } from './anchors.mjs';
 import {
   ROOT, REQUIRED_SECTIONS, RECOMMENDED_SECTIONS, SECTION_ALIASES, CITED_SECTIONS, WORD_BUDGET, WORD_BUDGET_CAP, STATUS,
   extractSections, extractCitations, extractInternalLinks, wordCount, statusRank, stripCode,
@@ -230,6 +230,9 @@ export function validateDomains(domains, { registry, anchorBaseline } = {}) {
           if (b.file !== dw) continue;
           if (anchored.has(b.ref) || !claims.has(b.ref)) warn(dw, `anchor baseline entry for "${b.ref}" is stale (the reference is anchored or no longer cited next to a claim); remove it from research/anchor-baseline.json`, 'stale-anchor-baseline');
         }
+      }
+      for (const h of modalDrift(doc.body, doc.data?.references ?? [])) {
+        warn(dw, `"${h.keyword}" is written in capitals next to ${h.refs.map((r) => '[@' + r + ']').join(' ')} but no anchor quote of those references contains it; check the strength against the source (e.g. "${h.sentence}")`, 'modal-drift');
       }
       const words = wordCount(doc.body);
       let budget = WORD_BUDGET[type];
