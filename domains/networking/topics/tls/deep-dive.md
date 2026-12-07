@@ -51,6 +51,16 @@ references:
         supports: "A failed ticket-age check rejects 0-RTT; the 1-RTT handshake may still complete"
       - quote: "If a TLS implementation would need to wrap a sequence number, it MUST either rekey"
         supports: "An implementation that would wrap a sequence number must rekey or terminate"
+      - quote: "both sides MUST enforce that a KeyUpdate with the old key is received before accepting any messages"
+        supports: "A receiver must see the KeyUpdate under the old key before accepting messages under the new key"
+      - quote: "If the validated binder or the ClientHello.random is used as the storage key, then this attack is not possible."
+        supports: "Validated binder or ClientHello.random as the replay-store key avoids the multi-PSK attack"
+      - quote: "and the corresponding PSKs are deleted upon use, then connections established using PSKs enjoy forward secrecy"
+        supports: "Database-key tickets with PSKs deleted on use give PSK connections forward secrecy"
+      - quote: "There are cryptographic limits on the amount of plaintext which can be safely encrypted under a given set of keys."
+        supports: "The record limits apply to plaintext encrypted under a given set of keys"
+      - quote: "An implementation may receive an unencrypted record of type change_cipher_spec consisting of the single byte value 0x01"
+        supports: "An unencrypted compatibility change_cipher_spec record may appear during the handshake"
       - quote: "The general pattern for adding a new secret is to use HKDF-Extract with the Salt being the current secret state"
         supports: "Each new input secret is added with HKDF-Extract using the current secret state as salt"
 ---
@@ -90,15 +100,15 @@ Working keys come from a traffic secret with two more expansions: `write_key` (l
 
 ## Record protection
 
-Every encrypted TLS 1.3 record is AEAD-protected. The outer record of every encrypted record claims type `application_data` (23) and legacy version `0x0303`; the real content type is hidden inside the encrypted body, followed by optional zero padding [@rfc8446]. That is why, in a packet capture of a TLS 1.3 session, every encrypted record after the ServerHello is typed "application data".
+Every encrypted TLS 1.3 record is AEAD-protected. The outer record of every encrypted record claims type `application_data` (23) and legacy version `0x0303`; the real content type is hidden inside the encrypted body, followed by optional zero padding [@rfc8446]. That is why, in a packet capture of a TLS 1.3 session, every encrypted record after the ServerHello is typed "application data". The exception is an optional, unencrypted `change_cipher_spec` record that implementations send for middlebox compatibility and drop on receipt [@rfc8446].
 
 **Nonce.** Each direction keeps a 64-bit sequence number, starting at zero for the first record under a key. The nonce is the sequence number, left-padded with zeros, XORed with the static write IV [@rfc8446].
 
 **Padding.** A sender may append zero bytes after the content type. The receiver scans from the end for the first non-zero byte, which is the content type. The padded inner plaintext still may not exceed 2^14 + 1 octets, and the spec leaves padding policy out of scope, suggesting application-layer padding where the application has its own [@rfc8446].
 
-**Key usage limits.** For AES-GCM, up to 2^24.5 full-size records (about 24 million) may be encrypted on one connection while keeping the stated safety margin; for ChaCha20/Poly1305 the sequence number would wrap before the safety limit is reached. Implementations SHOULD key-update before reaching these limits [@rfc8446]. If an implementation would need to wrap a sequence number, it MUST either rekey or terminate the connection [@rfc8446].
+**Key usage limits.** The RFC limits how much plaintext can be safely encrypted under a given set of keys, based on an analysis of the AEAD algorithms [@rfc8446]. For AES-GCM, up to 2^24.5 full-size records (about 24 million) may be encrypted on a connection while keeping the stated safety margin; for ChaCha20/Poly1305 the sequence number would wrap before the safety limit is reached. Implementations SHOULD key-update before reaching these limits [@rfc8446]. If an implementation would need to wrap a sequence number, it MUST either rekey or terminate the connection [@rfc8446].
 
-Arithmetic (derivation, not from the RFC): at the maximum plaintext of 2^14 bytes per record, 2^24.5 records is about 2^38.5 bytes, roughly 400 GB, on one AES-GCM connection. Only very long-lived bulk-transfer connections come near that.
+Arithmetic (derivation, not from the RFC): at the maximum plaintext of 2^14 bytes per record, 2^24.5 records is about 2^38.5 bytes, roughly 400 GB of AES-GCM traffic under one set of keys, which is where a key update has to have happened. Only very long-lived bulk-transfer connections come near that.
 
 ## KeyUpdate
 
@@ -148,4 +158,4 @@ Why this matters in an incident: if a load balancer fleet issues self-encrypted 
 - **Enable 0-RTT only where requests are safe to replay**, and only if your terminator documents its anti-replay behaviour. Ask which of the three mechanisms it uses and at what granularity (per node, per zone).
 - **Ticket sharing is separate from replay protection.** Self-encrypted tickets resume without consistent storage, but when 0-RTT is allowed they still need consistent storage for anti-replay [@rfc8446].
 - **Long-lived streams** (gRPC, database replication, tunnels) are where record limits and KeyUpdate matter; short HTTP connections never approach them.
-- **Packet captures:** after the ServerHello every encrypted record has outer type `application_data`, so a capture cannot distinguish handshake from data records by the record header [@rfc8446].
+- **Packet captures:** after the ServerHello every encrypted record has outer type `application_data`, so a capture cannot distinguish encrypted handshake records from data records by the record header; only a compatibility `change_cipher_spec` record looks different [@rfc8446].
