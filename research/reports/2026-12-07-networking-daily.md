@@ -2,34 +2,39 @@
 
 ## Summary
 
-Added `domains/networking/topics/tls/deep-dive.md` (TLS 1.3 key schedule, record protection, KeyUpdate, and 0-RTT anti-replay mechanisms), the top-ranked candidate (expected material "deep-dive" missing for `tls`). Nothing in the feed outranked it: the three new items (APNIC RPKI mirror, RFC 10099, RFC 10088) are not errors or incident reports for a developed topic.
+Fixed the modal-strength gaps flagged for `http-versions` (L3): the guide wrote MUST, SHOULD and MAY next to RFC 9112 and RFC 9114 citations, but no anchor carried those words. I opened both RFCs, confirmed the strength in the source text, and added verbatim anchors. No prose changed, because the wording already matched the RFCs. The feed items (Route 53 public DNS fallback, EC2 at the Edge preview) were not opened and did not outrank this.
 
 ## Decision
 
 | Candidate | Kind | Decision | Reason |
 |---|---|---|---|
-| tls deep-dive | complete | done | Top-scored; guide defers key schedule and replay-defence detail |
-| troubleshooting-method, load-balancing, nat case studies | complete | deferred | Lower score; need incident sources |
-| new-items (APNIC, RFC 10099, RFC 10088) | feed | rejected | Not relevant to a developed topic's gap |
+| http-versions | improve | done | Modal-drift check (RULES 2.1/2.2), small and verifiable |
+| tls | improve | deferred | Thin deep-dive; larger task |
+| packet-analysis, vpn-tunneling | improve | deferred | Same modal warning on RFC 9293 and RFC 4301; not opened this run |
+| mtls, service-mesh-gateways, zero-trust | improve | deferred | Thin guide or few references |
+| Route 53 / EC2 Edge feed items | case-study | rejected | Product announcements, not incident reports |
 
 ## Changes
 
-- `domains/networking/topics/tls/deep-dive.md` (new, one reference, 16 anchors). Covers key schedule, record nonce/padding/usage limits, KeyUpdate, ticket age and binders, and the three RFC 8446 section 8 anti-replay mechanisms. Curriculum already lists `deep-dive` in `expected_material`; status unchanged (`draft`). No glossary terms added.
-- The guide and notes were not edited.
+- `domains/networking/topics/http-versions/guide.md`: added three anchors and updated `accessed` for `rfc9112` and `rfc9114` (`updated: 2026-12-07`).
+  - rfc9112: "it MUST send the corresponding responses in the same order that the requests were received".
+  - rfc9114: "at least 100 request streams SHOULD be permitted at a", and "a client MAY attempt to establish a QUIC connection to the indicated host and".
+- Prose unchanged. `npm run validate`: 0 errors. The http-versions warnings are gone. The remaining warnings are other topics' (packet-analysis, vpn-tunneling) and stale-baseline entries for `cisa-ta14-017a`.
 
 ## Sources used
 
 | Source | Tier | Opened | Supports |
 |---|---|---|---|
-| RFC 8446 (plain text, sections 2.3, 4.2.10, 4.2.11.x, 4.6.3, 5.2-5.5, 7.1-7.3, 8.1-8.3) https://www.rfc-editor.org/rfc/rfc8446 | 1 | yes | Entire deep dive |
+| RFC 9112, https://www.rfc-editor.org/rfc/rfc9112 (plain text, section 9.3.2 Pipelining) | 1 | yes | Server MUST send pipelined responses in request order |
+| RFC 9114, https://www.rfc-editor.org/rfc/rfc9114 (plain text, sections 3.1, 3.1.1 and the stream-limit paragraph) | 1 | yes | 100 streams SHOULD; client MAY attempt QUIC after Alt-Svc |
 
 ## Rejected or inaccessible sources
 
-None. Feed items were triaged by title and summary only and not opened.
+None. The feed items were not opened.
 
 ## Contradictions and uncertainty
 
-None found against existing content. Client behaviour after 0-RTT rejection and RFC 9001/QUIC specifics were not read and are not claimed. Statements not in the RFC are labelled "Inference".
+No contradictions. The guide's modal strength matched the RFCs in all three places. I did not re-read the RFC 9113 "MUST use protocol negotiation in TLS" sentence this run. It already had an anchor.
 
 ## Curriculum proposals
 
@@ -37,15 +42,12 @@ None.
 
 ## Lessons checked
 
-- L2: derivations (forward-secrecy reliance on ephemeral key deletion, ~400 GB figure, replay-per-node incident scenario, key-mismatch on tampering) are labelled as inference or derivation.
-- L3/L10: SHOULD/MUST wording copied from the RFC and anchored; 0-RTT "at most once per instance" stated as MUST, further limiting as SHOULD.
-- L4: scope stated as TLS 1.3 per RFC 8446; library behaviour on automatic KeyUpdate explicitly left implementation-specific.
-- L5: record limit (2^24.5 records for AES-GCM) anchored, applied to "a given connection".
+- L3: confirmed MUST, SHOULD and MAY against the RFC text and anchored them.
+- L10: the quantifier "at least 100" matches the source.
 
 ## For the reviewer
 
-1. Key schedule diagram vs RFC 8446 section 7.1 (transcript slices per secret; "res binder"/"ext binder").
-2. Section 8.2 claims: key the replay cache on validated binder or `ClientHello.random`; per-zone behaviour; restart SHOULD.
-3. Section 8.3: "order of ten seconds" window and "insufficient alone".
-4. The ~400 GB arithmetic (2^24.5 × 2^14 bytes), labelled as derivation.
-5. The "outer record type is application_data for everything" bullet (ignores the optional dummy ChangeCipherSpec and the cleartext hello records; check wording).
+- RFC 9112 pipelining: "it MUST send the corresponding responses in the same order".
+- RFC 9114: "at least 100 request streams SHOULD be permitted at a time".
+- RFC 9114 Alt-Svc paragraph: "a client MAY attempt to establish a QUIC connection".
+- Possible follow-up: the notes.md says clients "SHOULD NOT open more than one HTTP/3 connection" to the same IP and UDP port. That is anchored in lowercase only, so check its strength.

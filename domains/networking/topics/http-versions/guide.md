@@ -3,13 +3,13 @@ domain: networking
 topic: http-versions
 type: guide
 title: HTTP/1.1, HTTP/2 and HTTP/3 on the wire
-updated: 2026-12-02
+updated: 2026-12-07
 references:
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
     org: IETF
-    accessed: 2026-12-02
+    accessed: 2026-12-07
     section: "9.3 Persistence; 9.3.2 Pipelining; 9.4 Concurrency"
     kind: spec
     anchors:
@@ -17,6 +17,8 @@ references:
         supports: "client should not pipeline after a non-idempotent method until its response arrives"
       - quote: "HTTP/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection."
         supports: "Connections are persistent by default in HTTP/1.1"
+      - quote: "it MUST send the corresponding responses in the same order that the requests were received"
+        supports: "a server must send pipelined responses in request order"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
@@ -39,7 +41,7 @@ references:
     title: "RFC 9114: HTTP/3"
     url: https://www.rfc-editor.org/rfc/rfc9114
     org: IETF
-    accessed: 2026-12-02
+    accessed: 2026-12-07
     section: "3.1 Discovering an HTTP/3 Endpoint; 3.3 Connection Reuse; 4.2 HTTP Fields; 6.1 Bidirectional Streams"
     kind: spec
     anchors:
@@ -51,6 +53,10 @@ references:
         supports: "clients should fall back to TCP-based versions when UDP is blocked"
       - quote: "any message containing connection- specific fields must be treated as malformed"
         supports: "HTTP/3 forbids connection-specific fields"
+      - quote: "at least 100 request streams SHOULD be permitted at a"
+        supports: "HTTP/3 servers SHOULD permit at least 100 request streams"
+      - quote: "a client MAY attempt to establish a QUIC connection to the indicated host and"
+        supports: "on an Alt-Svc record for HTTP/3 the client MAY attempt a QUIC connection"
 ---
 
 ## Why it matters
