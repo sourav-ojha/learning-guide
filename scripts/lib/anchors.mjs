@@ -151,8 +151,8 @@ export function modalDrift(body, references) {
       for (const w of words) {
         // MUST also matches inside MUST NOT, which is fine: a quote with MUST NOT backs a MUST NOT sentence;
         // the exact phrase is compared so MUST in the text is not backed by MUST NOT alone.
-        const re = new RegExp(`\\b${w}\\b`);
-        const stripped = (q) => q.replace(/\b(MUST|SHOULD) NOT\b/g, '');
+        const re = new RegExp(`\\b${w}\\b`, 'i');
+        const stripped = (q) => q.replace(/\b(must|should) not\b/gi, '');
         const found = quotes.some((q) => (/NOT$/.test(w) ? re.test(q) : re.test(stripped(q))));
         if (!found) out.push({ keyword: w, refs: ids, sentence: unit.replace(/\s+/g, ' ').trim().slice(0, 140) });
       }
