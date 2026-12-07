@@ -80,7 +80,7 @@ references:
 - HTTP/2 default max frame size 16,384 octets; recommended `SETTINGS_MAX_CONCURRENT_STREAMS` no lower than 100 [@rfc9113].
 - HPACK dynamic table starts at 4,096 bytes [@rfc9113].
 - HTTP/3 servers SHOULD allow at least 100 concurrent request streams; clients SHOULD NOT open more than one HTTP/3 connection to the same IP and UDP port [@rfc9114].
-- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer which requests were or were not processed [@rfc9114].
+- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer the range of requests that were or might be processed; requests at or above the identifier were not [@rfc9114].
 - HTTP/3 server push: a server is not able to push until the client sends a MAX_PUSH_ID frame [@rfc9114].
 
 ## Common misconceptions
