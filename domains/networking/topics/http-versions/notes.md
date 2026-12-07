@@ -3,7 +3,7 @@ domain: networking
 topic: http-versions
 type: notes
 title: HTTP/1.1, HTTP/2 and HTTP/3 on the wire
-updated: 2026-12-02
+updated: 2026-12-07
 references:
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
@@ -38,7 +38,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc9114
     org: IETF
     accessed: 2026-12-02
-    section: "3.1 Discovering an HTTP/3 Endpoint; 3.3 Connection Reuse; 4.2 HTTP Fields; 6.1 Bidirectional Streams"
+    section: "3.1 Discovering an HTTP/3 Endpoint; 3.3 Connection Reuse; 4.2 HTTP Fields; 5.2 Connection Shutdown; 6.1 Bidirectional Streams"
     kind: spec
     anchors:
       - quote: "at least 100 request streams should be permitted at a time"
@@ -47,6 +47,8 @@ references:
         supports: "clients should not open more than one HTTP/3 connection per IP and UDP port"
       - quote: "clients should attempt to use tcp-based versions of http in this case"
         supports: "clients should fall back to TCP-based versions when UDP is blocked"
+      - quote: "the terminating endpoint should first send a goaway frame"
+        supports: "an endpoint should send GOAWAY before closing an HTTP/3 connection"
       - quote: "a server is not able to push until after the client sends a max_ push_ id frame"
         supports: "server cannot push until client sends MAX_PUSH_ID"
 ---
@@ -78,6 +80,7 @@ references:
 - HTTP/2 default max frame size 16,384 octets; recommended `SETTINGS_MAX_CONCURRENT_STREAMS` no lower than 100 [@rfc9113].
 - HPACK dynamic table starts at 4,096 bytes [@rfc9113].
 - HTTP/3 servers SHOULD allow at least 100 concurrent request streams; clients SHOULD NOT open more than one HTTP/3 connection to the same IP and UDP port [@rfc9114].
+- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer which requests were or were not processed [@rfc9114].
 - HTTP/3 server push: a server is not able to push until the client sends a MAX_PUSH_ID frame [@rfc9114].
 
 ## Common misconceptions
