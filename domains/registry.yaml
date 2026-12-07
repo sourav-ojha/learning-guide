@@ -3,6 +3,8 @@
 domains:
   - id: networking
     research: true
+    # Networking is frozen (docs/learning-loop.md): keep what exists accurate, do not grow it by automation.
+    research_kinds: [improve, verify]
   - id: databases
     research: true
     # Automation keeps developed topics accurate and watches the feeds. New topics, labs and questions are
