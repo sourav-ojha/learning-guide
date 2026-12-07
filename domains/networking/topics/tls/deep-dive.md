@@ -47,6 +47,12 @@ references:
         supports: "Secrets should be erased after use"
       - quote: "The PSK used to encrypt the early data MUST be the first PSK listed"
         supports: "Early data uses the first PSK in the extension"
+      - quote: "0-RTT is rejected, though the 1-RTT handshake can be allowed to complete"
+        supports: "A failed ticket-age check rejects 0-RTT; the 1-RTT handshake may still complete"
+      - quote: "If a TLS implementation would need to wrap a sequence number, it MUST either rekey"
+        supports: "An implementation that would wrap a sequence number must rekey or terminate"
+      - quote: "The general pattern for adding a new secret is to use HKDF-Extract with the Salt being the current secret state"
+        supports: "Each new input secret is added with HKDF-Extract using the current secret state as salt"
 ---
 
 ## Scope
@@ -71,6 +77,8 @@ TLS 1.3 chains HKDF-Extract steps. Each new input secret is mixed in with the cu
                       '-- resumption_master_secret (..client Finished)
 ```
 
+The diagram is simplified: RFC 8446 also runs a `Derive-Secret(., "derived", "")` step on each secret before the next `HKDF-Extract`, and derives an `early_exporter_master_secret` that is left out here [@rfc8446].
+
 Reading it for production behaviour:
 
 - **Different transcripts bind different keys.** Handshake traffic keys cover ClientHello through ServerHello; application keys cover everything through the server Finished; the resumption secret also covers the client Finished [@rfc8446]. Inference: a tampered negotiation therefore yields different keys, which is consistent with the Finished MAC in the guide failing.
@@ -82,13 +90,13 @@ Working keys come from a traffic secret with two more expansions: `write_key` (l
 
 ## Record protection
 
-Every encrypted TLS 1.3 record is AEAD-protected. The outer record always claims type `application_data` (23) and legacy version `0x0303`; the real content type is hidden inside the encrypted body, followed by optional zero padding [@rfc8446]. That is why a packet capture of a TLS 1.3 session shows nothing but "application data" records after the ServerHello.
+Every encrypted TLS 1.3 record is AEAD-protected. The outer record of every encrypted record claims type `application_data` (23) and legacy version `0x0303`; the real content type is hidden inside the encrypted body, followed by optional zero padding [@rfc8446]. That is why, in a packet capture of a TLS 1.3 session, every encrypted record after the ServerHello is typed "application data".
 
 **Nonce.** Each direction keeps a 64-bit sequence number, starting at zero for the first record under a key. The nonce is the sequence number, left-padded with zeros, XORed with the static write IV [@rfc8446].
 
 **Padding.** A sender may append zero bytes after the content type. The receiver scans from the end for the first non-zero byte, which is the content type. The padded inner plaintext still may not exceed 2^14 + 1 octets, and the spec leaves padding policy out of scope, suggesting application-layer padding where the application has its own [@rfc8446].
 
-**Key usage limits.** For AES-GCM, up to 2^24.5 full-size records (about 24 million) may be encrypted on one connection while keeping the stated safety margin; for ChaCha20/Poly1305 the sequence number would wrap before the safety limit is reached. Implementations SHOULD key-update before reaching these limits [@rfc8446]. If a sequence number would wrap, the implementation must rekey or terminate [@rfc8446].
+**Key usage limits.** For AES-GCM, up to 2^24.5 full-size records (about 24 million) may be encrypted on one connection while keeping the stated safety margin; for ChaCha20/Poly1305 the sequence number would wrap before the safety limit is reached. Implementations SHOULD key-update before reaching these limits [@rfc8446]. If an implementation would need to wrap a sequence number, it MUST either rekey or terminate the connection [@rfc8446].
 
 Arithmetic (derivation, not from the RFC): at the maximum plaintext of 2^14 bytes per record, 2^24.5 records is about 2^38.5 bytes, roughly 400 GB, on one AES-GCM connection. Only very long-lived bulk-transfer connections come near that.
 
@@ -131,7 +139,7 @@ Details a reviewer or operator should know:
 - **Multi-zone deployments.** The strongest design makes one storage zone authoritative per ticket and refuses 0-RTT for it elsewhere. Separate per-zone storage that accepts 0-RTT anywhere limits replays to once per zone. Application duplication remains possible either way [@rfc8446].
 - **Restarts.** A freshly started server SHOULD reject 0-RTT while any part of its recording window overlaps the startup time, otherwise it may accept replays sent before the restart [@rfc8446].
 - **False positives are allowed.** A Bloom filter may be used, but an apparent replay must lead to rejecting 0-RTT, not aborting the handshake [@rfc8446].
-- **Rejecting 0-RTT is a fallback.** After a failed ticket-age check the server SHOULD proceed with the handshake but reject 0-RTT [@rfc8446].
+- **Rejecting 0-RTT is a fallback.** After a failed ticket-age check the server rejects 0-RTT, and the 1-RTT handshake can still be allowed to complete [@rfc8446].
 
 Why this matters in an incident: if a load balancer fleet issues self-encrypted tickets and each node keeps its own replay cache, a captured first flight can be replayed once per node, and an application that treats 0-RTT requests as ordinary can run a non-idempotent request more than once. This paragraph is an inference from the per-instance rule above; the HTTP-level `425 Too Early` mechanism is covered in the guide.
 
@@ -140,4 +148,4 @@ Why this matters in an incident: if a load balancer fleet issues self-encrypted 
 - **Enable 0-RTT only where requests are safe to replay**, and only if your terminator documents its anti-replay behaviour. Ask which of the three mechanisms it uses and at what granularity (per node, per zone).
 - **Ticket sharing is separate from replay protection.** Self-encrypted tickets resume without consistent storage, but when 0-RTT is allowed they still need consistent storage for anti-replay [@rfc8446].
 - **Long-lived streams** (gRPC, database replication, tunnels) are where record limits and KeyUpdate matter; short HTTP connections never approach them.
-- **Packet captures:** after the ServerHello the outer record type is `application_data` for everything, so a capture cannot distinguish handshake from data records by the record header [@rfc8446].
+- **Packet captures:** after the ServerHello every encrypted record has outer type `application_data`, so a capture cannot distinguish handshake from data records by the record header [@rfc8446].
