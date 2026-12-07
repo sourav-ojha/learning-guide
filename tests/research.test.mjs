@@ -125,3 +125,15 @@ test('references past verify_by become verify candidates', () => {
   assert.equal(c.find((x) => x.kind === 'verify')?.topic, 'a');
   assert.deepEqual(selectCandidates(d, { ...opts, today: '2026-02-01', staleDays: 100000 }).filter((x) => x.kind === 'verify'), []);
 });
+
+test('the databases PostgreSQL news keywords keep project releases and drop extension and event posts', async () => {
+  const kw = ['global development group', 'security vulnerabilit', 'security fix', 'cve-20', 'out-of-cycle', 'end of life', 'end-of-life', 'no longer supported', 'supported versions'];
+  const keep = { title: 'PostgreSQL 18.1, 17.7, 16.11 Released!', summary: 'The PostgreSQL Global Development Group has released an update to all supported versions, fixing 3 security vulnerabilities.' };
+  assert.ok(matchesKeywords(keep, kw));
+  assert.ok(matchesKeywords({ title: 'x', summary: 'Fixes CVE-2026-1234 in the planner.' }, kw));
+  for (const noise of [
+    { title: 'HypoPG 1.4.6 is out', summary: 'Hypothetical indexes for PostgreSQL.' },
+    { title: 'pg-cve-mcp 2.0.1 released', summary: 'An MCP server for PostgreSQL CVE data.' },
+    { title: 'CFP is open for POSETTE: An Event for Postgres 2027', summary: 'The Call for Proposals is open now.' },
+  ]) assert.equal(matchesKeywords(noise, kw), false, noise.title);
+});
