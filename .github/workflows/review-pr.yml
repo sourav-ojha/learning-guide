@@ -76,8 +76,8 @@ jobs:
           mkdir -p research/out
           git -C pr diff --name-only --no-renames origin/main...HEAD -- domains research/reports > research/out/changed-files.txt
           cat research/out/changed-files.txt
-          if ! grep -q '^domains/' research/out/changed-files.txt; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice::no content documents changed; nothing to review"; exit 0
+          if ! grep -Eq '^domains/[^/]+/(topics|case-studies)/' research/out/changed-files.txt; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "::notice::no topic or case-study documents changed; nothing to review"; exit 0
           fi
           echo "skip=false" >> "$GITHUB_OUTPUT"
           {
@@ -85,6 +85,20 @@ jobs:
             sed -e "s|{{PR}}|$PR|g" research/prompts/review.md
             echo 'PROMPT_EOF_9c1d'
           } >> "$GITHUB_OUTPUT"
+
+      # Trusted, non-LLM: download the cited pages as plain text before the tree is locked, so the reviewer
+      # can Read and Grep the real wording instead of relying on a fetch tool that summarises. Only hosts in
+      # research/sources.yaml are fetched; the reviewer's own tools are unchanged.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.prompt.outputs.skip == 'false'
+        with:
+          node-version: 24
+      - name: Install dependencies
+        if: steps.prompt.outputs.skip == 'false'
+        run: npm ci --ignore-scripts
+      - name: Fetch the cited sources as text
+        if: steps.prompt.outputs.skip == 'false'
+        run: node scripts/research/prefetch-sources.mjs
 
       - name: Lock everything except the review output
         if: steps.prompt.outputs.skip == 'false'

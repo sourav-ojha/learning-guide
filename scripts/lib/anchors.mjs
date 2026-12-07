@@ -129,3 +129,34 @@ export function claimCoverage(body, references, threshold = 0.5) {
   }
   return res;
 }
+
+// ---- Modal strength (warning) ------------------------------------------------------------------------
+// RFC 2119 keywords in capitals are used on purpose to say how strongly a specification binds. A sentence
+// that writes MUST, SHOULD or MAY next to a citation should have the same keyword in a quote anchored on
+// one of the references it cites; if the references have anchors and none contains it, the strength may
+// have drifted (LESSONS L3). A hint, not a proof: the quote may be elsewhere or the keyword paraphrased.
+const RFC_KEYWORD_RE = /\b(MUST NOT|MUST|SHOULD NOT|SHOULD|MAY|REQUIRED|RECOMMENDED)\b/g;
+
+export function modalDrift(body, references) {
+  const byId = new Map((references ?? []).map((r) => [r.id, r]));
+  const out = [];
+  for (const line of stripCode(body).split('\n')) {
+    const units = line.trimStart().startsWith('|') ? [line] : line.split(/(?<=[.;:!?])\s+(?=[A-Z`*|(])/);
+    for (const unit of units) {
+      const words = [...new Set([...unit.matchAll(RFC_KEYWORD_RE)].map((m) => m[1]))];
+      const ids = [...new Set([...unit.matchAll(/\[@([a-z0-9-]+)\]/g)].map((m) => m[1]))];
+      if (!words.length || !ids.length) continue;
+      const quotes = ids.flatMap((id) => (byId.get(id)?.anchors ?? []).map((a) => a.quote));
+      if (!quotes.length) continue; // unanchored references are the anchor gate's business
+      for (const w of words) {
+        // MUST also matches inside MUST NOT, which is fine: a quote with MUST NOT backs a MUST NOT sentence;
+        // the exact phrase is compared so MUST in the text is not backed by MUST NOT alone.
+        const re = new RegExp(`\\b${w}\\b`);
+        const stripped = (q) => q.replace(/\b(MUST|SHOULD) NOT\b/g, '');
+        const found = quotes.some((q) => (/NOT$/.test(w) ? re.test(q) : re.test(stripped(q))));
+        if (!found) out.push({ keyword: w, refs: ids, sentence: unit.replace(/\s+/g, ' ').trim().slice(0, 140) });
+      }
+    }
+  }
+  return out;
+}

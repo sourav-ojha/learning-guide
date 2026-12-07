@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { htmlToText, normalize, quoteFound, anchorProblems, staleReferences } from '../scripts/lib/anchors.mjs';
+import { htmlToText, normalize, quoteFound, anchorProblems, staleReferences, modalDrift } from '../scripts/lib/anchors.mjs';
 
 test('quoteFound ignores case, whitespace, tags, entities and typographic punctuation', () => {
   const page = htmlToText('<p>The  NAT gateway can support up to 55,000 simultaneous connections&nbsp;to each <b>unique</b> destination &mdash; per IP.</p><script>var x="hidden quote";</script>');
@@ -56,4 +56,16 @@ test('claimCoverage: inline code words count for matching and a table row is one
   const c = claimCoverage(row, refs);
   assert.equal(c.total, 1);
   assert.equal(c.covered, 1);
+});
+
+test('modalDrift flags a capitalised keyword missing from the cited anchors', () => {
+  const refs = [{ id: 'rfc', anchors: [{ quote: 'a server SHOULD allow at least 100 streams', supports: 'x' }] }, { id: 'bare' }];
+  assert.deepEqual(modalDrift('Servers SHOULD allow 100 streams [@rfc].', refs), []);
+  const hit = modalDrift('Servers MUST allow 100 streams [@rfc].', refs);
+  assert.equal(hit.length, 1);
+  assert.equal(hit[0].keyword, 'MUST');
+  // MUST NOT is not backed by a bare MUST quote, and unanchored references are ignored
+  assert.equal(modalDrift('Clients MUST NOT retry [@rfc].', [{ id: 'rfc', anchors: [{ quote: 'clients MUST retry once', supports: 'x' }] }]).length, 1);
+  assert.deepEqual(modalDrift('Clients MUST retry [@bare].', refs), []);
+  assert.deepEqual(modalDrift('Lowercase must and should are not checked [@rfc].', refs), []);
 });
