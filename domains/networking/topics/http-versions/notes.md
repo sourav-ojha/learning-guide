@@ -24,7 +24,7 @@ references:
     url: https://www.rfc-editor.org/rfc/rfc9113
     org: IETF
     accessed: 2026-12-02
-    section: "1 Introduction; 3 Starting HTTP/2; 4.3 Field Compression; 5.2 Flow Control; 6.5.2 Defined Settings"
+    section: "1 Introduction; 3 Starting HTTP/2; 4.3 Field Section Compression and Decompression; 5.2 Flow Control; 6.5.2 Defined Settings"
     kind: spec
     anchors:
       - quote: "the initial value for the flow-control window is 65,535 octets for both new streams and the overall connection"
@@ -70,7 +70,7 @@ references:
 | Transport | TCP | TCP (+TLS, ALPN `h2`) | QUIC over UDP (ALPN `h3`) |
 | Parallelism | multiple connections | streams in one connection | streams in one connection |
 | Header compression | none | HPACK | QPACK |
-| HOL blocking | per connection if pipelined (in-order responses) | at TCP level | per stream only |
+| HOL blocking | per connection (in-order responses) | at TCP level | per stream only |
 
 - HTTP/2 flow control is per stream and per connection, and only DATA frames are controlled [@rfc9113].
 - Alt-Svc lets an origin advertise HTTP/3 on a response; the client may then try QUIC and use it if it works [@rfc9114].
@@ -82,7 +82,7 @@ references:
 - HTTP/2 default max frame size 16,384 octets; recommended `SETTINGS_MAX_CONCURRENT_STREAMS` no lower than 100 [@rfc9113].
 - HPACK dynamic table starts at 4,096 bytes [@rfc9113].
 - HTTP/3 servers SHOULD allow at least 100 concurrent request streams; clients SHOULD NOT open more than one HTTP/3 connection to the same IP and UDP port [@rfc9114].
-- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer the range of requests that were or might be processed; requests at or above the identifier were not [@rfc9114].
+- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer the range of requests or pushes that were or might be processed; those at or above the identifier are rejected by the sender (a server sends a stream ID, a client a push ID) [@rfc9114].
 - HTTP/3 server push: a server is not able to push until the client sends a MAX_PUSH_ID frame [@rfc9114].
 
 ## Common misconceptions
