@@ -8,11 +8,13 @@
   "https://aws.amazon.com/blogs/networking-and-content-delivery/fast-failover-with-amazon-route-53-private-endpoint-health-checks/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/hybrid-dns-with-amazon-route-53-global-resolver-for-private-connections-on-aws-cloud-wan/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-11-nat-on-aws-transit-gateway-and-aws-cloud-wan/": "2026-11-29",
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-ec2-at-the-edge-high-performance-networking-for-packet-intensive-workloads-gated-preview/": "2026-12-07",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-change-based-throttling-for-amazon-route-53-apis/": "2026-11-30",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-device-posture-assessment-for-aws-client-vpn/": "2026-11-30",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-mtls-for-network-load-balancer/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-network-calls-in-amazon-cloudfront-functions/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-policy-based-routing-for-aws-transit-gateway/": "2026-11-29",
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-public-dns-fallback-for-amazon-route-53-private-hosted-zones/": "2026-12-07",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-resource-context-for-firewall-policies-with-aws-transit-gateway/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-tunnel-endpoints-for-private-access-to-network-segments/": "2026-11-30",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/monitoring-global-traffic-with-aws-cloud-wan-flow-logs/": "2026-11-29",
@@ -68,5 +70,26 @@
   "https://www.rfc-editor.org/info/rfc10099/": "2026-12-04",
   "https://www.rfc-editor.org/info/rfc10102/": "2026-12-01"
  },
- "pending": {}
+ "pending": {
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-ec2-at-the-edge-high-performance-networking-for-packet-intensive-workloads-gated-preview/": {
+   "item": {
+    "feed": "aws-networking",
+    "title": "Introducing Amazon EC2 at the Edge: High-performance networking for packet-intensive workloads (Gated Preview)",
+    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-amazon-ec2-at-the-edge-high-performance-networking-for-packet-intensive-workloads-gated-preview/",
+    "date": "2026-12-07",
+    "summary": "Amazon EC2 at the Edge is now in gated preview. Run EC2 instances in AWS edge locations, one hop from the internet's transit providers, and build packet-intensive workloads on purpose-built M8iden-edge instances with up to 100 million packets per second and 100 Gbps of throughput per instance."
+   },
+   "offered": 1
+  },
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-public-dns-fallback-for-amazon-route-53-private-hosted-zones/": {
+   "item": {
+    "feed": "aws-networking",
+    "title": "Introducing public DNS fallback for Amazon Route 53 private hosted zones",
+    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-public-dns-fallback-for-amazon-route-53-private-hosted-zones/",
+    "date": "2026-12-07",
+    "summary": "Amazon Route 53 private hosted zones now support public DNS fallback. Keep only your private records in the zone and let every other name in the domain resolve from public DNS instead of returning NXDOMAIN. This post explains how it works with VPC Resolver and Resolver DNS Firewall, and walks throug"
+   },
+   "offered": 1
+  }
+ }
 }
