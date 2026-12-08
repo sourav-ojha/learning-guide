@@ -3,7 +3,7 @@ domain: networking
 topic: packet-analysis
 type: guide
 title: Packet capture and analysis
-updated: 2026-12-02
+updated: 2026-12-08
 references:
   - id: tcpdump-man
     title: "tcpdump(1) man page"
@@ -54,10 +54,12 @@ references:
     org: IETF
     author: W. Eddy (Ed.)
     published: 2022-08
-    accessed: 2026-12-02
+    accessed: 2026-12-08
     section: "3.5.2 Reset Generation; 3.8.1 Retransmission Timeout; 3.8.6.1 Zero-Window Probing"
     kind: spec
     anchors:
+      - quote: "Probing of zero (offered) windows MUST be supported"
+        supports: "Support for zero-window probing is a MUST"
       - quote: "SHOULD send the first zero-window probe when a zero window has existed for the retransmission timeout period"
         supports: "First zero-window probe is a SHOULD at one RTO"
       - quote: "SHOULD increase exponentially the interval between successive probes"
@@ -110,7 +112,7 @@ Capture at A and at B for the same flow. Packet seen at A, missing at B: lost or
 - **Handshake:** SYN, SYN-ACK, ACK. Repeated SYNs with no SYN-ACK means the server or path is silent.
 - **Reset:** RST is sent when a segment arrives that is not for the current connection; a segment hitting a CLOSED port gets one, unless it is itself a RST [@rfc9293]. A RST after data on an established flow from a middlebox needs the source and TTL examined (practice).
 - **Retransmission:** TCP resends using a dynamically computed retransmission timeout [@rfc9293]. Wireshark marks resent sequence space as retransmission, and a retransmission inferred from duplicate ACKs as fast retransmission [@wireshark-tcp-analysis]. Dup ACK is a zero-length segment repeating the last acknowledgment number with an unchanged non-zero window, or carrying valid SACK data [@wireshark-tcp-analysis].
-- **Zero window:** the receiver advertises no space; the sender MUST probe the closed window; it SHOULD send the first probe after the retransmission timeout and SHOULD increase the interval exponentially [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Wireshark says a zero window in most cases indicates a performance or capacity problem on the receiving end [@wireshark-tcp-analysis]; an application not draining its socket is one possible cause (inference).
+- **Zero window:** the receiver advertises no space; implementations MUST support probing of zero windows; the sender SHOULD send the first probe after the retransmission timeout and SHOULD increase the interval exponentially [@rfc9293]. Wireshark labels the probe and its ACK [@wireshark-tcp-analysis]. Wireshark says a zero window in most cases indicates a performance or capacity problem on the receiving end [@wireshark-tcp-analysis]; an application not draining its socket is one possible cause (inference).
 - **Window full:** the segment size exceeds the window size last advertised in the reverse direction [@wireshark-tcp-analysis].
 - **Previous segment not captured:** the sequence is ahead of expected, which Wireshark flags; that the capture missed data is an inference [@wireshark-tcp-analysis]. Check kernel drops before blaming the network.
 
