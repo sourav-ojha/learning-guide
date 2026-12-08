@@ -186,7 +186,8 @@ jobs:
           set -euo pipefail
           # The focus string is operator input; keep it to a harmless character set.
           focus=$(printf '%s' "${FOCUS:-none}" | tr -cd 'A-Za-z0-9 ,._/-' | cut -c1-120)
-          date=$(date -u +%F)
+          # Date and time, so two runs on one day (two crons) write two reports instead of one overwriting the other.
+          date=$(date -u +%F-%H%M)
           {
             echo 'text<<PROMPT_EOF_7f3a'
             sed -e "s|{{DOMAIN}}|$DOMAIN|g" -e "s|{{DATE}}|$date|g" -e "s|{{FOCUS}}|${focus:-none}|g" "research/prompts/$MODE.md"
