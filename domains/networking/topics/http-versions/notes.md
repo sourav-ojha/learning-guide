@@ -3,26 +3,28 @@ domain: networking
 topic: http-versions
 type: notes
 title: HTTP/1.1, HTTP/2 and HTTP/3 on the wire
-updated: 2026-12-07
+updated: 2026-12-08
 references:
   - id: rfc9112
     title: "RFC 9112: HTTP/1.1"
     url: https://www.rfc-editor.org/rfc/rfc9112
     org: IETF
     accessed: 2026-12-02
-    section: "9.3 Persistence; 9.3.2 Pipelining; 9.4 Concurrency"
+    section: "9.3 Persistence; 9.3.2 Pipelining; 9.4 Concurrency; 9.6 Tear-down"
     kind: spec
     anchors:
       - quote: "http/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection"
         supports: "HTTP/1.1 connections are persistent by default"
       - quote: "it MUST send the corresponding responses in the same order that the requests were received"
         supports: "Pipelining exists in the spec but responses must come back in order"
+      - quote: "the \"close\" connection option is defined as a signal that the sender will close this connection after completion of the response"
+        supports: "Connection: close signals the sender will close the connection after the response"
   - id: rfc9113
     title: "RFC 9113: HTTP/2"
     url: https://www.rfc-editor.org/rfc/rfc9113
     org: IETF
     accessed: 2026-12-02
-    section: "1 Introduction; 3 Starting HTTP/2; 4.3 Field Compression; 5.2 Flow Control; 6.5.2 Defined Settings"
+    section: "1 Introduction; 3 Starting HTTP/2; 4.3 Field Section Compression and Decompression; 5.2 Flow Control; 6.5.2 Defined Settings"
     kind: spec
     anchors:
       - quote: "the initial value for the flow-control window is 65,535 octets for both new streams and the overall connection"
@@ -56,7 +58,7 @@ references:
 ## Core ideas
 
 - HTTP semantics (methods, headers, status) are the same across versions; what changes is how messages are framed and mapped onto connections.
-- HTTP/1.1: one request in flight per connection at a time in practice; browsers and clients open several connections to get parallelism. Pipelining exists in the spec but responses must come back in order [@rfc9112].
+- HTTP/1.1: pipelining exists in the spec, but responses must come back in order [@rfc9112]. Inference: because pipelining is rarely used, in practice one request is in flight per connection at a time, so browsers and clients open several connections to get parallelism.
 - HTTP/2: many concurrent streams on one TCP connection, binary frames, header compression. TCP loss still stalls every stream [@rfc9113].
 - HTTP/3: the same idea over [QUIC](topic:quic); each request is its own QUIC stream, so loss on one stream does not stall the others [@rfc9114].
 - The version is negotiated per connection (ALPN, or Alt-Svc for HTTP/3), and if QUIC cannot be established (for example UDP is blocked), clients should attempt TCP-based versions [@rfc9114].
@@ -80,7 +82,7 @@ references:
 - HTTP/2 default max frame size 16,384 octets; recommended `SETTINGS_MAX_CONCURRENT_STREAMS` no lower than 100 [@rfc9113].
 - HPACK dynamic table starts at 4,096 bytes [@rfc9113].
 - HTTP/3 servers SHOULD allow at least 100 concurrent request streams; clients SHOULD NOT open more than one HTTP/3 connection to the same IP and UDP port [@rfc9114].
-- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer the range of requests that were or might be processed; requests at or above the identifier were not [@rfc9114].
+- Closing an HTTP/3 connection: the endpoint should first send a GOAWAY frame, which tells the peer the range of requests or pushes that were or might be processed; those at or above the identifier are rejected by the sender (a server sends a stream ID, a client a push ID) [@rfc9114].
 - HTTP/3 server push: a server is not able to push until the client sends a MAX_PUSH_ID frame [@rfc9114].
 
 ## Common misconceptions
