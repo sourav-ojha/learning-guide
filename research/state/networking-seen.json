@@ -19,6 +19,7 @@
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-tunnel-endpoints-for-private-access-to-network-segments/": "2026-11-30",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/monitoring-global-traffic-with-aws-cloud-wan-flow-logs/": "2026-11-29",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/new-site-to-site-vpn-connections-will-default-to-recommended-cryptography/": "2026-11-29",
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/simplifying-network-operations-with-aws-ops-agent-for-networking/": "2026-12-08",
   "https://aws.amazon.com/blogs/networking-and-content-delivery/use-bring-your-own-asn-byoasn-to-enforce-data-sovereignty-on-aws-direct-connect-public-vifs/": "2026-11-30",
   "https://blog.apnic.net/2026/10/28/global-internet-infrastructure-at-nanog-98/": "2026-11-30",
   "https://blog.apnic.net/2026/10/28/the-evpn-trust-challenge-how-to-detect-and-contain-internal-mac-hijacks/": "2026-11-30",
@@ -38,6 +39,8 @@
   "https://blog.apnic.net/2026/11/26/dns-topics-at-ietf-127/": "2026-11-29",
   "https://blog.apnic.net/2026/12/01/towards-scalable-and-trusted-time-sensitive-networks/": "2026-12-01",
   "https://blog.apnic.net/2026/12/03/apnic-and-nnix-launch-rpki-repository-mirror-and-local-training-environment-in-china/": "2026-12-04",
+  "https://blog.apnic.net/2026/12/08/network-time-at-ietf-127/": "2026-12-08",
+  "https://blog.cloudflare.com/ai-discovery/": "2026-12-08",
   "https://blog.cloudflare.com/dns-targeted-zone-builds/": "2026-11-30",
   "https://blog.cloudflare.com/emudhra-patching/": "2026-11-30",
   "https://blog.cloudflare.com/nginx2root/": "2026-11-29",
@@ -79,7 +82,7 @@
     "date": "2026-12-07",
     "summary": "Amazon EC2 at the Edge is now in gated preview. Run EC2 instances in AWS edge locations, one hop from the internet's transit providers, and build packet-intensive workloads on purpose-built M8iden-edge instances with up to 100 million packets per second and 100 Gbps of throughput per instance."
    },
-   "offered": 1
+   "offered": 2
   },
   "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-public-dns-fallback-for-amazon-route-53-private-hosted-zones/": {
    "item": {
@@ -88,6 +91,36 @@
     "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/introducing-public-dns-fallback-for-amazon-route-53-private-hosted-zones/",
     "date": "2026-12-07",
     "summary": "Amazon Route 53 private hosted zones now support public DNS fallback. Keep only your private records in the zone and let every other name in the domain resolve from public DNS instead of returning NXDOMAIN. This post explains how it works with VPC Resolver and Resolver DNS Firewall, and walks throug"
+   },
+   "offered": 2
+  },
+  "https://aws.amazon.com/blogs/networking-and-content-delivery/simplifying-network-operations-with-aws-ops-agent-for-networking/": {
+   "item": {
+    "feed": "aws-networking",
+    "title": "Simplifying network operations with AWS Ops Agent for networking",
+    "url": "https://aws.amazon.com/blogs/networking-and-content-delivery/simplifying-network-operations-with-aws-ops-agent-for-networking/",
+    "date": "2026-12-08",
+    "summary": "AWS Ops Agent for networking is now in preview. Add a Networking specialist to AWS Ops Agent to operate your network across the accounts and Regions you choose: understand how it is connected, keep it secure and resilient, and find the cause when something goes wrong. This post explains how the spec"
+   },
+   "offered": 1
+  },
+  "https://blog.apnic.net/2026/12/08/network-time-at-ietf-127/": {
+   "item": {
+    "feed": "apnic",
+    "title": "Network Time at IETF 127",
+    "url": "https://blog.apnic.net/2026/12/08/network-time-at-ietf-127/",
+    "date": "2026-12-07",
+    "summary": "Some Network Time Protocol (NTP) highlights from IETF 127, ranging from bootstrapping problems and the last call for NTPv5, to the 2036 rollover and time in deep space."
+   },
+   "offered": 1
+  },
+  "https://blog.cloudflare.com/ai-discovery/": {
+   "item": {
+    "feed": "cloudflare",
+    "title": "Making sites using Cloudflare easier to find",
+    "url": "https://blog.cloudflare.com/ai-discovery/",
+    "date": "2026-12-08",
+    "summary": "Our pilot helped discover hundreds of millions of new pages using just 1% of our network. Now we're bringing the same benefit to every site using Cloudflare."
    },
    "offered": 1
   }
