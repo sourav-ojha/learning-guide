@@ -15,6 +15,8 @@ references:
     anchors:
       - quote: "a user agent should not pipeline requests after a non-idempotent method, until the final response status code for that method has been received"
         supports: "client should not pipeline after a non-idempotent method until its response arrives"
+      - quote: "unless the user agent has a means to detect and recover from partial failure conditions involving the pipelined sequence"
+        supports: "the pipelining restriction has an exception for clients that can detect and recover from partial failure"
       - quote: "HTTP/1.1 defaults to the use of \"persistent connections\", allowing multiple requests and responses to be carried over a single connection."
         supports: "Connections are persistent by default in HTTP/1.1"
       - quote: "it MUST send the corresponding responses in the same order that the requests were received"
@@ -77,7 +79,7 @@ Defer: HPACK/QPACK table mechanics, stream prioritisation, server push, QUIC int
 
 ### HTTP/1.1: one exchange at a time
 
-Connections are persistent by default, so a connection is reused for successive requests until `Connection: close` [@rfc9112]. Pipelining lets a client send several requests without waiting, but the server MUST answer in order, and a client should not pipeline after a non-idempotent method until its response arrives [@rfc9112]. Because a slow response delays everything queued behind it, the spec notes that clients use multiple connections, each of which costs the server resources [@rfc9112]. Inference: N parallel fetches then need N TCP (and TLS) handshakes.
+Connections are persistent by default, so a connection is reused for successive requests until `Connection: close` [@rfc9112]. Pipelining lets a client send several requests without waiting, but the server MUST answer in order, and a client should not pipeline after a non-idempotent method until its response arrives, unless it can detect and recover from partial failure [@rfc9112]. Because a slow response delays everything queued behind it, the spec notes that clients use multiple connections, each of which costs the server resources [@rfc9112]. Inference: N parallel fetches then need N TCP (and TLS) handshakes.
 
 ### HTTP/2: streams, frames, flow control
 
