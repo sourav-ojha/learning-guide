@@ -8,8 +8,31 @@
   "https://www.postgresql.org/about/news/pg_dbms_job-v21-released-3466/": "2026-12-07",
   "https://www.postgresql.org/about/news/pg_kpart-version-20-released-3461/": "2026-12-07",
   "https://www.postgresql.org/about/news/pg-cve-mcp-201-released-3459/": "2026-12-07",
+  "https://www.postgresql.org/about/news/pgadmin-4-v920-released-3481/": "2026-12-10",
   "https://www.postgresql.org/about/news/pgbadger-v134-has-been-released-3463/": "2026-12-07",
+  "https://www.postgresql.org/about/news/pgpool-ii-474-469-4514-4419-and-4322-released-3479/": "2026-12-10",
   "https://www.postgresql.org/about/news/pgpool-ii-48-beta1-released-3462/": "2026-12-07"
  },
- "pending": {}
+ "pending": {
+  "https://www.postgresql.org/about/news/pgadmin-4-v920-released-3481/": {
+   "item": {
+    "feed": "postgresql-news",
+    "title": "pgAdmin 4 v9.20 Released",
+    "url": "https://www.postgresql.org/about/news/pgadmin-4-v920-released-3481/",
+    "date": "2026-12-10",
+    "summary": "The pgAdmin Development Team is pleased to announce the release of pgAdmin 4 version 9.20. This release of pgAdmin 4 includes 129 bug fixes and new features , including fixes for 14 security vulnerabilities (CVE-2026-145782 through CVE-2026-145795). For more details, please see the release notes . p"
+   },
+   "offered": 1
+  },
+  "https://www.postgresql.org/about/news/pgpool-ii-474-469-4514-4419-and-4322-released-3479/": {
+   "item": {
+    "feed": "postgresql-news",
+    "title": "Pgpool-II 4.7.4, 4.6.9, 4.5.14, 4.4.19 and 4.3.22 released.",
+    "url": "https://www.postgresql.org/about/news/pgpool-ii-474-469-4514-4419-and-4322-released-3479/",
+    "date": "2026-12-10",
+    "summary": "What is Pgpool-II? Pgpool-II is a tool to add useful features to PostgreSQL, including: connection pooling load balancing automatic failover and more . Minor releases Pgpool Global Development Group is pleased to announce the availability of following versions of Pgpool-II: Please note that 4.3.22 i"
+   },
+   "offered": 1
+  }
+ }
 }
